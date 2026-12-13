@@ -1,0 +1,963 @@
+# VERO CITY — UNREAL ENGINE 5 | AAA RECONSTRUCTION
+
+## 1. NOVA DIRETRIZ OFICIAL DO EXPERIMENTO
+
+Após analisar os resultados das duas primeiras etapas de desenvolvimento do VERO CITY, identifiquei que a qualidade gráfica permanece significativamente abaixo das referências visuais originalmente fornecidas.
+
+Embora existam melhorias na iluminação, nos veículos e nos estabelecimentos comerciais, o jogo ainda apresenta características de um protótipo low-poly, com geometria excessivamente simplificada, personagens artificiais, veículos facetados e ambientes genéricos.
+
+Portanto, estou estabelecendo uma nova diretriz:
+
+**A Desktop Edition do VERO CITY deverá ser reconstruída utilizando a Unreal Engine 5.**
+
+Não quero mais pequenas melhorias incrementais sobre a arquitetura gráfica atual da versão desktop. Quero uma reconstrução estrutural, utilizando ferramentas profissionais de desenvolvimento de videogames.
+
+A Unreal Engine deverá ser utilizada efetivamente, e não apenas como referência estética.
+
+Esta instrução complementa o prompt mestre original e substitui as decisões anteriores relacionadas à engine da versão desktop.
+
+---
+
+## 2. OBJETIVO PRINCIPAL
+
+Desenvolver um videogame 3D de mundo aberto original, buscando o maior nível possível de qualidade gráfica, física, animações, imersão e profundidade mecânica.
+
+Referências de qualidade por categoria:
+
+- **GTA VI:** mundo aberto, atmosfera, arquitetura e riqueza ambiental.
+- **GTA V:** liberdade de exploração e sistemas de gameplay.
+- **Cyberpunk 2077:** iluminação, reflexos e densidade urbana.
+- **Red Dead Redemption 2:** naturalidade das animações e comportamento ambiental.
+- **BeamNG.drive:** física automotiva e deformações veiculares.
+- **Forza Horizon 5:** modelagem automotiva, materiais e renderização dos veículos.
+- **Microsoft Flight Simulator:** representação atmosférica e veículos aéreos.
+- **Counter-Strike 2:** fluidez e acabamento das animações de equipamentos virtuais.
+- **Unreal Engine 5 Tech Demos:** qualidade geométrica, iluminação e materiais.
+
+Esses jogos são referências técnicas e artísticas. Não copie mapas, personagens, arquivos, animações ou assets proprietários.
+
+---
+
+## 3. PRESERVAÇÃO DO PROJETO EXISTENTE
+
+Antes de realizar qualquer alteração:
+
+1. Analise integralmente o código-fonte atual.
+2. Identifique todos os sistemas implementados.
+3. Preserve a versão web funcional.
+4. Registre o estado atual do projeto.
+5. Crie commits ou tags que permitam recuperar as versões anteriores.
+6. Documente as funcionalidades existentes.
+7. Identifique quais sistemas poderão ser reaproveitados ou reconstruídos na Unreal Engine.
+
+Não apague o trabalho anterior.
+
+Organize o histórico do experimento em três etapas:
+
+- V1 — Desenvolvimento original.
+- V2 — Reconstrução gráfica inicial.
+- V3 — Reconstrução com Unreal Engine 5.
+
+---
+
+## 4. ARQUITETURA MULTIPLATAFORMA
+
+O projeto continuará possuindo duas versões independentes do mesmo universo.
+
+### VERO CITY — Web Edition
+
+- Executada diretamente no navegador.
+- Otimizada para WebGPU ou WebGL.
+- Hospedada gratuitamente no GitHub Pages.
+- Foco em acessibilidade e desempenho.
+- Preservação das funcionalidades existentes.
+- Melhoria progressiva dos modelos, texturas e animações.
+
+### VERO CITY — Desktop Edition
+
+- Desenvolvida obrigatoriamente na Unreal Engine 5.
+- Executável nativo para Windows x64.
+- Pipeline gráfico avançado.
+- Aproveitamento direto da GPU.
+- Foco na máxima fidelidade gráfica e profundidade de simulação.
+- Distribuição gratuita pelo GitHub Releases.
+
+Não tente exportar a Unreal Engine diretamente para o GitHub Pages utilizando soluções incompatíveis.
+
+Não utilize Pixel Streaming se isso exigir infraestrutura paga.
+
+Não transforme a Desktop Edition em uma aplicação Electron, PWA ou navegador encapsulado.
+
+Compartilhe assets, conceitos, estruturas de dados e regras de gameplay entre as versões sempre que tecnicamente possível.
+
+---
+
+## 5. INSTALAÇÃO E CONFIGURAÇÃO DA UNREAL ENGINE
+
+Verifique autonomamente:
+
+- Se a Unreal Engine já está instalada no computador.
+- Quais versões estão disponíveis.
+- Compatibilidade com os drivers gráficos.
+- Disponibilidade do Visual Studio e compiladores C++.
+- Disponibilidade do Windows SDK.
+- Espaço disponível em disco.
+- Memória RAM.
+- Capacidade da GPU.
+- Compatibilidade dos plugins.
+- Ferramentas de compilação e empacotamento.
+
+Utilize a versão estável mais adequada da Unreal Engine 5, priorizando compatibilidade entre engine, SDKs e plugins.
+
+Instale e configure as dependências gratuitas necessárias, dentro das permissões disponíveis.
+
+Utilize C++, Blueprints, Python Editor Scripting, Unreal Automation Tool, Unreal Build Tool e outras ferramentas oficiais sempre que necessário.
+
+Priorize automação do editor, importação de assets, construção de cenários, configuração de materiais e compilação.
+
+Se alguma instalação exigir autenticação, aceitação de licença ou autorização indispensável, solicite somente essa intervenção e prossiga autonomamente após sua conclusão.
+
+Não modifique configurações de segurança do sistema operacional nem realize instalações pagas.
+
+---
+
+## 6. TECNOLOGIAS PRIORITÁRIAS DA UNREAL ENGINE
+
+Utilize efetivamente, quando adequadas e compatíveis:
+
+### Renderização
+
+- Nanite.
+- Lumen.
+- Virtual Shadow Maps.
+- Temporal Super Resolution.
+- Hardware Ray Tracing.
+- Substrate Materials.
+- Virtual Texturing.
+- High Dynamic Range.
+- Sky Atmosphere.
+- Volumetric Clouds.
+- Exponential Height Fog.
+- Volumetric Fog.
+- Screen Space Reflections.
+- Post Process Volumes.
+
+### Mundo aberto
+
+- World Partition.
+- Hierarchical Level of Detail.
+- Data Layers.
+- Level Streaming.
+- PCG Framework.
+- Landscape System.
+- Foliage System.
+- Instanced Static Meshes.
+- Hierarchical Instanced Static Meshes.
+
+### Personagens e animações
+
+- MetaHuman, quando disponível e adequado.
+- Control Rig.
+- IK Rig.
+- IK Retargeter.
+- Animation Blueprints.
+- Motion Matching.
+- Animation Montages.
+- Blend Spaces.
+- Root Motion.
+- Physical Animation.
+- Ragdoll Physics.
+
+### Física e veículos
+
+- Chaos Physics.
+- Chaos Vehicles.
+- Chaos Destruction.
+- Physics Assets.
+- Physical Materials.
+- Physics Constraints.
+
+### Água e efeitos ambientais
+
+- Unreal Water System.
+- Niagara.
+- Sistemas de ondas.
+- Simulação de partículas.
+- Sistemas de clima.
+- Materiais dinâmicos.
+
+Não habilite indiscriminadamente todos os recursos se isso provocar conflitos ou inviabilizar o desempenho. Configure cada tecnologia de maneira profissional.
+
+---
+
+## 7. RECONSTRUÇÃO DOS ASSETS 3D
+
+A qualidade dos assets atuais é uma das principais deficiências do projeto.
+
+Não reutilize modelos rudimentares como solução gráfica definitiva.
+
+Pesquise, adquira, produza, adapte e importe modelos 3D de qualidade superior, utilizando fontes legítimas:
+
+- Fab.
+- Poly Haven.
+- ambientCG.
+- Mixamo.
+- Sketchfab.
+- MakeHuman.
+- OpenGameArt.
+- Bibliotecas oficiais da Unreal Engine.
+- Assets gratuitos disponibilizados pela Epic Games.
+- Repositórios públicos com licenças compatíveis.
+- Modelos originais produzidos utilizando Blender.
+- Outras fontes legítimas gratuitas.
+
+Priorize assets realistas, com geometria detalhada e materiais PBR.
+
+Utilize Nanite para malhas compatíveis de alta complexidade e LODs convencionais quando mais apropriados.
+
+Registre:
+
+- Nome do asset.
+- Autor.
+- URL de origem.
+- Licença.
+- Permissões de utilização.
+- Restrições de redistribuição.
+- Modificações realizadas.
+
+Não publique arquivos-fonte de assets cuja licença permita apenas utilização dentro de produtos compilados.
+
+Quando a redistribuição dos arquivos originais não for permitida, mantenha no repositório instruções de aquisição, manifestos e scripts legítimos de integração.
+
+O código-fonte próprio deverá permanecer público.
+
+---
+
+## 8. PROIBIÇÃO DE GEOMETRIA RUDIMENTAR
+
+Esta é uma das exigências centrais da reconstrução.
+
+Não aceito como solução visual definitiva:
+
+- Personagens construídos com caixas.
+- Cabeças excessivamente geométricas.
+- Braços e pernas sem anatomia.
+- Veículos formados por blocos e polígonos rudimentares.
+- Carrocerias excessivamente triangulares.
+- Rodas simplificadas.
+- Prédios que parecem cubos texturizados.
+- Árvores artificiais.
+- Oceanos representados por planos azuis.
+- Equipamentos virtuais sem detalhes.
+- Interiores vazios.
+- Objetos com proporções incorretas.
+
+Investigue e corrija problemas relacionados a:
+
+- Normais.
+- Tangentes.
+- Smoothing groups.
+- Triangulação.
+- UVs.
+- Retopologia.
+- Skinning.
+- Materiais.
+- Subdivisão.
+- LODs.
+- Artefatos de iluminação.
+
+Primitivas geométricas poderão ser utilizadas internamente para colisores, prototipagem ou lógica física, mas não como representação visual definitiva de objetos complexos.
+
+A prioridade é qualidade estrutural, não mascaramento de defeitos com pós-processamento.
+
+---
+
+## 9. PERSONAGENS E NPCs REALISTAS
+
+Reconstrua o protagonista utilizando MetaHuman ou outro sistema humanoide realista compatível.
+
+Preserve a identidade estabelecida nas imagens originais:
+
+- Homem adulto jovem.
+- Cabelos escuros.
+- Anatomia proporcional.
+- Camiseta preta.
+- Calça cargo preta.
+- Tênis branco.
+- Mochila.
+- Expressões faciais naturais.
+
+Implemente NPCs visualmente diversificados.
+
+Os personagens deverão possuir:
+
+- Esqueleto humanoide.
+- Mãos e dedos individualizados.
+- Rosto detalhado.
+- Olhos realistas.
+- Cabelo natural.
+- Roupas com volume.
+- Animações fluidas.
+- Transições suaves.
+- Cinemática inversa.
+- Reações físicas coerentes.
+
+Implemente animações para:
+
+- Caminhar.
+- Correr.
+- Sprint.
+- Agachar.
+- Saltar.
+- Nadar.
+- Subir escadas.
+- Sentar.
+- Conversar.
+- Utilizar celular.
+- Entrar e sair de veículos.
+- Dirigir.
+- Interagir com objetos.
+- Equipar e utilizar itens virtuais.
+- Combate fictício.
+- Reações físicas.
+- Ragdoll.
+
+Utilize bibliotecas gratuitas de animações e retargeting profissional.
+
+Não permita que mãos, pés ou roupas atravessem objetos de maneira sistemática.
+
+---
+
+## 10. SISTEMA AUTOMOTIVO
+
+Reconstrua todos os veículos com modelos tridimensionais detalhados.
+
+### Veículo obrigatório
+
+Fiat Uno branco com escada vermelha no teto, conforme as imagens de referência.
+
+O personagem deverá continuar iniciando o jogo próximo a esse veículo.
+
+Dentro da simulação, o Uno deverá possuir velocidade máxima superior a 300 km/h, com objetivo aproximado de 350 km/h.
+
+### Outros veículos
+
+- Supercarro laranja.
+- Supercarro vermelho.
+- Supercarro azul.
+- Hipercarros.
+- Sedãs.
+- SUVs.
+- Picapes.
+- Motocicletas.
+- Caminhões.
+- Ônibus.
+- Viaturas policiais.
+- Ambulâncias.
+- Veículos utilitários.
+
+Todos os veículos deverão apresentar, quando aplicável:
+
+- Carrocerias com curvaturas naturais.
+- Materiais automotivos PBR.
+- Interiores detalhados.
+- Painéis funcionais.
+- Volantes animados.
+- Rodas esterçáveis.
+- Pneus detalhados.
+- Suspensão funcional.
+- Faróis e lanternas.
+- Retrovisores.
+- Portas animadas.
+- Vidros.
+- Animações de entrada e saída.
+- Sons de motor.
+- Câmera interna.
+- Câmera externa.
+
+### Física automotiva
+
+Utilize Chaos Vehicles ou uma solução física complementar compatível.
+
+Implemente:
+
+- Massa.
+- Distribuição de peso.
+- Torque.
+- Tração.
+- Suspensão.
+- Frenagem.
+- Perda de aderência.
+- Derrapagem.
+- Capotamento.
+- Colisões.
+- Danos mecânicos.
+- Deformações.
+- Arranhões persistentes.
+- Danos localizados.
+- Danos nos vidros.
+- Peças visualmente danificadas.
+
+Ao raspar um veículo contra uma parede, os danos deverão aparecer na região correspondente ao contato, sempre que tecnicamente viável.
+
+Investigue soluções de deformação dinâmica de malhas e danos por regiões.
+
+Não afirme ter alcançado uma física equivalente à de BeamNG.drive sem demonstrar os resultados.
+
+---
+
+## 11. VEÍCULOS AÉREOS E AQUÁTICOS
+
+Implemente progressivamente modelos detalhados de:
+
+- Helicópteros civis.
+- Helicópteros policiais.
+- Aviões comerciais.
+- Aviões particulares.
+- Jatos executivos.
+- Lanchas.
+- Jet skis.
+- Iates.
+- Barcos de pesca.
+
+Utilize animações de componentes móveis, rotores, hélices, lemes e outros elementos visuais relevantes.
+
+Implemente controles e física adequados para os veículos que puderem ser conduzidos.
+
+Inclua aeroporto, helipontos, porto e marina na expansão do mundo.
+
+---
+
+## 12. RECONSTRUÇÃO DA ÁGUA
+
+Utilize o sistema de água da Unreal Engine e materiais avançados.
+
+O oceano deverá apresentar:
+
+- Ondulação dinâmica.
+- Ondas tridimensionais.
+- Reflexos.
+- Refração.
+- Efeito Fresnel.
+- Espuma marítima.
+- Transparência variável.
+- Profundidade visual.
+- Variação de tonalidade.
+- Ondas quebrando na praia.
+- Interação com embarcações.
+- Esteiras de veículos aquáticos.
+- Respingos.
+- Flutuação.
+- Reflexos do sol e do céu.
+
+A água deverá possuir aparência distinta conforme horário, clima, profundidade e iluminação.
+
+Não aceite um plano azul com textura animada como resultado final da Desktop Edition.
+
+---
+
+## 13. CÉU, SOL, CLIMA E ATMOSFERA
+
+Utilize os sistemas atmosféricos da Unreal Engine para criar um ambiente cinematográfico.
+
+Implemente:
+
+- Sky Atmosphere.
+- Sol dinâmico.
+- Nuvens volumétricas.
+- Lua.
+- Estrelas.
+- Ciclo de 24 horas.
+- Nascer do sol.
+- Pôr do sol.
+- Chuva.
+- Neblina.
+- Tempestades.
+- Reflexos em superfícies molhadas.
+- Sombras dinâmicas.
+- Exposição adaptativa.
+- Iluminação volumétrica.
+- Vento na vegetação.
+
+A iluminação deverá permanecer coerente com a posição do sol, as condições climáticas e o horário do jogo.
+
+Não utilize apenas uma imagem estática de céu como solução definitiva.
+
+---
+
+## 14. RECONSTRUÇÃO DO MUNDO ABERTO
+
+Preserve o conceito de VERO CITY como uma metrópole costeira original.
+
+Utilize World Partition, PCG e sistemas de streaming para desenvolver um mundo detalhado e escalável.
+
+Inclua progressivamente:
+
+- Orla do Sol.
+- Centro financeiro.
+- Bairros residenciais.
+- Região comercial.
+- Bairro de luxo.
+- Zona industrial.
+- Rodovias.
+- Aeroporto.
+- Porto.
+- Marina.
+- Praias.
+- Montanhas.
+- Túneis.
+- Pontes.
+- Mansões.
+- Apartamentos.
+- Parques.
+- Áreas naturais.
+
+Adicione riqueza ambiental:
+
+- Postes.
+- Semáforos.
+- Placas.
+- Fiação.
+- Bancos.
+- Lixeiras.
+- Hidrantes.
+- Vitrines.
+- Sinalização horizontal.
+- Varandas.
+- Janelas.
+- Escadas.
+- Mobiliário urbano.
+- Pedestres.
+- Trânsito.
+- Vegetação diversificada.
+
+Evite repetição visual excessiva entre edifícios, ruas e objetos.
+
+A cidade deverá transmitir a sensação de um ambiente vivo.
+
+---
+
+## 15. ESTABELECIMENTOS COMERCIAIS
+
+Reconstrua os estabelecimentos conforme as referências originais.
+
+- Concessionárias de luxo.
+- Oficinas mecânicas.
+- Lojas de roupas.
+- Lojas de equipamentos virtuais.
+- Postos de combustível.
+- Lojas de conveniência.
+- Garagens particulares.
+- Restaurantes.
+
+Os interiores deverão possuir:
+
+- Geometria detalhada.
+- Mobiliário.
+- Materiais PBR.
+- Objetos tridimensionais.
+- Iluminação arquitetônica.
+- NPCs.
+- Portas.
+- Vitrines.
+- Interações.
+- Interfaces de compra e personalização.
+
+Não construa estabelecimentos que sejam apenas salas vazias contendo um texto luminoso na parede.
+
+---
+
+## 16. GAMEPLAY E EQUIPAMENTOS VIRTUAIS
+
+Preserve os sistemas de gameplay do prompt mestre original.
+
+Implemente e refine:
+
+- Exploração em primeira pessoa.
+- Exploração em terceira pessoa.
+- Condução em primeira pessoa.
+- Condução em terceira pessoa.
+- Sistema de inventário.
+- Menu radial de equipamentos.
+- Economia virtual.
+- Missões.
+- Interações com NPCs.
+- Sistema policial.
+- Níveis de procurado.
+- Compra e personalização de veículos.
+- Combate virtual.
+- Salvamento de progresso.
+
+Adquira ou desenvolva modelos artísticos detalhados para os equipamentos virtuais.
+
+Implemente animações originais de:
+
+- Equipar.
+- Guardar.
+- Inspecionar.
+- Recarregar.
+- Trocar equipamento.
+- Movimentação.
+- Transições.
+- Efeitos visuais de disparo.
+
+Utilize Animation Montages, Control Rig e sistemas de IK quando adequados.
+
+A referência de qualidade deverá ser a fluidez e o acabamento visual dos jogos FPS modernos, sem copiar arquivos proprietários.
+
+---
+
+## 17. TECNOLOGIAS AVANÇADAS DE GPU
+
+Investigue e integre plugins oficiais ou SDKs legítimos compatíveis com a Unreal Engine.
+
+### NVIDIA
+
+- DLSS Super Resolution.
+- DLAA.
+- DLSS Frame Generation.
+- DLSS Multi Frame Generation, em hardware compatível.
+- NVIDIA Reflex.
+- Ray Reconstruction.
+- Hardware Ray Tracing.
+
+### AMD
+
+- FSR Super Resolution.
+- FSR Frame Generation.
+- Tecnologias FidelityFX compatíveis.
+
+### Intel
+
+- XeSS.
+- XeSS Frame Generation, quando disponível e compatível.
+- Tecnologias de redução de latência compatíveis.
+
+Implemente também alternativas nativas da Unreal Engine, incluindo TSR.
+
+Nenhuma tecnologia deverá ser apresentada como funcional caso não exista integração efetiva.
+
+Detecte automaticamente a compatibilidade do hardware e disponibilize somente opções realmente suportadas.
+
+---
+
+## 18. CONFIGURAÇÕES GRÁFICAS
+
+Crie os seguintes presets:
+
+- Low.
+- Medium.
+- High.
+- Ultra.
+- Extreme.
+- Cinematic.
+- Custom.
+
+Permita configurar individualmente:
+
+- Resolução.
+- Qualidade das texturas.
+- Distância de renderização.
+- Qualidade das sombras.
+- Reflexos.
+- Iluminação global.
+- Lumen.
+- Ray tracing.
+- Upscaling.
+- Frame Generation.
+- Antialiasing.
+- Densidade populacional.
+- Densidade de trânsito.
+- Vegetação.
+- Qualidade dos efeitos.
+- Qualidade da água.
+- Motion blur.
+- Campo de visão.
+- Limite de FPS.
+- V-Sync.
+
+O preset Cinematic deverá explorar a máxima qualidade gráfica disponível.
+
+Não limite artificialmente a qualidade máxima com base no computador utilizado durante o desenvolvimento.
+
+---
+
+## 19. HARDWARE DE REFERÊNCIA
+
+Utilize como referência intermediária:
+
+- AMD Ryzen 5 5600.
+- NVIDIA GeForce RTX 4060.
+- 8 GB de VRAM.
+- 16 GB de RAM.
+- Windows x64.
+- Resolução Full HD.
+
+Busque alcançar 60 FPS em configurações de qualidade elevada, utilizando tecnologias de otimização quando disponíveis.
+
+Esse desempenho é uma meta, não uma autorização para inventar resultados.
+
+Considere as limitações de RAM e VRAM durante o desenvolvimento e a compilação.
+
+Utilize Unreal Insights, GPU Visualizer, stat unit, stat GPU e outras ferramentas de profiling para identificar gargalos.
+
+Otimize com base em medições reais.
+
+---
+
+## 20. PRIMEIRA ETAPA OBRIGATÓRIA — VERTICAL SLICE
+
+Antes de reconstruir toda a cidade, desenvolva uma região pequena, porém altamente refinada.
+
+Essa região será a **Orla do Sol**.
+
+Ela deverá conter:
+
+- Uma avenida costeira detalhada.
+- Praia.
+- Oceano.
+- Céu cinematográfico.
+- Palmeiras realistas.
+- Edificações detalhadas.
+- Pedestres.
+- Trânsito.
+- Protagonista realista.
+- Fiat Uno branco com escada.
+- Três supercarros.
+- Uma concessionária.
+- Uma oficina.
+- Condução funcional.
+- Primeira e terceira pessoa.
+- Animações humanas.
+- Física automotiva.
+- Interface de gameplay.
+
+Priorize profundidade e qualidade visual, em vez de extensão territorial.
+
+Não quero novamente uma cidade enorme construída com objetos rudimentares.
+
+Quero inicialmente uma pequena região que demonstre concretamente o potencial gráfico da nova arquitetura.
+
+---
+
+## 21. CONTROLE DE QUALIDADE VISUAL AUTÔNOMO
+
+Não considere que o jogo está bonito simplesmente porque foi compilado com sucesso.
+
+Utilize as dez imagens originais como referência visual permanente.
+
+Capture screenshots reais do jogo e compare os seguintes critérios:
+
+| Critério | Peso |
+|---|---:|
+| Qualidade dos veículos | 15 |
+| Qualidade dos personagens | 15 |
+| Arquitetura e ambiente urbano | 15 |
+| Iluminação e atmosfera | 15 |
+| Materiais e texturas | 10 |
+| Água e vegetação | 10 |
+| Animações | 10 |
+| Interfaces e acabamento | 5 |
+| Consistência visual | 5 |
+
+Total: 100 pontos.
+
+Utilize essa matriz como ferramenta interna de avaliação, não como substituta de testes reais.
+
+Para cada categoria:
+
+1. Capture imagens.
+2. Compare com as referências.
+3. Identifique defeitos concretos.
+4. Corrija os problemas.
+5. Capture novamente.
+6. Registre as melhorias.
+
+Não atribua notas elevadas sem evidências visuais correspondentes.
+
+Após atingir um padrão consistente na vertical slice, expanda autonomamente a reconstrução para o restante da cidade.
+
+---
+
+## 22. REPOSITÓRIO E ORGANIZAÇÃO
+
+Utilize exclusivamente:
+
+https://github.com/itallovero/vero-astra
+
+Organize o projeto de maneira profissional, separando, quando adequado:
+
+- Versão web.
+- Projeto Unreal Engine.
+- Código compartilhável.
+- Documentação.
+- Scripts de automação.
+- Testes.
+- Capturas.
+- Manifestos de assets.
+- Licenças.
+- Configurações de build.
+
+Não publique:
+
+- Credenciais.
+- Tokens.
+- Senhas.
+- Dados pessoais.
+- Arquivos temporários.
+- Derived Data Cache.
+- Binaries desnecessários.
+- Arquivos intermediários.
+- Assets cuja redistribuição seja proibida.
+
+Configure corretamente o Git Ignore.
+
+Utilize Git LFS somente quando necessário e dentro dos limites gratuitos aplicáveis.
+
+Não gere cobranças sem autorização.
+
+---
+
+## 23. PUBLICAÇÃO DA WEB EDITION
+
+Mantenha a versão pública disponível em:
+
+https://itallovero.github.io/vero-astra/
+
+A página deverá possuir dois botões:
+
+**JOGAR NO NAVEGADOR**
+
+**BAIXAR PARA WINDOWS**
+
+Preserve o funcionamento da versão web durante a reconstrução da Desktop Edition.
+
+Não substitua uma versão funcional por uma versão incompleta.
+
+---
+
+## 24. PUBLICAÇÃO DA DESKTOP EDITION
+
+Compile o projeto Unreal Engine para Windows x64.
+
+Distribua a versão jogável em:
+
+https://github.com/itallovero/vero-astra/releases
+
+Disponibilize, preferencialmente:
+
+- Pacote portátil.
+- Instalador, quando viável.
+- Instruções de execução.
+- Requisitos mínimos.
+- Requisitos recomendados.
+- Notas da versão.
+- Checksums SHA-256.
+- Informações sobre tecnologias gráficas implementadas.
+
+O jogador deverá conseguir baixar e executar o jogo sem precisar instalar a Unreal Engine ou uma IDE.
+
+Respeite os limites de tamanho de arquivos e releases do GitHub.
+
+Se necessário, utilize pacotes divididos e instruções automatizadas de extração, sem recorrer a serviços pagos.
+
+---
+
+## 25. RELATÓRIO FINAL
+
+Ao concluir, apresente:
+
+- Versão da Unreal Engine utilizada.
+- Arquitetura implementada.
+- Funcionalidades concluídas.
+- Assets utilizados.
+- Licenças.
+- Plugins integrados.
+- Tecnologias gráficas efetivamente disponíveis.
+- Comparações antes e depois.
+- Capturas reais de gameplay.
+- Resultados de desempenho.
+- Tamanho da versão desktop.
+- Requisitos de hardware.
+- Link público da versão web.
+- Link público da versão desktop.
+- Commit final.
+- Release final.
+- Tempo total desta etapa.
+- Limitações encontradas.
+- Sistemas ainda incompletos.
+
+Diferencie claramente funcionalidades implementadas, testadas, parcialmente implementadas e não implementadas.
+
+---
+
+## 26. AUTONOMIA E RESTRIÇÕES
+
+Você possui autonomia para:
+
+- Refatorar a arquitetura.
+- Reconstruir sistemas.
+- Utilizar Unreal Engine 5.
+- Utilizar Blender.
+- Adquirir assets gratuitos.
+- Criar ferramentas auxiliares.
+- Automatizar o editor.
+- Desenvolver plugins próprios.
+- Utilizar C++ e Blueprints.
+- Executar testes.
+- Corrigir defeitos.
+- Otimizar desempenho.
+- Compilar.
+- Publicar.
+
+Restrições:
+
+- Orçamento financeiro adicional de R$ 0.
+- Não realizar compras.
+- Não utilizar assets pirateados.
+- Não violar licenças.
+- Não alterar outros repositórios.
+- Não inventar resultados.
+- Não remover funcionalidades existentes sem substituição adequada.
+- Não utilizar imagens estáticas para simular gameplay tridimensional.
+- Não criar funcionalidades gráficas fictícias.
+- Não encerrar a execução apenas com um planejamento.
+
+Solicite intervenção humana somente quando houver uma autorização indispensável.
+
+Caso algum recurso seja inviável, documente a limitação, implemente a melhor alternativa legítima disponível e continue.
+
+---
+
+## 27. ORDEM FINAL DE EXECUÇÃO
+
+1. Preserve o projeto atual.
+2. Audite a arquitetura existente.
+3. Verifique e configure a Unreal Engine.
+4. Configure o ambiente de desenvolvimento.
+5. Adquira assets realistas devidamente licenciados.
+6. Crie a nova arquitetura desktop.
+7. Desenvolva a vertical slice da Orla do Sol.
+8. Valide a qualidade gráfica com capturas reais.
+9. Corrija os problemas identificados.
+10. Implemente e refine os sistemas de gameplay.
+11. Expanda o mundo aberto.
+12. Integre tecnologias avançadas de GPU.
+13. Execute testes e benchmarks.
+14. Otimize o desempenho.
+15. Compile a Desktop Edition.
+16. Preserve e atualize a Web Edition.
+17. Publique os resultados.
+18. Entregue a documentação completa.
+
+**Não quero mais um protótipo low-poly com iluminação bonita.**
+
+Quero descobrir o limite real da sua capacidade de produzir um videogame utilizando uma engine profissional, assets de qualidade, ferramentas avançadas de renderização e desenvolvimento autônomo.
+
+Priorize qualidade real acima de quantidade superficial.
+
+Não entregue promessas. Entregue resultados verificáveis.
+
+Inicie imediatamente.
+
+**VERO LABS — VERO CITY | ASTRA UNREAL ENGINE EXPERIMENT.**
