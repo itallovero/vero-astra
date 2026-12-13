@@ -1,7 +1,7 @@
 #pragma once
 // Articulated links in local space. The foot plants below the hip on stance.
 const V shirts[]={rgb(0x1b1b24),rgb(0xe77341),rgb(0x0b7082),rgb(0xf5eee6),rgb(0x9d314b),rgb(0x263453),rgb(0xffab34),rgb(0x78a496)};
-void person(Mesh& b,P p,float yaw,float phase,float stride,int id,float height=0,int shirt=0,float interact=0,bool near=true){
+void person(Mesh& b,P p,float yaw,float phase,float stride,int id,float height=0,int shirt=0,float interact=0,bool nearbyView=true){
  M orig=b.m;
  bool hero=id==0,fem=id%3==1;
  V skin=hero?rgb(0xc78a69):id%5==0?rgb(0x714530):id%5<3?rgb(0xa96543):rgb(0xe6ad88);
@@ -10,7 +10,7 @@ void person(Mesh& b,P p,float yaw,float phase,float stride,int id,float height=0
  float scale=hero?1.03f:.911f+.027f*(id%6);
  float swing=sinf(phase)*stride;
  float bob=abs(cosf(phase))*stride*.052f;
- int n=near?11:6;
+ int n=nearbyView?11:6;
  M root=tr(pos(p,surface(p)+height))*ry(-yaw)*sc(V(scale));
  M trunk=root*tr(Y*(bob+.915f))*rx(-.123f*stride-.23f*interact)*ry(swing*.13f);
  b.m=trunk;
@@ -32,7 +32,7 @@ void person(Mesh& b,P p,float yaw,float phase,float stride,int id,float height=0
  b.ball({0,-.051,-.036},{.088,.084,.093},skin,SKIN,n,6);
  b.ball({0,.081,.013},{.119,.093,.126},hair,JEANS,n,6);
  if(fem)b.ball({0,-.024,.084},{.121,.226,.078},hair,JEANS,n,6);
- if(near){
+ if(nearbyView){
   for(int i=0;i<11;i++)b.ball({.09f*sinf(i*2.4f),.11f+.03f*cosf(i*2.7f),.089f*cosf(i*2.4f)},{.049,.048,.047},hair,JEANS,7,5);
   for(float s:{-1.f,1.f}){
    b.ball({s*.103f,-.006,0},{.019,.037,.019},skin,SKIN,6,4);
@@ -83,7 +83,7 @@ void person(Mesh& b,P p,float yaw,float phase,float stride,int id,float height=0
   b.tube(V(0),{0,-.401,0},.088,.063,pants,JEANS,n);
   b.m=b.m*tr({0,-.41,0})*rx(bend-thigh-.2f*bend);
   b.ball({0,-.018,-.051},{.081,.068,.146},hero||id%2?white:coal,JEANS,n,5);
-  if(near)b.ball({0,-.061,-.051},{.082,.029,.155},white,STONE,n,5);
+  if(nearbyView)b.ball({0,-.061,-.051},{.082,.029,.155},white,STONE,n,5);
  }
  b.m=orig;
 }

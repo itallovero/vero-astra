@@ -26,7 +26,7 @@ struct Game{
  void say(string s,float duration=3){toast=s;notifyT=duration;}
  void panel(Menu m){menu=m;cursor=0;}
  void init(){
-  cars={makeCar(0,{6.04,49.2}),makeCar(1,{5.8,25},.16),makeCar(2,{-5.7,22},pi),makeCar(3,{-5.7,33},pi),makeCar(4,{6,-34}),makeCar(5,{-6,61},pi)};
+  cars={makeCar(0,{6.04,49.2}),makeCar(1,{-5.8,13},.16),makeCar(2,{-5.7,22},pi),makeCar(3,{-5.7,33},pi),makeCar(4,{-6,-34}),makeCar(5,{-6,61},pi)};
   cars[0].owned=true;
   for(int i=0;i<18;i++)cars.push_back(makeCar(1+i%5,{-74.f-80*(i%3),-185.f+69*(i/3)+i*6},0));
   for(int i=0;i<48;i++){
@@ -328,13 +328,15 @@ struct Game{
      if(c.automatic&&c.kmh()>23&&cool<0){hurt(14);cool=1;}
     }
    };
-   for(auto&c:cars)avoid(c);for(int i=0;i<traffic;i++)avoid(trafficCars[i]);
+   for(auto&c:cars)avoid(c);
+   for(int i=0;i<traffic;i++)avoid(trafficCars[i]);
   }else{
    Car& c=ride();
    c.drive(dt,down('W')-down('S'),down('D')-down('A'),down(' '),wet);
    if(boost>0&&c.kmh()<395)c.v+=dir(c.a)*dt*19.f;
    c.p+=c.v*dt;constrain(c.p,c.spec().w,&c);
-   for(auto& o:cars)bump(c,o);for(int i=0;i<traffic;i++)bump(c,trafficCars[i]);
+   for(auto& o:cars)bump(c,o);
+   for(int i=0;i<traffic;i++)bump(c,trafficCars[i]);
    if(driving>=0)p=c.p;
    if(autoCam>0)autoCam-=dt;else orbit*=expf(-dt*4);
    yaw=c.a+orbit;

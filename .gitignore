@@ -3,3 +3,5 @@ build/
 src/atlas.inc
 __pycache__/
 src/gl.inc
+*.sav
+*.ppm
