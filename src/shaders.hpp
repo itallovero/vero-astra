@@ -97,7 +97,8 @@ void main(){
  float lit=0.;
  vec2 coord=abs(n.y)>.65?P.xz:(abs(n.x)>.65?P.zy:P.xy);
  float detail=texture(grain,coord*.275).r-.5;
- if(id==8||id==13){
+ if(id==21){if(length(tex-.5)>.5)discard;c=vec3(.04,.042,.066);}
+ else if(id==8||id==13){
   if(texture(font,tex).r<.45)discard;
   if(id==8)lit=1.;
  }else if(id==7)lit=1.;
@@ -130,7 +131,7 @@ void main(){
   if(!sea){
    c*=.77+grit*.22+detail*.38+pools*.25;
    float lane=abs(mod(a.x+40.,80.)-40.);
-   c*=1.-.15*smoothstep(.4,.05,abs(fract(lane/3.05)-.25));
+   c*=1.-.15*(1.-smoothstep(.05,.4,abs(fract(lane/3.05)-.25)));
    c*=1.-.35*slick;
   }else{
    c*=.85+grit*.35;
@@ -196,6 +197,7 @@ void main(){
  col=mix(col,c*(lit>.9?1.27:1.),lit);
  if(id==17&&dot(n,V)>.0&&dis<1.65)discard;
  float fog=1.-exp(-dis*(.00155+.0006*wet)-pow(dis/farD,4.)*.84);
+ if(id==20)fog*=.48;
  if(id==9||id==10)fog*=.56;
  col=mix(col,horizon(),clamp(fog,0.,1.));
  frag=vec4(col,1.);
