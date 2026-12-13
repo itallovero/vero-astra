@@ -43,7 +43,7 @@ void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float he
     M orig = b.m;
     bool hero = id == 0;
     float d = length(xz(frame.eye) - p);
-    bool close = hero || d < 11;
+    bool close = hero || d < (quality < 2 ? 5.f : quality == 2 ? 8.f : 11.f);
     V skin = hero ? rgb(0xc68862) : id % 5 == 0 ? rgb(0x814a36) : id % 5 < 3 ? rgb(0xaa6749) : rgb(0xe6ad88);
     V cloth = shirts[hero ? shirt : id % 8], pants = hero     ? rgb(0x292931)
                                                      : id % 2 ? rgb(0x30425d)
@@ -98,7 +98,7 @@ void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float he
             hand = shoulder + V(s * .13f, .39f * sinf(phase + s * 1.57f), .34f * cosf(phase + s * 1.57f));
         solve(joints, arm, shoulder, hand, V(.45f * s, 0, 1), rx(-.48f - reach) * rz(-s * .37f));
     }
-    const Shape &shape = human[hero || (d < 5 && !web) ? 0 : nearView && d < 13 ? 1 : 2];
+    const Shape &shape = human[hero || (d < 5 && !web) ? 0 : nearView && d < (quality < 2 ? 7 : 13) ? 1 : 2];
     V colors[] = {
         skin,       cloth, pants, id % 3 ? white * .91f : white, hair, id % 3 == 1 ? skin : skin * .55f,
         skin * .62f};

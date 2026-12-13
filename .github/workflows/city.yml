@@ -98,7 +98,7 @@ jobs:
           fi
           test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = true
           gh release upload v1.0.0 VERO-CITY-Web.zip VERO-CITY-Windows-x64-Setup.exe VERO-CITY-Windows-x64-Portable.zip SHA256SUMS.txt
-          gh release view v1.0.0 --json assets --jq '.assets[] | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' > check.txt
+          gh api "$(gh release view v1.0.0 --json apiUrl --jq .apiUrl)/assets" --jq '.[] | [.digest,.name] | @tsv'  | sed 's/^sha256://;s/\t/  /' > check.txt
           test "$(wc -l < check.txt)" = 4
           sha256sum -c check.txt
           gh release edit v1.0.0 --target "$GITHUB_SHA" --notes-file ../docs/RELEASE.md --draft=false

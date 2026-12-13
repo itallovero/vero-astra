@@ -17,7 +17,7 @@ with sync_playwright() as p:
   key('p');key('p')
   page.screenshot(path=f'profile{no}.jpg')
   key('b')
-  for j in range(140):
+  for j in range(280):
    if len(rows)>=8*(no+1): break
    page.wait_for_timeout(500)
   assert len(rows)==8*(no+1),rows

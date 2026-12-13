@@ -18,6 +18,12 @@ with sync_playwright() as pl:
   p.wait_for_function('document.querySelector("video").currentTime>0.1')
   p.locator('#close').click()
   assert p.locator("dialog").is_hidden()
+  p.locator('[data-id="inside"]').click()
+  p.locator('.comparison input').press('ArrowRight')
+  p.wait_for_function('document.querySelector("#before").naturalWidth>0 && document.querySelector("#after").naturalWidth>0')
+  assert p.locator('#before').get_attribute('src')=='antes/inside.webp'
+  assert p.locator('.comparison input').input_value()=='46'
+  p.locator('.comparison').screenshot(path=f'compare{w}.jpg')
  assert not errors,errors
  print('OK site, resolução, galeria e vídeo')
  b.close()

@@ -60,7 +60,12 @@ void drawGame() {
         if (!focus && (d > 148 || blocked(c.p, c.spec().l)))
             return;
         float door = (&c == &g.ride() && g.transition) ? sinf(pi * sat(g.transT / .46f)) * 1.12f : 0;
-        carMesh(b, c, d < (quality <= 1 ? 14.f : 30.f) || focus, focus && g.first, door);
+        carMesh(b, c,
+                d < (quality <= 1   ? 10.f
+                     : quality == 2 ? 19.f
+                                    : 30.f) ||
+                    focus,
+                focus && g.first, door);
         if (focus && !g.first && c.kind == 12 && !g.transition)
             person(b, c.p, c.a, 0, 0, 0, 0, g.outfit, 0, true, 0, true, c.roll);
         V o = pos(c.p, surface(c.p) + .041f);

@@ -38,6 +38,16 @@ h2{font-size:clamp(50px,6.5vw,110px);margin:16px 0 34px}h3{font-size:35px;margin
 figure{margin:0}.shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;transition:transform .25s}.shots a{overflow:hidden;display:block}
 .shots a:hover img{transform:scale(1.035)}
 figcaption{margin:10px 0 17px;color:#ddd;font-size:14px}figcaption i{color:var(--lime);margin-right:10px;font-style:normal;font:12px monospace}
+.comparison{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#14171a;--split:45%}
+.comparison img,.comparison input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.comparison img:last-of-type{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.comparison input{cursor:ew-resize;opacity:0}
+.comparison:focus-within{outline:3px solid var(--lime)}
+.divider{background:var(--lime);width:2px;position:absolute;height:100%;left:var(--split);pointer-events:none}
+.divider:after{content:'↔';position:absolute;display:grid;place-items:center;top:50%;width:40px;height:40px;background:var(--lime);transform:translate(-50%,-50%);border-radius:50%;color:#090b0f;font-size:24px}
+.comparelabels,.scenes{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.scenes{justify-content:flex-start}.scenes button{padding:11px 16px;background:transparent;border:1px solid #54595c;color:white}
+.scenes button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
 .editions{display:grid;grid-template-columns:1fr 1fr;gap:6vw}
 article{padding-top:26px;border-top:2px solid var(--lime)}
 article p{margin-bottom:19px}strong{color:white}.under{display:inline-block;text-decoration:underline;text-underline-offset:4px;margin:6px 22px 6px 0}
@@ -70,6 +80,12 @@ h1{font-size:clamp(70px,18vw,105px);margin:18px 0}h1 span{display:inline}.links{
 <div class="shots" id="shots"></div>
 <p>Explore a cidade a pé ou de carro. Entre na concessionária, passe na oficina e guarde a coleção na garagem. Use <strong>F</strong> para dirigir, <strong>C</strong> para trocar a câmera, <strong>M</strong> para contratos e <strong>H</strong> para ver os controles.</p>
 </section>
+<section id="evolucao"><div class="kicker">Antes e depois</div><h2>Uma nova orla</h2>
+<p>Escolha uma cena e arraste a divisória para comparar as duas versões. As capturas usam a mesma posição de câmera. Pessoas, luz e trânsito variam com a simulação.</p>
+<div class="scenes"><button data-id="orla" aria-pressed="true">Avenida</button><button data-id="inside" aria-pressed="false">Concessionária</button><button data-id="drive" aria-pressed="false">Ao volante</button><button data-id="pier" aria-pressed="false">Píer</button></div>
+<div class="comparelabels"><small>Primeira versão</small><small>Orla do Sol · 1.0.0</small></div>
+<div class="comparison"><img id="after" src="orla.webp" loading="lazy" alt="Avenida reconstruída"><img id="before" src="antes/orla.webp" loading="lazy" alt="Avenida original"><div class="divider"></div><input aria-label="Parcela da primeira versão visível" type="range" min="0" max="100" value="45"></div>
+</section>
 <section id="edicoes"><div class="kicker">Duas edições</div><h2>Escolha como jogar</h2>
 <div class="editions">
 <article><h3>Web Edition</h3><p><strong>WEB_MB</strong> de motor e página do jogo. Abre sem instalar. Cenário 3D em WebGL 2, lógica em WebAssembly, escala automática, cinco níveis de qualidade e ajustes personalizados.</p>
@@ -88,6 +104,16 @@ const dialog=document.querySelector('dialog'),video=document.querySelector('vide
 document.querySelector('#show').onclick=()=>{dialog.showModal();video.play()}
 document.querySelector('#close').onclick=()=>dialog.close()
 dialog.onclose=()=>video.pause()
-const frames={orla:'Orla do Sol',drive:'Astra R na avenida',cockpit:'No banco do motorista',inside:'Concessionária Astra',rain:'Chuva no centro comercial',pier:'Píer da Praia da Lua'}
+const frames={orla:'Orla do Sol',drive:'Astra R na avenida',cockpit:'No banco do motorista',inside:'Concessionária Astra',rain:'Chuva no centro comercial',pier:'Píer da Praia da Lua',marina:'Marina da Lua',moto:'Raio 650 na Orla',bridge:'Via Atlântica'}
 Object.entries(frames).forEach(([id,label],i)=>document.querySelector('#shots').insertAdjacentHTML('beforeend','<figure><a href="'+id+'.webp"><img loading="lazy" src="'+id+'.webp" alt="'+label+'"></a><figcaption><i>0'+(i+1)+'</i>'+label+'</figcaption></figure>'))
+const compare=document.querySelector('.comparison')
+compare.querySelector('input').oninput=e=>compare.style.setProperty('--split',e.target.value+'%')
+document.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll('[data-id]').forEach(other=>other.setAttribute('aria-pressed',String(other===btn)))
+  for(const id of ['before','after']){
+    const img=document.getElementById(id)
+    img.src=(id==='before'?'antes/':'')+btn.dataset.id+'.webp'
+    img.alt=btn.textContent+(id==='before'?' na primeira versão':' após a reconstrução')
+  }
+})
 </script></body></html>

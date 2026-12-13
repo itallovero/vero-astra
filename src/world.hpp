@@ -197,7 +197,7 @@ struct Block {
     bool ready = false;
 };
 vector<Block> blocks;
-Batch water, ocean, palmMesh, streetlamp, wheelRide, backdrop;
+Batch water, ocean, palmMesh, palmFar, streetlamp, wheelRide, backdrop;
 vector<V> palms, lamps;
 const char *signs[] = {"LITORAL",   "AZUL",     "MIRANTE", "VERO CITY", "HOTEL  27", "SOLAR",
                        "ATLÂNTICO", "CLUB  77", "OCEANO",  "MARINA",    "CAFÉ",      "BOA VIDA"};
@@ -449,6 +449,22 @@ void treesAndLights() {
     }
     palmMesh.upload(b);
     b.clear();
+    b.tube(V(0), {.37, 9, 0}, .285, .15, rgb(0x735141), STONE, 8, false);
+    for (int j = 0; j < 17; j++) {
+        float a = j * 2.4f, h = r.f(1.5, 5.3), w = r.f(2.4, 4.6);
+        V u(cosf(a), 0, sinf(a)), side = cross(u, Y), prev(.37, 9, 0);
+        V leaf = mix(rgb(0x18332a), rgb(0x819446), r.f(.01, .81));
+        for (int k = 1; k <= 7; k++) {
+            float t = k / 7.f, spread = .62f * sinf(t * 2.83f);
+            V p = V(.37, 9, 0) + u * w * t + Y * (h * t - 4.08f * t * t);
+            for (float f : {-1.f, 1.f})
+                b.quad(prev, p, p + side * (spread * f) - Y * .24f,
+                       prev + side * (spread * f * .9f) - Y * .24f, leaf, LEAF);
+            prev = p;
+        }
+    }
+    palmFar.upload(b);
+    b.clear();
     b.tube(V(0), Y * 6.7f, .102, .057, coal, METAL);
     b.rod(Y * 6.65f, {0, 7, -1.4}, .067, coal, METAL);
     b.box({0, 7, -1.55}, {.41, .12, 1}, coal);
@@ -653,7 +669,7 @@ bool blocked(P p, float radius) {
 }
 void streamWorld() {
     Block *pick = nullptr;
-    float best = min(viewDist, 215.f);
+    float best = min(viewDist, quality < 2 ? 126.f : 215.f);
     for (auto &g : blocks) {
         float d = length(P(g.x, g.z) - xz(frame.eye));
         if (!g.ready && d < best) {
@@ -667,7 +683,7 @@ void streamWorld() {
     }
     if (pick)
         chunk(*pick, true);
-    vector<V> pts;
+    vector<V> pts, distantTrees;
     int i = 0;
     for (auto &p : palms)
         if (++i % (trees == 0   ? 3
@@ -675,8 +691,10 @@ void streamWorld() {
                                 : 1) ==
                 0 &&
             length(xz(p - frame.eye)) < 85 + trees * 45 && visible(xz(p), 11) && !blocked(xz(p), 4))
-            pts.push_back(p);
+            ((web || quality < 3) && length(xz(p - frame.eye)) > 29 + quality * 9 ? distantTrees : pts)
+                .push_back(p);
     palmMesh.instances(pts);
+    palmFar.instances(distantTrees);
     pts.clear();
     for (auto &p : lamps)
         if (length(xz(p - frame.eye)) < 210 && visible(xz(p), 10))
@@ -686,7 +704,9 @@ void streamWorld() {
 void drawWorld(int pass) {
     if (pass == 0) {
         ocean.draw();
-        if (frame.eye.x > -170)
+        float left = tan(glm::radians(fov * .5f)) * W / H;
+        P f = normalize(xz(frame.target - frame.eye));
+        if (frame.eye.x > -170 && (frame.eye.x > 29 || f.x + abs(f.y) * left > -.03f))
             water.draw(tr(Z * (8.f * roundf(frame.eye.z / 8.f))));
     }
     if (pass != 2) {
@@ -698,9 +718,10 @@ void drawWorld(int pass) {
         if (pass == 2 ? d > 116 : !visible({g.x, g.z}, 55))
             continue;
         g.base.draw();
-        if (g.ready && d < (pass ? 110 : 186))
+        if (g.ready && d < (pass ? 110 : quality < 2 ? 119 : 186))
             g.detail.draw();
     }
     streetlamp.draw();
     palmMesh.draw();
+    palmFar.draw();
 }

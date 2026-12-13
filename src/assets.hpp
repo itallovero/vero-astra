@@ -11,7 +11,8 @@ struct Shape {
     vector<unsigned> triangles;
     void indices(Mesh &b) const {
         unsigned base = b.v.size();
-        b.ix.reserve(b.ix.size() + triangles.size());
+        if (b.ix.capacity() < b.ix.size() + triangles.size())
+            b.ix.reserve(max(b.ix.size() * 2, b.ix.size() + triangles.size()));
         for (unsigned i : triangles)
             b.ix.push_back(i + base);
     }

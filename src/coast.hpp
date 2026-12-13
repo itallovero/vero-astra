@@ -13,6 +13,24 @@ void vessel(Mesh &b, P pos2, int type, float course, bool moving) {
     V paint = type == 0 ? white : type == 1 ? red : type == 2 ? rgb(0x4397c8) : gold;
     b.m = tr(pos(pos2, h)) * ry(course) * rx(pitch * cosf(course) + .035f) *
           rz(.052f * sinf(t * 1.4f + pos2.y)) * sc(V(factor));
+    if ((web || quality < 3) && length(xz(frame.eye) - pos2) > 54 + quality * 12) {
+        // Distant silhouettes retain the same waterline and rocking motion.
+        b.tube({0, .28, -4.6}, {0, .28, -1.7}, .09, 1., paint, PAINT, 7);
+        b.box({0, .34, 1.34}, {2.42, 1.1, 6.23}, paint, PAINT);
+        b.box({0, .765, .1}, {2.48, .26, 8.34}, ink);
+        if (type != 3) {
+            b.box({0, 1.33, .34}, {2.18, .88, 4.27}, white, PAINT);
+            b.box({0, 1.77, .34}, {2.22, .43, 4.28}, blueGlass, GLASS);
+            b.box({0, 2.04, .41}, {2.39, .136, 4.32}, white, PAINT);
+            if (type == 0) {
+                b.box({0, 2.47, 1.1}, {1.71, .72, 2.57}, blueGlass, GLASS);
+                b.box({0, 2.88, 1.1}, {1.95, .15, 3.16}, white, PAINT);
+            }
+            b.rod({0, 1, 1.38}, {0, 3.72, 1.38}, .06, white, METAL, 5);
+        }
+        b.m = prev;
+        return;
+    }
     // Keel, chines, rub rail, topsides and deck. A narrower bow rises through the water.
     auto rim = [](float u, float side) {
         float f = max(0.f, -u);

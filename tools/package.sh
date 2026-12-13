@@ -6,6 +6,7 @@ python tools/resources.py
 x86_64-w64-mingw32-windres build/setup.rc -o build/setup.o
 ${MINGW:-x86_64-w64-mingw32-g++-posix} -std=c++17 -Os -s -static -mwindows -Ibuild tools/setup.cpp build/setup.o -o build/VERO-CITY-Windows-x64-Setup.exe -lole32 -luuid -lshell32
 cp -r site/. build/web/
+cp -r docs/antes build/web/
 cp -r licenses build/web/
 touch build/web/.nojekyll
 python tools/size.py
