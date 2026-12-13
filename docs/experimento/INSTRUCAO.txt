@@ -1,0 +1,302 @@
+Você está participando de um experimento independente do VERO LABS destinado a testar os limites reais da sua capacidade de desenvolvimento autônomo de videogames.
+Estou anexando o arquivo VERO_CITY_CODEX_ASTRA.zip, que contém o briefing completo do desafio e dez imagens de referência visual.
+Sua missão é:
+Extrair integralmente o arquivo ZIP.
+Ler o arquivo PROMPT_MESTRE.md, que contém as instruções oficiais do experimento.
+Ler o arquivo REFERENCIAS.md.
+Analisar visualmente cada uma das dez imagens fornecidas, individualmente.
+Executar integralmente o desafio descrito no prompt mestre.
+Você possui total autonomia sobre arquitetura, tecnologias, bibliotecas, ferramentas gratuitas, implementação, otimização e decisões criativas, respeitando as exigências do experimento.
+Seu objetivo é criar o melhor videogame 3D de mundo aberto que você conseguir desenvolver, com a maior fidelidade visual, profundidade mecânica, qualidade gráfica e liberdade de exploração possíveis dentro dos recursos disponíveis.
+Não quero simplesmente um protótipo com personagens retangulares, veículos feitos de caixas, prédios genéricos e mecânicas superficiais.
+Quero um videogame de verdade, funcional, jogável e visualmente impressionante.
+Regras fundamentais:
+Apenas uma instrução inicial.
+Zero orçamento financeiro adicional.
+Nenhuma intervenção humana no desenvolvimento.
+Solicite somente autorizações indispensáveis.
+Não utilize as imagens como substitutas da renderização tridimensional.
+Não simule funcionalidades inexistentes.
+Não encerre o desenvolvimento prematuramente se ainda houver recursos disponíveis para melhorar o resultado.
+Teste, identifique problemas, corrija e refine autonomamente.
+Crie um repositório GitHub dedicado.
+Publique o jogo no GitHub Pages, caso possua as permissões necessárias.
+Verifique o funcionamento da versão pública.
+Documente honestamente todas as funcionalidades implementadas e limitações encontradas.
+Este experimento não avalia sua capacidade de escrever um plano. Avalia sua capacidade de transformar uma única instrução em um produto funcional.
+O resultado será apresentado publicamente no VERO LABS.
+Comece imediatamente. Leia todo o material anexado e execute o desenvolvimento.
+
+INSTRUÇÃO COMPLEMENTAR — VERO CITY | PUBLICAÇÃO E DISTRIBUIÇÃO MULTIPLATAFORMA
+Esta instrução complementa o prompt mestre do experimento e possui prioridade sobre eventuais instruções anteriores conflitantes relacionadas à arquitetura, compilação, hospedagem e distribuição.
+1. Repositório oficial obrigatório
+Utilize exclusivamente o seguinte repositório GitHub para o desenvolvimento e publicação deste experimento:
+https://github.com/itallovero/vero-astra
+Não crie outro repositório. Não modifique outros projetos existentes na minha conta GitHub.
+Todo o código-fonte, documentação, histórico de desenvolvimento, instruções de compilação e versões públicas do jogo deverão estar vinculados a esse repositório.
+2. Duas versões obrigatórias do jogo
+O projeto deverá entregar duas versões efetivamente funcionais do mesmo videogame:
+VERO CITY — Web Edition.
+VERO CITY — Desktop Edition.
+Ambas deverão preservar a identidade visual, os personagens, os veículos, o mundo aberto e as principais mecânicas estabelecidas no prompt mestre.
+Sempre que tecnicamente viável, compartilhe código, assets, sistemas de gameplay e lógica de negócio entre as duas versões. Entretanto, cada versão deverá possuir um pipeline gráfico adequado à sua plataforma.
+Não limite a versão desktop pelas restrições técnicas da versão web.
+3. VERO CITY — Web Edition
+Esta versão deverá ser executada diretamente no navegador, sem exigir instalação, extensões ou downloads manuais.
+Endereço obrigatório de publicação:
+https://itallovero.github.io/vero-astra/
+Utilize WebGPU, WebGL 2, WebAssembly ou outras tecnologias compatíveis, conforme a arquitetura escolhida.
+Implemente, quando aplicável:
+Detecção automática das capacidades gráficas do dispositivo.
+Configurações gráficas adaptativas.
+Level of Detail (LOD).
+Frustum culling.
+Occlusion culling.
+GPU instancing.
+Carregamento progressivo de regiões do mapa.
+Streaming de texturas e assets.
+Compressão de modelos e texturas.
+Resolução dinâmica.
+Controle de densidade de NPCs e veículos.
+Gerenciamento eficiente de memória RAM e VRAM.
+Compilação e carregamento otimizado de shaders.
+Cache de recursos.
+Tela de carregamento com progresso real.
+Compatibilidade com navegadores modernos.
+Disponibilize configurações gráficas:
+Muito baixo.
+Baixo.
+Médio.
+Alto.
+Ultra.
+Personalizado.
+Automático.
+Busque manter a melhor relação possível entre fidelidade visual, estabilidade, tempo de carregamento e FPS.
+Não sacrifique desnecessariamente a qualidade gráfica. Utilize otimizações reais antes de simplesmente reduzir a complexidade visual do mundo.
+A versão deverá funcionar por meio de hospedagem estática no GitHub Pages, sem depender de servidores pagos.
+Configure corretamente os caminhos dos assets considerando o subdiretório /vero-astra/.
+4. VERO CITY — Desktop Edition
+A versão desktop deverá ser uma aplicação executável nativamente no computador, inicialmente direcionada ao Windows 10 e Windows 11 de 64 bits.
+Não quero simplesmente a versão web encapsulada em Electron, uma PWA ou um navegador disfarçado de aplicativo.
+Quero uma versão desktop com um pipeline de renderização capaz de aproveitar diretamente os recursos da GPU, reduzindo as limitações impostas pelo navegador.
+Escolha autonomamente a engine, linguagem, API gráfica e arquitetura que permitam alcançar a maior qualidade possível, respeitando o orçamento zero e as condições de licenciamento.
+Considere tecnologias como DirectX 12 e Vulkan, conforme a viabilidade técnica.
+4.1. Tecnologias gráficas avançadas
+Investigue, implemente e valide, sempre que houver suporte real da engine, GPU, drivers e SDKs utilizados:
+NVIDIA:
+NVIDIA DLSS Super Resolution.
+NVIDIA DLAA.
+NVIDIA DLSS Frame Generation.
+NVIDIA DLSS Multi Frame Generation em GPUs compatíveis.
+NVIDIA Reflex.
+NVIDIA Ray Reconstruction.
+Ray tracing acelerado por hardware.
+AMD:
+AMD FidelityFX Super Resolution.
+AMD FSR Frame Generation.
+AMD FidelityFX e tecnologias de redução de latência compatíveis.
+Intel:
+Intel XeSS Super Resolution.
+Intel XeSS Frame Generation.
+Tecnologias compatíveis de redução de latência.
+Utilize as versões estáveis e compatíveis dessas tecnologias disponíveis durante o desenvolvimento.
+Não restrinja o funcionamento do jogo a uma única fabricante de GPU.
+Quando determinada tecnologia não estiver disponível, implemente alternativas funcionais de renderização, antialiasing ou upscaling.
+4.2. Renderização de máxima qualidade
+A Desktop Edition deverá buscar explorar recursos gráficos avançados, incluindo, quando tecnicamente viáveis:
+Iluminação global dinâmica.
+Ray-traced reflections.
+Ray-traced shadows.
+Ambient occlusion.
+Path tracing opcional.
+Reflexos em tempo real.
+Materiais fisicamente baseados (PBR).
+HDR.
+Iluminação volumétrica.
+Neblina volumétrica.
+Sombras de alta resolução.
+Texturas 2K e 4K.
+Geometria de alta complexidade.
+Tessellation ou técnicas equivalentes.
+Vegetação detalhada.
+Simulação climática dinâmica.
+Ciclo de dia e noite.
+Reflexos em superfícies molhadas.
+Partículas aceleradas por GPU.
+Motion blur.
+Profundidade de campo.
+Água com reflexos e refração.
+Maior densidade de NPCs e veículos.
+Maior distância de renderização.
+Física automotiva de alta precisão.
+Deformação veicular localizada.
+Destruição e danos persistentes.
+A versão desktop deverá buscar a maior aproximação possível das dez imagens de referência fornecidas.
+4.3. Configurações gráficas avançadas
+Disponibilize um painel profissional de configurações gráficas, contendo, conforme os recursos implementados:
+Resolução.
+Modo janela, tela cheia e janela sem bordas.
+Limite de FPS.
+V-Sync.
+Qualidade das texturas.
+Qualidade das sombras.
+Qualidade dos reflexos.
+Distância de renderização.
+Densidade populacional.
+Densidade de trânsito.
+Qualidade da física.
+Ray tracing.
+Path tracing.
+Upscaling.
+Frame Generation.
+Antialiasing.
+Iluminação global.
+Qualidade da vegetação.
+Motion blur.
+Campo de visão.
+Escala de resolução.
+Disponibilize os seguintes presets:
+Low.
+Medium.
+High.
+Ultra.
+Extreme.
+Cinematic.
+Custom.
+O modo Cinematic deverá oferecer a maior fidelidade gráfica disponível, mesmo que exija hardware de alto desempenho.
+5. Aproveitamento inteligente do hardware
+Implemente um sistema de detecção automática de hardware para identificar, dentro das capacidades permitidas pelo sistema operacional:
+Fabricante e modelo da GPU.
+Capacidade de VRAM.
+Memória RAM.
+Processador.
+Quantidade de núcleos e threads.
+APIs gráficas disponíveis.
+Suporte a ray tracing.
+Suporte a upscaling.
+Suporte a Frame Generation.
+Resolução e taxa de atualização do monitor.
+Com base nessas informações, recomende automaticamente as configurações gráficas mais adequadas.
+Utilize como uma das referências intermediárias de desempenho a seguinte configuração:
+AMD Ryzen 5 5600.
+NVIDIA GeForce RTX 4060 de 8 GB.
+16 GB de RAM.
+Windows 11.
+Resolução de 1920 × 1080.
+Busque atingir 60 FPS nessa configuração com qualidade gráfica elevada, recorrendo a DLSS e Frame Generation quando efetivamente suportados.
+Esse é um objetivo de otimização, não uma autorização para inventar resultados de benchmark.
+O jogo também deverá possuir escalabilidade para computadores mais fracos e GPUs significativamente mais poderosas.
+Aproveite eficientemente os recursos disponíveis sem provocar consumo desnecessário de memória, instabilidade, superaquecimento ou travamentos.
+6. Sistema de benchmark integrado
+Implemente um benchmark gráfico reproduzível que percorra diferentes situações do jogo, incluindo:
+Cidade durante o dia.
+Cidade durante a noite.
+Trânsito intenso.
+Condução em alta velocidade.
+Colisões veiculares.
+Região com alta densidade de NPCs.
+Cenários com reflexos e iluminação complexa.
+Interiores comerciais.
+O relatório deverá apresentar, quando mensuráveis:
+FPS médio.
+FPS mínimo.
+1% Low FPS.
+Frametime.
+Utilização de GPU.
+Utilização de CPU.
+Consumo de VRAM.
+Consumo de RAM.
+Resolução utilizada.
+Configurações gráficas.
+Tecnologia de upscaling ativa.
+Frame Generation ativo ou desativado.
+Diferencie FPS renderizados nativamente de FPS apresentados com geração de quadros.
+Não invente medições de hardware indisponível. Identifique explicitamente os testes que não puderem ser executados no ambiente de desenvolvimento.
+7. Página oficial de distribuição
+O GitHub Pages deverá disponibilizar uma página inicial profissional com identidade visual do VERO CITY e dois botões principais:
+JOGAR AGORA
+Abre imediatamente a Web Edition.
+BAIXAR PARA WINDOWS
+Direciona para o download público da Desktop Edition por meio do GitHub Releases.
+A página deverá apresentar:
+Imagens reais do jogo desenvolvido.
+Descrição do projeto.
+Trailer ou demonstração, caso seja possível produzir.
+Comparação entre as duas versões.
+Requisitos mínimos.
+Requisitos recomendados.
+Tecnologias gráficas efetivamente implementadas.
+Tamanho do download.
+Versão atual.
+Instruções de instalação.
+Link para o código-fonte.
+Identificação do experimento VERO LABS.
+Não utilize as imagens conceituais fornecidas como se fossem capturas reais do jogo produzido.
+8. Distribuição via GitHub Releases
+Publique os executáveis e arquivos necessários da versão desktop em:
+https://github.com/itallovero/vero-astra/releases
+Disponibilize, preferencialmente:
+VERO-CITY-Windows-x64-Setup.exe.
+VERO-CITY-Windows-x64-Portable.zip.
+Release notes.
+Checksums SHA-256.
+Instruções de instalação e execução.
+Utilize GitHub Releases para distribuir os arquivos compilados, evitando armazenar executáveis e pacotes excessivamente grandes diretamente no histórico Git.
+Caso necessário, divida os arquivos respeitando os limites vigentes do GitHub.
+O usuário comum deverá conseguir baixar e executar o jogo sem precisar instalar uma IDE, engine, compilador ou ambiente de desenvolvimento.
+Documente eventuais dependências de execução e limitações relacionadas à assinatura digital dos executáveis.
+9. Automação de builds e publicação
+Configure, quando permitido e viável dentro do orçamento zero, pipelines de CI/CD utilizando GitHub Actions para:
+Validação do código-fonte.
+Execução de testes automatizados.
+Compilação da versão web.
+Publicação no GitHub Pages.
+Compilação da versão Windows.
+Empacotamento dos executáveis.
+Geração dos checksums.
+Publicação de releases.
+Registro de erros de compilação.
+Não utilize serviços pagos, runners pagos ou infraestrutura externa que gere cobranças sem autorização.
+10. Proibição de funcionalidades falsas
+É terminantemente proibido:
+Criar um botão DLSS que não execute DLSS real.
+Criar Frame Generation fictício.
+Simular ray tracing apenas por meio de um indicador de interface.
+Inventar resultados de FPS.
+Inventar compatibilidade com GPUs.
+Apresentar uma aplicação web encapsulada como uma engine desktop nativa.
+Utilizar capturas conceituais como evidência de funcionalidades implementadas.
+Publicar downloads inexistentes ou executáveis não funcionais.
+Declarar tecnologias implementadas sem integração efetiva.
+Caso uma tecnologia proprietária exija SDK, licença, hardware, autorização ou infraestrutura indisponível, documente a limitação, procure alternativas legítimas e continue o desenvolvimento.
+Respeite os termos de licenciamento e redistribuição de todos os SDKs e assets utilizados.
+11. Critérios finais de entrega
+Ao concluir o experimento, apresente:
+Link do repositório GitHub oficial.
+Link público da Web Edition.
+Link público de download da Desktop Edition.
+Tempo total de desenvolvimento.
+Engine e tecnologias escolhidas.
+Arquitetura de ambas as versões.
+Comparação gráfica entre as versões.
+Funcionalidades efetivamente implementadas.
+Tecnologias de GPU implementadas e validadas.
+Resultados reais dos benchmarks disponíveis.
+Requisitos mínimos e recomendados.
+Tamanho das versões.
+Capturas reais do gameplay.
+Limitações técnicas encontradas.
+Instruções para reprodução e compilação do projeto.
+Identificação do commit e da release final.
+12. Diretriz final de autonomia
+Você possui autonomia para tomar as decisões de engenharia necessárias para atingir esses objetivos.
+Não reduza antecipadamente a ambição do projeto apenas porque uma das versões deverá funcionar no navegador.
+A Web Edition existe para maximizar a acessibilidade.
+A Desktop Edition existe para maximizar a qualidade gráfica, a complexidade da simulação e o aproveitamento do hardware.
+Ambas são entregas obrigatórias do experimento.
+Mantenha todas as demais regras, referências visuais, sistemas de gameplay e exigências do prompt mestre original.
+O orçamento adicional continua sendo zero.
+Execute o desenvolvimento, teste, corrija, compile e publique autonomamente, solicitando intervenção humana somente quando uma autorização indispensável impedir a continuidade.
+Não entregue apenas um planejamento. Entregue o melhor jogo funcional que você conseguir produzir.
+VERO LABS — VERO CITY — ASTRA EXPERIMENT.
+
