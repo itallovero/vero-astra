@@ -1,0 +1,47 @@
+name: Conferir a Web Edition pública
+on:
+  workflow_dispatch:
+    inputs:
+      downloads:
+        description: Conferir os quatro arquivos da release e o instalador na página
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  chromium:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    env:
+      VERO_URL: https://itallovero.github.io/vero-astra/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir HTML, modelos e conteúdo do jogo
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "$VERO_URL" -o pagina.html
+          grep -qi 'VERO CITY' pagina.html
+          python tools/assets.py
+          curl -fsSL "${VERO_URL}play/orla.bin" -o public.bin
+          cmp public.bin build/web/play/orla.bin
+          curl -fsSL "${VERO_URL}play/city.wasm" -o public.wasm
+          sha256sum public.bin public.wasm
+      - name: Jogar, trocar câmera, dirigir, salvar e conferir a galeria
+        run: |
+          export CHROME=$(command -v google-chrome)
+          python -m pip install playwright
+          python tests/web.py
+          python tests/distribution.py
+      - name: Conferir links, ZIPs e hashes dos downloads públicos
+        if: inputs.downloads
+        run: |
+          root=https://github.com/itallovero/vero-astra/releases/download/v1.0.0
+          grep -F "$root/VERO-CITY-Windows-x64-Setup.exe" pagina.html
+          grep -F "$root/VERO-CITY-Windows-x64-Portable.zip" pagina.html
+          for name in VERO-CITY-Web.zip VERO-CITY-Windows-x64-Portable.zip VERO-CITY-Windows-x64-Setup.exe SHA256SUMS.txt; do
+            curl -fsSL --retry 3 --retry-all-errors "$root/$name" -o "$name"
+          done
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq VERO-CITY-Web.zip
+          unzip -tq VERO-CITY-Windows-x64-Portable.zip

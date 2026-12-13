@@ -23,3 +23,19 @@ OK  Loja MARÉ
 OK  Loja VERO +
 OK  Loja GARAGEM 06
 OK  Marcha a ré
+OK  Banco e pose sentada
+OK  Agachar e levantar do banco
+OK  Celular
+OK  Inspeção do dispositivo
+OK  Natação e guardar
+OK  Sair da água no pontão
+OK  Altura dos degraus
+OK  Montar na moto
+OK  Acelerar a moto
+OK  Serra SUV em movimento
+OK  Costa Cab em movimento
+OK  Resgate em movimento
+OK  Expresso em movimento
+OK  Carga Sul em movimento
+OK  Recusar save incompleto
+OK  Onda varia com o tempo

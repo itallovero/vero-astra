@@ -1,0 +1,41 @@
+OK  Uno em alcance
+OK  Embarque
+Pico 350.894 km/h, z=-582.9 m
+OK  Pico arcade na orla
+OK  Contato frontal e trinca
+OK  Aceleração reduzida
+OK  Raspagem à direita
+OK  Saída
+OK  Reentrada com dano
+OK  Reparo e débito
+OK  Carga, roupa e combustível
+OK  Guardar
+OK  Retirar
+OK  Comprar carro
+OK  Saldo insuficiente
+OK  Serialização e leitura
+OK  Contrato e prêmio
+OK  Pulso e alerta
+OK  Loja OFICINA VERO
+OK  Loja ASTRA MOTORS
+OK  Loja PULSO
+OK  Loja MARÉ
+OK  Loja VERO +
+OK  Loja GARAGEM 06
+OK  Marcha a ré
+OK  Banco e pose sentada
+OK  Agachar e levantar do banco
+OK  Celular
+OK  Inspeção do dispositivo
+OK  Natação e guardar
+OK  Sair da água no pontão
+OK  Altura dos degraus
+OK  Montar na moto
+OK  Acelerar a moto
+OK  Serra SUV em movimento
+OK  Costa Cab em movimento
+OK  Resgate em movimento
+OK  Expresso em movimento
+OK  Carga Sul em movimento
+OK  Recusar save incompleto
+OK  Onda varia com o tempo

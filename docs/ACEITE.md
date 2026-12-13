@@ -1,0 +1,95 @@
+# VERO CITY · Relatório de aceite
+
+**Escopo** · VERO LABS, experimento ASTRA, 13 de dezembro de 2026. A etapa inicial corresponde ao [pedido original](experimento/INSTRUCAO.txt) e ao [briefing](experimento/PROMPT_MESTRE.md) até `c4e8b09`. A segunda instrução criativa, [Graphics Overhaul](experimento/FASE2.txt), iniciou uma etapa distinta. Os resultados a seguir incluem essa intervenção. O registro da base está em `0ae7888`, a primeira reconstrução em `a4b1f6f`, a expansão em `6a41cdd` e a otimização e as imagens em `1655513`. O orçamento adicional foi zero.
+
+## Situação da publicação
+
+O repositório oficial é [itallovero/vero-astra](https://github.com/itallovero/vero-astra). A Web Edition tem destino em [GitHub Pages](https://itallovero.github.io/vero-astra/) e os pacotes em [GitHub Releases](https://github.com/itallovero/vero-astra/releases). O registro pós-publicação fica na versão mais recente deste documento em main. A release só é ativada após os testes e a conferência dos quatro arquivos no servidor.
+
+A configuração direta do Pages pela integração do ambiente devolveu HTTP 403. O GitHub ativou o fluxo nativo de Pages ao receber a branch estática `gh-pages`. A revisão automática recusou inicialmente a liberação dos domínios de envio e de consulta pelo risco de transferência externa. O autor autorizou expressamente os dois destinos e os quatro arquivos. A nova solicitação de rede expirou. A automação pública do próprio repositório compila e testa os pacotes e faz a publicação com as permissões do GitHub. Os arquivos locais e os gerados pelo Actions são compilações independentes. Para verificar um download use sempre o SHA-256 da mesma distribuição.
+
+## Evidência
+
+- [Comparação de sete cenas e procedência](ARTE.md) · [Quadro de quatro pares](comparacao.jpg) · [Demonstração](../site/demo.mp4)
+- [Simulação em Linux](testes/linux.txt) · [Executável Windows](testes/windows.txt) · [Cabine renderizada pelo executável instalado no Wine](testes/windows-cockpit.webp)
+- Chromium em HTTP local em `/vero-astra/` com [jogo a pé](testes/walking.jpg), [embarque](testes/driving.jpg), [cabine](testes/cockpit-web.jpg), [movimento](testes/moving.jpg) e [pausa](testes/paused.jpg). [Comparador da página](testes/compare1440.jpg).
+- A [validação da branch](https://github.com/itallovero/vero-astra/actions/runs/49154646600) conferiu a compilação, a navegação em Chrome e a instalação em Windows Server 2022. O teste Windows sem janela compara o binário instalado com o portátil, verifica o atalho e executa a simulação. Não testa o driver gráfico do Windows 10 ou 11.
+- O clipe é uma gravação roteirizada a 24 quadros por segundo com intervalos fixos, 360 quadros renderizados pelo motor. Os indicadores de desempenho abaixo vêm do relógio do benchmark ao vivo.
+
+## Critérios de jogo
+
+| Critério | Estado | Resultado e fronteiras |
+|---|---|---|
+| Leitura dos dois pacotes e dez imagens | Implementado | Registro nominal e hashes. Os conceitos serviram de orientação. O motor não os carrega |
+| Exploração contínua e bairros | Implementado | 64 quadras de 80 m no traçado, eixo longitudinal de cerca de 1,3 km, centro, orla, praia, Jardins, área industrial e vias conectadas. Limites físicos no perímetro |
+| Arquitetura e pontos de interesse | Parcial | Prédios com varandas, fachadas e letreiros, telhados residenciais, área portuária com guindastes, terminal e pista, marina, roda-gigante, terraço, trecho coberto e estrutura estaiada. Não há apartamentos e mansões exploráveis, grande rede rodoviária, aeroporto operacional nem restaurante com serviço |
+| Protagonista e população | Parcial | Base anatômica MakeHuman, 15 articulações de controle, dedos na malha, IK de dois elos, roupas ajustadas com dobras, mochila, cabelo, olhos e piscadas. Variações de proporção, pele, roupa e acessórios compartilham uma base. Faltam expressões completas, barba fio a fio, rig dos dedos e variedade de rostos |
+| Movimento e poses | Parcial | Andar, corrida, sprint, salto, agachar, nadar, subir degraus, sentar no banco, gesticular, celular, embarque, desembarque, uso de equipamento e breve queda por impacto. Entrada interpolada e pose de condução simplificadas. A queda integra um ângulo e uma velocidade. Sem ragdoll articulado, captura de movimentos, diálogo falado ou retargeting de biblioteca |
+| Câmeras e comandos | Implementado | Primeira e terceira pessoa a pé e ao dirigir, cockpit, mouse capturado, setas, sensibilidade, FOV, pausa e instruções. Pode ocorrer recorte da câmera, especialmente em espaços pequenos |
+| Uno branco com escada | Implementado | Veículo inicial próprio. Malha seccional, pneus, retrovisores, bancos, grade, faróis, lanternas, bagageiro e escada. 350,894 km/h medidos na simulação em pista livre, sem turbo |
+| Frota terrestre | Parcial | 24 unidades persistentes. Três variações de esportivo dividem um modelo, além de sedã, táxi, patrulha, SUV, picape, ambulância, ônibus, caminhão e moto. Eixos móveis, suspensão visual, direção, instrumentos e animação de uma porta onde aplicável. Nem todas as cabines, portas e componentes têm modelos exclusivos. A patrulha integra o tráfego |
+| Aeronaves e embarcações | Parcial | Três tamanhos de avião, helicóptero e variante de patrulha, lancha, iate, pesca e moto aquática. Trajetórias programadas, hélices, rotores, luzes, leme e balanço. Uso cenográfico. Sem pilotagem, entrada, física de voo, colisores individuais ou flutuação por forças |
+| Dinâmica veicular | Implementado | Simulação arcade com massa, aceleração, frenagem, marcha a ré, combustível, aderência lateral, efeito da chuva, freio de mão, inclinação, esterço, rotação de rodas, capotamento e recuperação |
+| Danos por contato | Parcial | Três amostras circulares contra paredes, contatos entre veículos, intensidade por componente da velocidade, até 64 regiões de dano por unidade, deformação local, riscos, trincas, faíscas e efeitos em motor, alinhamento e eixo. Persistem após sair e recarregar. A moto recebe efeitos mecânicos sem a deformação de painéis. Sem malha física de corpo mole, peças destacáveis ou destruição generalizada |
+| NPCs, patrulhas e pulso | Parcial | Pedestres caminham, reagem e propõem contratos. Tráfego usa faixas e ciclo de sinais. Alerta causa perseguição e pode expirar. IA local simples, pode haver sobreposição, bloqueios e reposição perceptível de agentes |
+| Equipamento virtual | Parcial | Menu radial, pulso de energia, escudo, kit e turbo com custos, estados e efeitos. Modelo original de dispositivo, poses de equipar, inspecionar, usar e guardar em primeira e terceira pessoa. Cargas compradas. Faltam recarga manual animada, poses de precisão e variedade avançada de modelos |
+| Comércio e economia | Implementado | Seis interiores abertos, transações verificadas, conservação do saldo, recompensas e três contratos com tempo e pontos de passagem. Sem pagamento real |
+| HUD, mapa e persistência | Implementado | Mapa derivado das ruas, posição, destino, lojas, patrulhas, vida, escudo, velocidade e dinheiro. Save VC4 local, compatível com a fase anterior. Reinício com confirmação. Sem nuvem |
+| Áudio | Parcial | Osciladores e síntese de sons de motor e efeitos, com controle de silêncio. Sem gravações ambientais, vozes ou trilha. Saída audível no computador do usuário não verificada |
+
+## Critérios gráficos e de plataforma
+
+| Critério | Estado | Resultado e fronteiras |
+|---|---|---|
+| Água | Parcial | Deslocamento da grade oceânica, normais variáveis, luz especular, reflexo planar, Fresnel, profundidade e refração analítica sobre areia, espuma, partículas ao entrar, esteiras e flutuação. Sem refração de toda a cena, simulação de fluidos ou câmera subaquática |
+| Céu, sombras e clima | Parcial | Panorama RGBM, céu procedural, sol direcional, nascer e pôr, ciclo completo, Lua, estrelas, nuvens, névoa, sombras dinâmicas, chuva e asfalto molhado. O panorama é fixo e tingido. Não há adaptação fotométrica contínua, iluminação ou nuvens volumétricas físicas |
+| Vegetação | Parcial | Palmeiras instanciadas, folhas, arbustos, canteiros, flores, vento e sombras. Poucas espécies e variedade limitada de gramados e árvores |
+| Materiais | Parcial | Normais suaves, altura procedural, GGX, Fresnel, reflexos, pinturas, metal, vidro, calçada, piso, asfalto, tecido e areia. Sem biblioteca completa de mapas 2K/4K ou fluxo PBR fotométrico integral |
+| Desktop nativo | Implementado | C++17 e OpenGL 3.3 com executável PE x64 estático para MinGW. Presets até Cinematic, janela, resolução, V-Sync, limite, alcance, densidade, qualidade de sombras, reflexos, SSAO e física |
+| Web estática | Implementado | WebAssembly e WebGL 2, carregamento por etapas, mesmo mundo e lógica, menor GT e HDRI. Controles de qualidade, escala automática e caminhos relativos para Pages. Sem controles de toque |
+| Visibilidade, streaming e memória | Parcial | Instancing, frustum horizontal, rejeição por oclusores sólidos, carregamento e liberação de detalhe por quadra, LOD e buffers reutilizados. Arquivo de malhas baixado inteiro no início. Cache HTTP do navegador. Sem CDN dedicada, streaming de texturas por nível, service worker, BC ou KTX2 |
+| Pós-processamento | Parcial | Filtro de bordas espacial, glow, correção de cor, vinheta, chuva e oclusão de contato por profundidade no desktop. Sem desfoque de movimento, profundidade de campo física, HDR de saída, tesselação de hardware ou partículas de simulação por GPU |
+| Detecção de hardware | Parcial | Renderizador e API GL, monitor, resolução e informações de CPU, threads, RAM e memória dedicada DXGI quando disponíveis. O navegador pode ocultar identificadores. A recomendação é heurística. GPU híbrida pode expor adaptadores diferentes |
+| Tecnologias proprietárias e ray tracing | Não implementado | A rota OpenGL 3.3 e WebGL 2 não integra DLSS, DLAA, Reflex, Ray Reconstruction, FSR, XeSS, geração de quadros simples ou múltipla, iluminação global dinâmica, ray tracing ou path tracing. Nenhuma opção na interface anuncia tais recursos. Alternativas efetivas são escala espacial, antialiasing, sombras por mapa e reflexos planares |
+| Benchmark e métricas | Parcial | Oito cenários, média, mínimo, 1% low, frametime, resolução interna e perfil. Uso de CPU e pico do processo via Windows. GPU ocupada, consumo de VRAM e consumo de RAM do navegador indisponíveis. Sem geração de quadros |
+| 1080p a 60 FPS e compatibilidade ampla | Não verificável | Sem RTX 4060 ou drivers de GPU física neste ambiente. Testes via software não validam esse alvo. Não se testaram Safari, Firefox, celular ou jogabilidade em Windows cliente |
+
+## Testes e reprodução
+
+As [instruções](../README.md) incluem compilação, benchmark e controles. A suíte `--test` tem 40 verificações. Testa regras e colisores de referência sem janela, incluindo pista livre, impactos, raspagem, redução de desempenho, reparo, transações, contrato, arquivo de progresso, movimentos e veículos. Não percorre o mapa inteiro nem certifica todos os ângulos de câmera. O teste de comércio usa posições de partida injetadas no save e percorre os menus reais pelo teclado. O teste autocontido injeta o HTML no navegador com rede desligada, porque o ambiente não permite navegar diretamente em file URLs. Não garante o comportamento de armazenamento de todos os navegadores em arquivos locais.
+
+A comparação de tempos entre máquinas exige repetir a mesma edição, perfil e resolução. O teste nativo saiu do executável instalado no Wine 10, Mesa 25.0.7 llvmpipe. O teste Web usou Chromium 156 e SwiftShader. A máquina tem limite de 4 CPUs e 16 GiB de RAM. Os quadros são renderizados diretamente. O FPS mostrado não mede a taxa física de apresentação do monitor. Os perfis aqui não são equivalentes entre edições.
+
+
+### FPS médios por percurso
+
+| Cena | Windows Low | Windows High | Web Muito baixo | Web Alto |
+|---|---:|---:|---:|---:|
+| Interna, px | 716 × 403 | 1152 × 648 | 537 × 302 | 960 × 540 |
+| Centro de dia | 23,3 | 7,0 | 4,7 | 0,8 |
+| Orla à noite | 20,1 | 6,0 | 5,4 | 0,9 |
+| Tráfego intenso | 18,8 | 5,1 | 4,9 | 0,8 |
+| Alta velocidade | 26,7 | 7,6 | 5,6 | 1,0 |
+| Impacto frontal | 23,7 | 6,5 | 3,8 | 0,7 |
+| Calçadão | 16,5 | 5,1 | 4,6 | 0,7 |
+| Chuva e reflexos | 20,0 | 5,8 | 5,3 | 0,9 |
+| Astra Motors | 19,6 | 5,6 | 3,3 | 0,6 |
+| Média simples das oito cenas | 21,1 | 6,1 | 4,7 | 0,8 |
+| Após reconstrução, antes da otimização | 17,0 | 5,3 | 4,2 | 0,8 |
+| Primeira versão, antes da reconstrução | 29,2 | 9,4 | 7,2 | 1,3 |
+
+No Windows, o pico de memória residente foi 347,1 MiB em Low e 437,4 MiB em High. O tempo de CPU do processo dividido pelo tempo real e pelo número de threads informado pelo Windows foi de 60,88% e 64,98%, respectivamente. A janela nativa era de 1280 × 720, a área do navegador de 960 × 540. A edição Web em Alto foi impraticável em rasterização por software. Mesmo com a otimização, a reconstrução tem custo maior que a primeira versão. Para jogar, priorize aceleração gráfica e comece pelo perfil automático.
+
+Em cada cena, o motor espera cerca de 0,33 s, coleta por aproximadamente 3 s e exige ao menos quatro quadros. O tempo total é dividido pelo número de quadros. O mínimo usa o maior intervalo e o 1% low usa o tempo médio do 1% mais lento, arredondado para cima. Nas cenas de quatro quadros essa estatística equivale ao mínimo e tem baixa precisão. No impacto, a colisão depende do avanço de simulação. Hardware muito lento pode encerrar a cena antes de o carro atingir a parede. A colisão é coberta à parte por teste determinístico. A média simples acima atribui peso igual a cada percurso. Renderização, escalonamento da máquina, cache e processos concorrentes podem variar entre as execuções.
+
+| Medições com FPS médio, mínimo, 1% low, ms e amostra | Low | High | Web, dois perfis |
+|---|---|---|---|
+| Fase inicial | [Log](testes/antes-0.txt) | [Log](testes/antes-2.txt) | [Log](testes/antes-web.txt) |
+| Reconstrução | [Log](testes/orla-0.txt) | [Log](testes/orla-2.txt) | [Log](testes/orla-web.txt) |
+| Revisão otimizada | [Log](testes/windows-low.txt) | [Log](testes/windows-high.txt) | [Log](testes/web.txt) |
+
+[Perfil Web Muito baixo](testes/options0.jpg) · [Relatório](testes/report0.jpg) · [Perfil Web Alto](testes/options1.jpg) · [Relatório](testes/report1.jpg)
+
+## Registro temporal
+
+O primeiro commit é de 14h57 de 13/12/2026, horário de Brasília. A instrução gráfica chegou por volta de 15h29. Houve uma espera de cerca de 50 minutos pela configuração de rede. Às 16h48 havia aproximadamente 1h51 de intervalo desde o primeiro commit, incluindo espera, testes e compilações. As primeiras leituras antecederam o primeiro commit. O histórico documenta a ordem das duas fases.

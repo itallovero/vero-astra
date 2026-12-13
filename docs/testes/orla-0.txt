@@ -1,0 +1,10 @@
+GPU llvmpipe (LLVM 19.1.7, 256 bits) / 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1
+BENCH Centro de dia    16.3   /   2.1   /   2.1   /   61.2   frames=55   716x403
+BENCH Orla à noite    13.5   /   8.4   /   8.4   /   74.0   frames=42   716x403
+BENCH Tráfego intenso    15.4   /   8.4   /   8.4   /   64.9   frames=47   716x403
+BENCH Alta velocidade    23.0   /   13.6   /   13.6   /   43.5   frames=70   716x403
+BENCH Impacto frontal    19.6   /   15.1   /   15.1   /   50.9   frames=60   716x403
+BENCH Calçadão    13.9   /   7.9   /   7.9   /   72.2   frames=42   716x403
+BENCH Chuva e reflexos    18.2   /   11.9   /   11.9   /   55.0   frames=55   716x403
+BENCH Astra Motors    16.3   /   9.2   /   9.2   /   61.3   frames=50   716x403
+Working set peak 373.7 MiB, CPU 57.74%
