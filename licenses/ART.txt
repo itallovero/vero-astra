@@ -1,0 +1,29 @@
+VERO CITY • Orla do Sol
+Créditos dos modelos e da iluminação distribuídos no jogo
+
+Car Concept — © 2024 Darmstadt Graphics Group GmbH, Eric Chadwick.
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+A partir de Free Concept Car 004 de Unity Fan (CC0).
+Conversão e alterações em VERO CITY — exclusão de emblemas, imagens e
+peças, materiais novos, escala, orientação, grupos móveis, redução de
+polígonos, quantização, variantes de cor, danos e aerofólios. A licença
+se aplica também às geometrias GT derivadas. O uso do modelo não implica
+patrocínio, recomendação ou afiliação dos autores ou da Khronos.
+
+MakeHuman basemesh hm08, default.mhskel e default_weights.mhw — CC0.
+© 2020–2021 Data Collection AB, Joel Palmius e Jonas Hauquier.
+https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+Malha vestida, materiais, pesos reduzidos, animação e variantes de detalhe
+adaptados para VERO CITY.
+
+Venice Sunset • Poly Haven, panorama HDRI CC0.
+https://polyhaven.com/a/venice_sunset
+https://github.com/pmndrs/drei-assets/blob/master/hdri/venice_sunset_1k.hdr
+Conversão linear RGBM e redução para a edição Web.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+As demais formas, animações procedurais e sons sintetizados são do
+projeto. Marcas mencionadas pertencem a seus titulares. Os créditos
+das bibliotecas e fontes ficam nos demais arquivos desta pasta.
