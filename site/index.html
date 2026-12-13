@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERO CITY — Mundo aberto brasileiro | VERO LABS</title>
+<meta name="description" content="Explore a orla de VERO CITY, encontre o Uno de escada vermelha e assuma contratos na cidade. Jogue no navegador ou baixe para Windows.">
+<link rel="icon" href="icon.svg"><link rel="preload" as="font" href="display.woff2" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Barlow;src:url(display.woff2) format("woff2");font-style:italic;font-weight:900;font-display:swap}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:#0a0c0e;color:#f9f7ef;font:16px/1.55 Arial,"DejaVu Sans",sans-serif;margin:0;--edge:max(5vw,calc((100vw - 1550px)/2));--lime:#c4ff48}
+a{color:inherit;text-decoration:none}nav a:hover,footer a:hover,.under:hover{color:var(--lime)}
+header,nav,.brand,.links,.full,.thumbs,.shots,footer,.stamp,button,.cta{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:0 var(--edge);height:82px;border-bottom:1px solid #ffffff20}
+header,footer,.kicker,.meta,.cta,small,button{font-size:12px;font-weight:800;letter-spacing:.085em;text-transform:uppercase}
+.brand{font-size:18px;letter-spacing:-.04em;gap:10px;font-weight:900}
+nav{gap:36px}nav a:last-child{color:var(--lime);border-left:1px solid #45464b;padding-left:36px}
+.full{position:relative;isolation:isolate;min-height:clamp(610px,78vh,890px);overflow:hidden;padding:62px var(--edge) 82px}
+.full:before,.full:after{content:"";position:absolute;inset:0;z-index:-1}
+.full:before{left:18%;background:url(hero.webp) 38% center/cover}
+.full:after{background:linear-gradient(90deg,#090b0f 0%,#090b0f 18%,#090b0fb8 33%,transparent 59%),linear-gradient(0deg,#0a0c0e 0%,transparent 21%)}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--lime);letter-spacing:.17em}
+.kicker:before{content:"";display:inline-block;width:36px;height:3px;background:currentColor}
+h1,h2,h3,.playtitle{font:italic 900 1em/.89 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.018em;margin:0}
+h1{font-size:clamp(104px,12.2vw,220px);margin:23px 0 23px -.025em;line-height:.78;letter-spacing:-.032em}
+h1 span{display:block;color:var(--lime)}
+p{margin:0;color:#c1c5ca;max-width:48em}.full p{color:#f4f1e9;max-width:385px;font-size:17px;text-shadow:0 1px 6px #000}
+.links{gap:12px;margin-top:31px;flex-wrap:wrap}
+.cta,button{font-family:Arial,"DejaVu Sans",sans-serif;gap:12px;justify-content:center;cursor:pointer;transition:.2s}
+.cta{min-height:58px;padding:0 25px;background:var(--lime);color:#090b0f;letter-spacing:.052em;font-size:14px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.cta.secondary{background:#fafaf4}
+.cta:hover{transform:translateY(-3px);background:#fff}a:focus-visible,button:focus-visible{outline:3px solid #f49;outline-offset:4px}
+.meta{display:block;font-size:11px;color:#a5a8af;margin:19px 0}
+.stamp{position:absolute;bottom:38px;right:var(--edge);gap:16px}
+.stamp button{background:#101418c7;color:white;border:1px solid #ffffff70;padding:13px 19px;border-radius:30px}
+.stamp button:hover{background:#101418}
+section{margin:0 var(--edge);padding:65px 0;border-top:1px solid #35373a}
+h2{font-size:clamp(50px,6.5vw,110px);margin:16px 0 34px}h3{font-size:35px;margin:0 0 19px}
+.shots{gap:15px;align-items:stretch;display:grid;grid-template-columns:repeat(3,1fr)}
+figure{margin:0}.shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;transition:transform .25s}.shots a{overflow:hidden;display:block}
+.shots a:hover img{transform:scale(1.035)}
+figcaption{margin:10px 0 17px;color:#ddd;font-size:14px}figcaption i{color:var(--lime);margin-right:10px;font-style:normal;font:12px monospace}
+.editions{display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+article{padding-top:26px;border-top:2px solid var(--lime)}
+article p{margin-bottom:19px}strong{color:white}.under{display:inline-block;text-decoration:underline;text-underline-offset:4px;margin:6px 22px 6px 0}
+footer{border-top:1px solid #35373a;color:#b7b9bf;gap:18px}
+dialog{background:#0a0c0e;color:white;width:min(95vw,1050px);border:1px solid #555;padding:12px}
+dialog::backdrop{background:#020406ed}dialog button{margin:0 0 12px auto;border:0;background:none;color:white;padding:7px}
+video{display:block;width:100%}
+@media(max-width:900px){nav{gap:19px}nav a:last-child{padding-left:19px}.full:before{left:0}.full:after{background:linear-gradient(90deg,#090b0fe8,transparent 90%),linear-gradient(0deg,#0a0c0e,transparent 45%)}.shots{grid-template-columns:repeat(2,1fr)}.full{min-height:620px}.stamp{bottom:27px}}
+@media(max-width:650px){header{height:62px}nav a:not(:last-child){display:none}nav a:last-child{border:0;font-size:10px}
+.full{display:block;padding-top:226px;padding-bottom:92px}.full:before{background-position:49% 50%;height:380px}
+.full:after{background:linear-gradient(0deg,#0a0c0e 0%,#0a0c0e calc(100% - 380px),transparent calc(100% - 135px))}
+h1{font-size:clamp(70px,18vw,105px);margin:18px 0}h1 span{display:inline}.links{margin-top:20px;gap:9px}.cta{width:100%;min-height:52px}
+.meta{font-size:10px}.full p{font-size:16px}.stamp{right:auto;bottom:38px}.stamp button{font-size:11px}.shots,.editions{grid-template-columns:1fr}section{padding:44px 0}footer{font-size:10px;flex-wrap:wrap;height:auto;padding-block:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style></head><body>
+<header><a class="brand" href="./"><img width="37" height="32" alt="" src="icon.svg">VERO LABS</a>
+<nav><a href="#galeria">Galeria</a><a href="#edicoes">Requisitos</a><a href="https://github.com/itallovero/vero-astra">Código-fonte &#8599;&#xfe0e;</a></nav></header>
+<main>
+<div class="full">
+<div><div class="kicker">Experimento Astra</div>
+<h1>Vero <span>City</span></h1>
+<p>O Uno com a escada vermelha é seu. Cruze a orla, aceite entregas e descubra até onde ele vai antes de o sol se pôr.</p>
+<div class="links"><a class="cta" href="play/"><svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true"><path d="M1 0 16 9.5 1 19Z"/></svg>Jogar agora</a>
+<a class="cta secondary" href="https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe"><svg width="19" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M10 0v13m-6-6 6 6 6-6M2 14v4h16v-4"/></svg>Baixar para Windows</a></div>
+<span class="meta">v1.0.0 &nbsp; / &nbsp; Gratuito &nbsp; / &nbsp; Teclado e mouse</span>
+</div>
+<div class="stamp"><button id="show"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="white"/><path fill="white" d="M8 5 15 10 8 15Z"/></svg>Ver gameplay &nbsp; 00:15</button></div>
+</div>
+<section id="galeria"><div class="kicker">Capturas do jogo</div><h2>Da orla ao volante</h2>
+<div class="shots" id="shots"></div>
+<p>Explore a cidade a pé ou de carro. Entre na concessionária, passe na oficina e guarde a coleção na garagem. Use <strong>F</strong> para dirigir, <strong>C</strong> para trocar a câmera, <strong>M</strong> para contratos e <strong>H</strong> para ver os controles.</p>
+</section>
+<section id="edicoes"><div class="kicker">Duas edições</div><h2>Escolha como jogar</h2>
+<div class="editions">
+<article><h3>Web Edition</h3><p><strong>WEB_MB</strong> de motor e página do jogo. Abre sem instalar. Cenário 3D em WebGL 2, lógica em WebAssembly, escala automática, cinco níveis de qualidade e ajustes personalizados.</p>
+<p><strong>Mínimo estimado</strong> · Navegador atualizado com WebGL 2, WebAssembly e aceleração gráfica, 4 GB de RAM.</p>
+<p><strong>Recomendado</strong> · 8 GB de RAM e GPU dedicada. O progresso fica neste navegador.</p>
+<a class="under" href="play/">Abrir o jogo →</a></article>
+<article><h3>Desktop Edition</h3><p><strong>SETUP_MB</strong> de instalador ou <strong>ZIP_MB</strong> no portátil. Renderização nativa em OpenGL, com oclusão de ambiente a partir de High, maior alcance, sombras de até 4096 px e mais tráfego.</p>
+<p><strong>Mínimo estimado</strong> · Windows 10 ou 11 x64, OpenGL 3.3, 4 GB de RAM. Abra o instalador ou extraia o ZIP e execute <strong>VERO-CITY.exe</strong>. Arquivos sem assinatura digital.</p>
+<p><strong>Referência de desempenho</strong> · Ryzen 5 5600, RTX 4060 de 8 GB e 16 GB de RAM. A meta de 60 FPS em 1080p ainda precisa de medição nesse hardware.</p>
+<a class="under" href="https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Portable.zip">ZIP portátil ↓</a><a class="under" href="https://github.com/itallovero/vero-astra/releases/tag/v1.0.0">Notas e SHA-256 &#8599;&#xfe0e;</a>
+</article></div></section></main>
+<footer><span>VERO LABS &nbsp; / &nbsp; ASTRA 01</span><a href="https://github.com/itallovero/vero-astra/blob/main/docs/ACEITE.md">Relatório do experimento &#8599;&#xfe0e;</a></footer>
+<dialog id="preview"><button id="close">Fechar ×</button><video controls playsinline preload="none" src="demo.mp4" aria-label="Demonstração sem áudio da condução e da orla"></video></dialog>
+<script>
+const dialog=document.querySelector('dialog'),video=document.querySelector('video')
+document.querySelector('#show').onclick=()=>{dialog.showModal();video.play()}
+document.querySelector('#close').onclick=()=>dialog.close()
+dialog.onclose=()=>video.pause()
+const frames={orla:'Orla do Sol',drive:'Astra R na avenida',cockpit:'No banco do motorista',inside:'Concessionária Astra',rain:'Chuva no centro comercial',pier:'Píer da Praia da Lua'}
+Object.entries(frames).forEach(([id,label],i)=>document.querySelector('#shots').insertAdjacentHTML('beforeend','<figure><a href="'+id+'.webp"><img loading="lazy" src="'+id+'.webp" alt="'+label+'"></a><figcaption><i>0'+(i+1)+'</i>'+label+'</figcaption></figure>'))
+</script></body></html>
