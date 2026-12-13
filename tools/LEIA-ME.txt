@@ -1,0 +1,10 @@
+VERO CITY   /   ASTRA   /   VERO LABS
+Desktop Edition 1.0.0   •   Windows 10 ou 11 x64, OpenGL 3.3
+Extraia o ZIP e abra VERO-CITY.exe ou execute o instalador por usuário.
+Pacotes sem assinatura digital. Verifique o SHA-256 antes de usar.
+O progresso é local em %LOCALAPPDATA%\VeroCity-v4.sav.
+Para desinstalar, apague a pasta %LOCALAPPDATA%\Programs\VERO CITY e o atalho no menu Iniciar. Isso preserva o progresso. Para apagar, use P > Reiniciar progresso.
+WASD move ou dirige. F entra e sai. E interage. M abre contratos.
+Use P para pausar, H para controles, B para benchmark e C para mudar a câmera.
+Q seleciona equipamento. G ativa. R recupera o veículo.
+Projeto, licenças e relatório em https://github.com/itallovero/vero-astra

@@ -1,12 +1,12 @@
 #pragma once
 // One material atlas and noise field, shared by all world batches.
-const char* fullVS=R"(
+const char *fullVS = R"(
 out vec2 uv;
 void main(){
  uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
  gl_Position=vec4(uv*2.-1.,0.,1.);
 })";
-const char* skyCommon=R"(
+const char *skyCommon = R"(
 uniform sampler2D grain;
 uniform vec3 sun;
 uniform float daylight,clockT,wet;
@@ -23,8 +23,8 @@ vec3 sky(vec3 d) {
  c+=vec3(.55,.32,.15)*pow(g,9.)*daylight;
  return c;
 }
-)"; 
-string skyFS=string(skyCommon)+R"(
+)";
+string skyFS = string(skyCommon) + R"(
 uniform mat4 invProj;
 uniform vec3 eye;
 in vec2 uv; out vec4 frag;
@@ -41,7 +41,7 @@ void main(){
  col+=step(.9989,rnd(floor(d.xy*800.)))*(1.-daylight)*smoothstep(.1,.5,d.y);
  frag=vec4(col,1.);
 })";
-const char* mainVS=R"(
+const char *mainVS = R"(
 layout(location=0) in vec3 point;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 color;
@@ -58,8 +58,8 @@ void main(){
  C=color; id=int(mat+.1); tex=tc;
  gl_Position=vp*vec4(P,1.);
 })";
-const char* depthFS=R"(void main(){})";
-string mainFS=string(skyCommon)+R"(
+const char *depthFS = R"(void main(){})";
+string mainFS = string(skyCommon) + R"(
 in vec3 P,N,C;
 in vec2 tex;
 flat in int id;
@@ -97,7 +97,10 @@ void main(){
  float lit=0.;
  vec2 coord=abs(n.y)>.65?P.xz:(abs(n.x)>.65?P.zy:P.xy);
  float detail=texture(grain,coord*.275).r-.5;
- if(id==21){if(length(tex-.5)>.5)discard;c=vec3(.04,.042,.066);}
+ if(id==21){
+   float a=1.-smoothstep(.18,.5,length(tex-.5));frag=vec4(.025,.025,.04,a*.72);return;
+ }
+ else if(id==22){lit=1.;c=mod(floor(clockT/8.),2.)==1.?vec3(.1,1.,.66):vec3(1.,.08,.07);}
  else if(id==8||id==13){
   if(texture(font,tex).r<.45)discard;
   if(id==8)lit=1.;
@@ -165,7 +168,7 @@ void main(){
   c*=(.7+.3*smoothstep(.0,.025,seam))*(.9+detail*.3+.1*noise(coord));
   gloss=id==5?.09+wet*.08:.34;
  }else if(id==10)c*=.9+.32*detail+.18*noise(coord*2.);
- else if(id==1)gloss=.29;
+ else if(id==1)gloss=.36;
  else if(id==2)gloss=.61;
  else if(id==3||id==17)gloss=.72;
  else if(id==11)c*=.85+.35*noise(coord*4.);
@@ -186,9 +189,14 @@ void main(){
    env+=step(.91,noise(floor(az*31.)))*vec3(.7,.51,.29);
   }
   env*=smoothstep(-.48,.06,R.y)*.87+.13;
+  if(id==3) {
+   float lamps=step(.93,noise(floor(az*21.)));
+   env+=lamps*vec3(.18,.113,.052)*smoothstep(-.1,.12,R.y);
+  }
   col=mix(col,env,gloss*(.57+.43*pow(1.-max(0.,dot(V,n)),3.)));
   col+=pow(max(0.,dot(R,sun)),90.)*sunColor*gloss*2.*daylight*sunVis;
  }
+ if(id==14)col+=c*.21;
  if(id==5||id==4){
   vec2 u=mod(P.xz+vec2(40.,0.),vec2(80.,20.));
   float d=length(vec2(abs(u.x-40.)-8.6,u.y-10.));
@@ -202,9 +210,11 @@ void main(){
  col=mix(col,horizon(),clamp(fog,0.,1.));
  frag=vec4(col,1.);
 })";
-const char* postFS=R"(
+const char *postFS = R"(
 in vec2 uv; out vec4 frag;
-uniform sampler2D source;
+uniform sampler2D source,sceneDepth;
+uniform int occlusion;
+float zAt(vec2 u){return .045/(1.000025-texture(sceneDepth,u).x);}
 uniform int aa;
 uniform float rain,clockT;
 float luma(vec3 a){return dot(a,vec3(.3,.59,.11));}
@@ -217,6 +227,18 @@ void main(){
   float h=abs(luma(l-r)),v=abs(luma(a-b));
   vec2 d=normalize(vec2(v,h)+.0001)*p*.58;
   c=mix(c,.5*(texture(source,uv+d).rgb+texture(source,uv-d).rgb),smoothstep(.05,.28,max(h,v))*.62);
+ }
+ if(occlusion>0){
+  // Screen-space contact term. Symmetric pairs reject flat slopes.
+  float z=zAt(uv), sum=0.;
+  for(int i=0;i<8;i++){
+   float a=float(i)*2.4;
+   vec2 shift=vec2(cos(a),sin(a))*p*min(42.,(.05+float(i)*.063)/max(.3,z)/p.y);
+   vec2 dz=z-vec2(zAt(uv+shift),zAt(uv-shift));
+   vec2 mask=smoothstep(vec2(.01),vec2(.28),abs(dz))*(1.-smoothstep(vec2(.52),vec2(1.4),abs(dz)));
+   sum+=max(0.,dot(sign(dz),mask));
+  }
+  c*=1.-min(.29,.051*sum);
  }
  vec3 glow=vec3(0.);
  for(int i=0;i<8;i++){
@@ -235,14 +257,14 @@ void main(){
  }
  frag=vec4(c,1.);
 })";
-const char* uiVS=R"(
+const char *uiVS = R"(
 layout(location=0) in vec2 point;
 layout(location=1) in vec4 color;
 layout(location=2) in vec2 tc;
 out vec2 uv;out vec4 c;
 uniform vec2 size;
 void main(){gl_Position=vec4(point/size*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);c=color;uv=tc;})";
-const char* uiFS=R"(
+const char *uiFS = R"(
 in vec2 uv; in vec4 c; out vec4 frag;
 uniform sampler2D font;
 void main(){frag=vec4(c.rgb,c.a*(uv.x<0.?1.:texture(font,uv).r));})";

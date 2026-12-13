@@ -20,9 +20,9 @@ with sync_playwright() as pl:
   key('c');shot('cockpit-web');key('c')
   p.keyboard.down('w');p.wait_for_timeout(2650);p.keyboard.up('w');shot('moving')
   key('p');shot('paused')
-  s=p.evaluate('localStorage.getItem("vero-city.v3")');print('SAVE',str(s)[:180])
+  s=p.evaluate('localStorage.getItem("vero-city.v4")');print('SAVE',str(s)[:180])
   if not s:
-   key('p');p.wait_for_timeout(9000);s=p.evaluate('localStorage.getItem("vero-city.v3")')
+   key('p');p.wait_for_timeout(9000);s=p.evaluate('localStorage.getItem("vero-city.v4")')
   assert s and int(s.split()[12])==0 and float(s.split()[11])<49.2, str(s)[:200]
   assert not errs
  finally:

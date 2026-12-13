@@ -2,160 +2,312 @@
 Game g;
 Batch actors;
 Mesh dynamicMesh;
-bool testing=false;
-float fps=0;
-void camera(){
- bool car=g.driving>=0;auto& c=g.ride();
- float skyAngle=(18-g.hour)*pi/12;
- frame.day=sat(.67f+sinf(skyAngle)*3.1f);
- frame.sun=normalize(V(.148f,max(.028f,sinf(skyAngle)),-cosf(skyAngle)));
- frame.wet=g.wet;frame.rain=g.rain;frame.t=g.time;
- frame.lights=car?Q(c.p,dir(c.a)):Q(0);
- V f=pos(dir(g.yaw)*cosf(g.tilt),sinf(g.tilt));
- V anchor=pos(g.p,surface(g.p)+g.jump+(car?1.27f:1.41f));
- if(g.first){
-  if(car){
-   frame.eye=V(c.body()*Q(-c.spec().w*.47f,c.spec().h*.79f,.168f,1));
-   f=pos(dir(g.yaw)*cosf(g.tilt*.52f),sinf(g.tilt*.52f));
-  }else frame.eye=anchor+Y*(.282f+.041f*g.stride*sinf(g.phase));
- }else{
-  V desired=anchor-f*(car?6.31f:3.39f)+Y*(car?.49f:.165f);
-  if(!car)desired+=pos(rightOf(g.yaw)*.32f);
-  float t=1;
-  for(const auto& w:walls){
-   P ray=xz(desired-anchor);
-   for(int i=0;i<2;i++)if(abs(ray[i])<.0001f)ray[i]=.0001;
-   P a=(w.p-w.r-xz(anchor))/ray,b=(w.p+w.r-xz(anchor))/ray;
-   float nearT=max(min(a.x,b.x),min(a.y,b.y)),farT=min(max(a.x,b.x),max(a.y,b.y));
-   if(nearT>0&&farT>=nearT)t=min(t,max(.08f,nearT-.048f));
-  }
-  frame.eye=mix(anchor,desired,t);frame.eye.y=max(.39f,frame.eye.y);
- }
- frame.target=frame.eye+f;
+bool testing = false;
+float fps = 0;
+void camera() {
+    bool car = g.driving >= 0;
+    auto &c = g.ride();
+    float skyAngle = (18 - g.hour) * pi / 12;
+    frame.day = sat(.67f + sinf(skyAngle) * 3.1f);
+    frame.sun = normalize(V(.148f, max(.028f, sinf(skyAngle)), -cosf(skyAngle)));
+    frame.wet = g.wet;
+    frame.rain = g.rain;
+    frame.t = g.time;
+    frame.lights = car ? Q(c.p, dir(c.a)) : Q(0);
+    V f = pos(dir(g.yaw) * cosf(g.tilt), sinf(g.tilt));
+    V anchor = pos(g.p, surface(g.p) + g.jump + (car ? 1.27f : 1.41f));
+    if (g.first) {
+        if (car) {
+            frame.eye = V(c.body() * Q(-c.spec().w * .47f, c.spec().h * .78f, .235f, 1));
+            f = pos(dir(g.yaw) * cosf(g.tilt * .84f), sinf(g.tilt * .84f));
+        } else
+            frame.eye = anchor + Y * (.282f + .041f * g.stride * sinf(g.phase));
+    } else {
+        V desired = anchor - f * (car ? 6.31f : 3.39f) + Y * (car ? .49f : .165f);
+        if (!car)
+            desired += pos(rightOf(g.yaw) * .32f);
+        float t = 1;
+        for (const auto &w : walls) {
+            P ray = xz(desired - anchor);
+            for (int i = 0; i < 2; i++)
+                if (abs(ray[i]) < .0001f)
+                    ray[i] = .0001;
+            P a = (w.p - w.r - xz(anchor)) / ray, b = (w.p + w.r - xz(anchor)) / ray;
+            float nearT = max(min(a.x, b.x), min(a.y, b.y)), farT = min(max(a.x, b.x), max(a.y, b.y));
+            if (nearT > 0 && farT >= nearT)
+                t = min(t, max(.08f, nearT - .048f));
+        }
+        frame.eye = mix(anchor, desired, t);
+        frame.eye.y = max(.39f, frame.eye.y);
+    }
+    frame.target = frame.eye + f;
 }
-void drawGame(){
- camera();streamWorld();
- auto& b=dynamicMesh;b.clear();
- auto vehicle=[&](const Car& c,bool focus){
-  if(c.stored||!visible(c.p,4))return;
-  float d=length(c.p-g.p);
-  if(d>148&&!focus)return;
-  carMesh(b,c,d<30||focus,focus&&g.first);
-  V o=pos(c.p,surface(c.p)+.041f);
-  b.plane(o,pos(rightOf(c.a))*1.19f,pos(dir(c.a))*2.62f,ink,21);
- };
- for(int i=0;i<int(g.cars.size());i++)vehicle(g.cars[i],i==g.driving);
- for(int i=0;i<traffic;i++)vehicle(g.trafficCars[i],false);
- for(int k:{0,1,5}){
-  P p(-20,shops[k].z-5);
-  if(length(g.p-p)<56&&visible(p,4)){
-   auto demo=makeCar(k==0?4:k==1?1:3,p,1.28f);vehicle(demo,false);
-  }
- }
- if(!g.first&&(g.driving<0||g.transition)){
-  person(b,g.p,g.face,g.phase,g.stride,0,g.jump,g.outfit,g.action*2);
-  b.plane(pos(g.p,surface(g.p)+.022f),X*.43f,-Z*.4f,ink,21);
- }
- for(int i=0;i<people;i++){
-  auto w=g.crowd[i];float d=length(w.p-g.p);if(d>73||!visible(w.p,2))continue;
-  person(b,w.p,w.a,w.phase,w.stun>0?0:w.panic>0?1:.52f,w.id,0,0,w.stun>0?1:0,d<13);
- }
- for(int i=0;i<6;i++)if(length(g.p-P(-26,shops[i].z))<40)
-  person(b,{-26,shops[i].z},pi/2,0,0,i+5);
- for(auto&a:g.particles)b.rod(a.p,a.p+a.v*.044f,.018,a.c,LIT,4);
- if(g.job>=0){
-  V p=pos(jobs[g.job].route[g.stage]);
-  for(float j:{-1.f,1.f}){
-   b.rod(p+X*j*4.f,p+X*j*4.f+Y*4.f,.094,gold,LIT);
-   b.rod(p+Y*(4.5f+.21f*sinf(g.time*5)),p+X*j*1.42f+Y*5.84f,.136,gold,LIT);
-  }
-  b.rod(p-X*4.f+Y*4.f,p+X*4.f+Y*4.f,.09,gold,LIT);
- }
- actors.upload(b,true);
- frame.paint([](int pass){drawWorld(pass);actors.draw();});
+void drawGame() {
+    camera();
+    streamWorld();
+    auto &b = dynamicMesh;
+    b.clear();
+    auto vehicle = [&](const Car &c, bool focus) {
+        if (c.stored || !visible(c.p, 4))
+            return;
+        float d = length(c.p - g.p);
+        if (d > 148 && !focus)
+            return;
+        carMesh(b, c, d < 30 || focus, focus && g.first);
+        V o = pos(c.p, surface(c.p) + .041f);
+        b.plane(o, pos(rightOf(c.a)) * 1.38f, pos(dir(c.a)) * 2.62f, ink, 21);
+    };
+    for (int i = 0; i < int(g.cars.size()); i++)
+        vehicle(g.cars[i], i == g.driving);
+    for (int i = 0; i < traffic; i++)
+        vehicle(g.trafficCars[i], false);
+    for (int k : {0, 1, 5}) {
+        P p(-20, shops[k].z - 5);
+        if (length(g.p - p) < 56 && visible(p, 4)) {
+            auto demo = makeCar(k == 0 ? 4 : k == 1 ? 1 : 3, p, 1.28f);
+            vehicle(demo, false);
+        }
+    }
+    if (!g.first && (g.driving < 0 || g.transition)) {
+        person(b, g.p, g.face, g.phase, g.stride, 0, g.jump, g.outfit, g.action * 2);
+        b.plane(pos(g.p, surface(g.p) + .022f), X * .43f, -Z * .4f, ink, 21);
+    }
+    for (int i = 0; i < people; i++) {
+        auto w = g.crowd[i];
+        float d = length(w.p - g.p);
+        if (d > 73 || !visible(w.p, 2))
+            continue;
+        person(b, w.p, w.a, w.phase,
+               w.stun > 0    ? 0
+               : w.panic > 0 ? 1
+                             : .52f,
+               w.id, 0, 0, w.stun > 0 ? 1 : 0, d < 13);
+    }
+    for (int i = 0; i < 6; i++)
+        if (length(g.p - P(-26, shops[i].z)) < 40)
+            person(b, {-26, shops[i].z}, pi / 2, 0, 0, i + 5);
+    for (auto &a : g.particles)
+        b.rod(a.p, a.p + a.v * .044f, .018, a.c, LIT, 4);
+    if (g.job >= 0) {
+        V p = pos(jobs[g.job].route[g.stage]);
+        for (float j : {-1.f, 1.f}) {
+            b.rod(p + X * j * 4.f, p + X * j * 4.f + Y * 4.f, .094, gold, LIT);
+            b.rod(p + Y * (4.5f + .21f * sinf(g.time * 5)), p + X * j * 1.42f + Y * 5.84f, .136, gold, LIT);
+        }
+        b.rod(p - X * 4.f + Y * 4.f, p + X * 4.f + Y * 4.f, .09, gold, LIT);
+    }
+    actors.upload(b, true);
+    frame.paint([](int pass) {
+        drawWorld(pass);
+        if (!pass) {
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        }
+        actors.draw();
+        glDisable(GL_BLEND);
+    });
 }
-const string scenes[]={"Centro de dia","Orla à noite","Tráfego intenso","Alta velocidade","Impacto frontal","Calçadão","Chuva e reflexos","Astra Motors"};
-struct Benchmark{
- bool running=false;
- Game backup;int index=0,oldPeople=0,oldTraffic=0;
- double start=0,previous=0;
- float seconds=3;
- vector<double> samples;
- vector<string> lines;
- void startRun(){
-  oldPeople=people;oldTraffic=traffic;backup=g;running=true;index=-1;lines.clear();samples.clear();next();
- }
- void next(){
-  ++index;g=Game();g.init();g.saving=false;g.wetLock=true;
-  people=oldPeople;traffic=oldTraffic;
-  if(index==2)traffic=web?24:39;
-  if(index==5)people=web?48:80;
-  g.hour=index==0||index==5?12:index==1?22:17.58;
-  if(index==0)g.p={-80,48};
-  if(index==2)for(int i=0;i<traffic;i++){
-   auto& c=g.trafficCars[i];c.p=c.home=P((i%2?1.8f:-1.8f),float(44-i*5));c.a=i%2?0:pi;
-  }
-  if(index==3||index==4){
-   g.driving=0;g.ride().p=g.p=index==3?P(5.8,120):P(-2,-17);
-   g.ride().a=g.yaw=index==4?-pi/2:0;g.ride().v=dir(g.yaw)*(index==4?33.f:96.f);
-  }
-  if(index==5)for(int i=0;i<people;i++){
-   auto&w=g.crowd[i];w.p=w.route=P(9+i%5*1.33f,47-i*1.13f);
-  }
-  if(index==6)g.rain=g.wet=1;
-  if(index==7){g.p={-15,26};g.yaw=-pi/2;}
-  start=previous=0;
- }
- void stop(bool complete){
-  g=backup;people=oldPeople;traffic=oldTraffic;running=false;g.panel(complete?Report:Pause);
- }
- void update(double now){
-  if(start==0){start=previous=now;return;}
-  if(now-start>.33)samples.push_back((now-previous)*1000);
-  previous=now;
-  if(index==0||index==1||index==5||index==7)g.yaw=(index==7?-pi/2:-.14f)+.35f*sinf(float(now-start)*1.26f);
-  if(now-start<seconds+.33||samples.empty())return;
-  double total=accumulate(samples.begin(),samples.end(),0.);
-  sort(samples.begin(),samples.end(),greater<double>());int n=samples.size(),slow=max(1,int(ceil(n*.01)));
-  string row=scenes[index]+"    "+num(1000*n/total,1)+"   /   "+num(1000/samples[0],1)+"   /   "+num(1000*slow/accumulate(samples.begin(),samples.begin()+slow,0.),1)+"   /   "+num(total/n,1);
-  printf("BENCH %s   frames=%d   %dx%d\n",row.c_str(),n,scene.w,scene.h);fflush(stdout);
-  lines.push_back(row);samples.clear();if(index==7)stop(true);else next();
- }
-}bench;
-void hardware(){
- int mon=0;GLFWmonitor** list=glfwGetMonitors(&mon);
- if(mon&&list){auto mode=glfwGetVideoMode(list[0]);if(mode){screenW=mode->width;screenH=mode->height;hz=mode->refreshRate;}}
-#ifdef __EMSCRIPTEN__
- threads=EM_ASM_INT({return navigator.hardwareConcurrency||0;});
- ram=EM_ASM_INT({return navigator.deviceMemory||0;})*1024;
- char* device=(char*)EM_ASM_PTR({let gl=Module.canvas.getContext('webgl2');let ext=gl.getExtension('WEBGL_debug_renderer_info');return stringToNewUTF8(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):"WebGL2")});
- gpu=device;free(device);hz=0;
-#else
- threads=thread::hardware_concurrency();
+const string scenes[] = {"Centro de dia",   "Orla à noite", "Tráfego intenso",  "Alta velocidade",
+                         "Impacto frontal", "Calçadão",     "Chuva e reflexos", "Astra Motors"};
+struct Benchmark {
+    bool running = false;
+    Game backup;
+    int index = 0, oldPeople = 0, oldTraffic = 0;
+    double cpu0 = 0, real0 = 0;
+    float ramPeak = 0, busy = 0;
+    double start = 0, previous = 0;
+    float seconds = 3;
+    vector<double> samples;
+    vector<string> lines;
+    double cpuTime() {
 #ifdef _WIN32
- MEMORYSTATUSEX status{};status.dwLength=sizeof(status);
- if(GlobalMemoryStatusEx(&status))ram=status.ullTotalPhys>>20;
- int buf[4];char brand[49]={};for(int i=0;i<3;i++){__cpuid(buf,0x80000002+i);memcpy(brand+i*16,buf,16);}cpu=brand;
- IDXGIFactory* factory=nullptr;
- if(SUCCEEDED(CreateDXGIFactory(__uuidof(IDXGIFactory),(void**)&factory))){
-  IDXGIAdapter* ad=nullptr;
-  for(int i=0;factory->EnumAdapters(i,&ad)==S_OK;i++){
-   DXGI_ADAPTER_DESC d{};ad->GetDesc(&d);vram=max(vram,int(d.DedicatedVideoMemory>>20));ad->Release();
-  }factory->Release();
- }
+        FILETIME create, exit, kernel, user;
+        if (GetProcessTimes(GetCurrentProcess(), &create, &exit, &kernel, &user)) {
+            auto ticks = [](FILETIME f) {
+                return (double(f.dwHighDateTime) * 4294967296. + f.dwLowDateTime) * 1e-7;
+            };
+            return ticks(kernel) + ticks(user);
+        }
+#endif
+        return 0;
+    }
+    void startRun() {
+        cpu0 = cpuTime();
+        real0 = glfwGetTime();
+        busy = ramPeak = 0;
+
+        oldPeople = people;
+        oldTraffic = traffic;
+        backup = g;
+        running = true;
+        index = -1;
+        lines.clear();
+        samples.clear();
+        next();
+    }
+    void next() {
+        ++index;
+        g = Game();
+        g.init();
+        g.saving = false;
+        g.wetLock = true;
+        people = oldPeople;
+        traffic = oldTraffic;
+        if (index == 2)
+            traffic = web ? 24 : 39;
+        if (index == 5)
+            people = web ? 48 : 80;
+        g.hour = index == 0 || index == 5 ? 12 : index == 1 ? 22 : 17.58;
+        if (index == 0)
+            g.p = {-80, 48};
+        if (index == 2)
+            for (int i = 0; i < traffic; i++) {
+                auto &c = g.trafficCars[i];
+                c.p = c.home = P((i % 2 ? 1.8f : -1.8f), float(44 - i * 5));
+                c.a = i % 2 ? 0 : pi;
+            }
+        if (index == 3 || index == 4) {
+            g.driving = 0;
+            g.ride().p = g.p = index == 3 ? P(5.8, 120) : P(-2, -17);
+            g.ride().a = g.yaw = index == 4 ? -pi / 2 : 0;
+            g.ride().v = dir(g.yaw) * (index == 4 ? 0.f : 96.f);
+        }
+        if (index == 5)
+            for (int i = 0; i < people; i++) {
+                auto &w = g.crowd[i];
+                w.p = w.route = P(9 + i % 5 * 1.33f, 47 - i * 1.13f);
+            }
+        if (index == 6)
+            g.rain = g.wet = 1;
+        if (index == 7) {
+            g.p = {-15, 26};
+            g.yaw = -pi / 2;
+        }
+        start = previous = 0;
+    }
+    void stop(bool complete) {
+        g = backup;
+        people = oldPeople;
+        traffic = oldTraffic;
+        running = false;
+        g.panel(complete ? Report : Pause);
+    }
+    void update(double now) {
+#ifdef _WIN32
+        PROCESS_MEMORY_COUNTERS mem{};
+        if (GetProcessMemoryInfo(GetCurrentProcess(), &mem, sizeof mem))
+            ramPeak = max(ramPeak, float(mem.WorkingSetSize) / 1048576);
+        if (threads > 0 && now - real0 > .5)
+            busy = float((cpuTime() - cpu0) * 100 / ((now - real0) * threads));
+#endif
+        if (start == 0) {
+            start = previous = now;
+            return;
+        }
+        if (index == 4 && now - start > .66 && previous - start <= .66)
+            g.ride().v = dir(g.yaw) * 33.f;
+        if (now - start > .33)
+            samples.push_back((now - previous) * 1000);
+        previous = now;
+        if (index == 0 || index == 1 || index == 5 || index == 7)
+            g.yaw = (index == 7 ? -pi / 2 : -.14f) + .35f * sinf(float(now - start) * 1.26f);
+        if (now - start < seconds + .33 || samples.size() < 4)
+            return;
+        double total = accumulate(samples.begin(), samples.end(), 0.);
+        sort(samples.begin(), samples.end(), greater<double>());
+        int n = samples.size(), slow = max(1, int(ceil(n * .01)));
+        string row = scenes[index] + "    " + num(1000 * n / total, 1) + "   /   " +
+                     num(1000 / samples[0], 1) + "   /   " +
+                     num(1000 * slow / accumulate(samples.begin(), samples.begin() + slow, 0.), 1) +
+                     "   /   " + num(total / n, 1);
+        printf("BENCH %s   frames=%d   %dx%d\n", row.c_str(), n, scene.w, scene.h);
+        fflush(stdout);
+        lines.push_back(row);
+        samples.clear();
+        if (index == 7) {
+            if (ramPeak > 0)
+                printf("Working set peak %.1f MiB, CPU %.2f%%\n", ramPeak, busy);
+            stop(true);
+        } else
+            next();
+    }
+} bench;
+void hardware() {
+    int mon = 0;
+    GLFWmonitor **list = glfwGetMonitors(&mon);
+    if (mon && list) {
+        auto mode = glfwGetVideoMode(list[0]);
+        if (mode) {
+            screenW = mode->width;
+            screenH = mode->height;
+            hz = mode->refreshRate;
+        }
+    }
+#ifdef __EMSCRIPTEN__
+    screenW = EM_ASM_INT({return screen.width});
+    screenH = EM_ASM_INT({return screen.height});
+    threads = EM_ASM_INT({ return navigator.hardwareConcurrency || 0; });
+    ram = EM_ASM_INT({ return navigator.deviceMemory || 0; }) * 1024;
+    char *device = (char *)EM_ASM_PTR({
+        let gl = Module.canvas.getContext('webgl2');
+        let ext = gl.getExtension('WEBGL_debug_renderer_info');
+        return stringToNewUTF8(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "WebGL2")
+    });
+    gpu = device;
+    free(device);
+    hz = 0;
+#else
+    threads = thread::hardware_concurrency();
+#ifdef _WIN32
+    DWORD count = 0;
+    GetLogicalProcessorInformation(nullptr, &count);
+    vector<SYSTEM_LOGICAL_PROCESSOR_INFORMATION> info(count / sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION));
+    if (count && GetLogicalProcessorInformation(info.data(), &count)) {
+        for (auto &record : info)
+            if (record.Relationship == RelationProcessorCore)
+                cores++;
+    }
+    MEMORYSTATUSEX status{};
+    status.dwLength = sizeof(status);
+    if (GlobalMemoryStatusEx(&status))
+        ram = status.ullTotalPhys >> 20;
+    int buf[4];
+    char brand[49] = {};
+    for (int i = 0; i < 3; i++) {
+        __cpuid(buf, 0x80000002 + i);
+        memcpy(brand + i * 16, buf, 16);
+    }
+    cpu = brand;
+    IDXGIFactory *factory = nullptr;
+    if (SUCCEEDED(CreateDXGIFactory(__uuidof(IDXGIFactory), (void **)&factory))) {
+        IDXGIAdapter *ad = nullptr;
+        for (int i = 0; factory->EnumAdapters(i, &ad) == S_OK; i++) {
+            DXGI_ADAPTER_DESC d{};
+            ad->GetDesc(&d);
+            vram = max(vram, int(d.DedicatedVideoMemory >> 20));
+            ad->Release();
+        }
+        factory->Release();
+    }
 #endif
 #endif
- bool soft=gpu.find("llvmpipe")!=string::npos||gpu.find("SwiftShader")!=string::npos||gpu.find("Basic Render")!=string::npos;
- recommend=soft?0:web?(threads>=8?2:1):vram>=10500?4:vram>=5800?2:1;
- applyPreset(-1);
+    bool soft = gpu.find("llvmpipe") != string::npos || gpu.find("SwiftShader") != string::npos ||
+                gpu.find("Basic Render") != string::npos;
+    recommend = soft ? 0 : web ? (threads >= 8 ? 2 : 1) : vram >= 10500 ? 4 : vram >= 5800 ? 2 : 1;
+    applyPreset(-1);
 }
-void windowSettings(){
+void windowSettings() {
 #ifndef __EMSCRIPTEN__
- auto monitor=glfwGetPrimaryMonitor();auto mode=glfwGetVideoMode(monitor);
- int nx[]={1280,1600,1920,2560,3840},w=nx[displaySize],h=w*9/16;
- if(windowMode==2){w=mode->width;h=mode->height;}
- glfwSetWindowAttrib(window,GLFW_DECORATED,windowMode!=2);
- glfwSetWindowMonitor(window,windowMode==1?monitor:nullptr,max(0,(mode->width-w)/2),max(0,(mode->height-h)/2),w,h,GLFW_DONT_CARE);
- glfwSwapInterval(vsync?1:0);
+    auto monitor = glfwGetPrimaryMonitor();
+    auto mode = glfwGetVideoMode(monitor);
+    int nx[] = {1280, 1600, 1920, 2560, 3840}, w = nx[displaySize], h = w * 9 / 16;
+    if (windowMode == 2) {
+        w = mode->width;
+        h = mode->height;
+    }
+    glfwSetWindowAttrib(window, GLFW_DECORATED, windowMode != 2);
+    glfwSetWindowMonitor(window, windowMode == 1 ? monitor : nullptr, max(0, (mode->width - w) / 2),
+                         max(0, (mode->height - h) / 2), w, h, GLFW_DONT_CARE);
+    glfwSwapInterval(vsync ? 1 : 0);
 #endif
 }
