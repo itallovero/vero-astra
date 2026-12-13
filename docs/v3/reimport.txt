@@ -1,0 +1,23 @@
+CHECK UnoDoorR 1846 triangles 0 near-zero
+CHECK UnoDoorL 1846 triangles 0 near-zero
+CHECK Uno 46838 triangles 0 near-zero
+CHECK UnoSteer 2072 triangles 0 near-zero
+CHECK UnoWheel 13420 triangles 0 near-zero
+CHECK GT 122379 triangles 0 near-zero
+CHECK GTSteer 1632 triangles 0 near-zero
+CHECK GTDoorL 12040 triangles 0 near-zero
+CHECK GTDoorR 11904 triangles 0 near-zero
+CHECK GTWheel 16310 triangles 0 near-zero
+CHECK rig 163 bones, 5 poses, frames [1.0, 151.0]
+CHECK Viajante 70692 triangles 0 near-zero
+CHECK Avenida 25336 triangles 0 near-zero
+CHECK Zebra 132 triangles 0 near-zero
+CHECK Banco 6008 triangles 0 near-zero
+CHECK Poste 1220 triangles 0 near-zero
+CHECK Coqueiro 18474 triangles 0 near-zero
+CHECK Loja 32368 triangles 0 near-zero
+CHECK Oficina 34660 triangles 0 near-zero
+CHECK Mirante 9996 triangles 0 near-zero
+CHECK Solar 17052 triangles 0 near-zero
+CHECK Risco 312 triangles 0 near-zero
+CHECK OK 21 FBX 446537 triangles

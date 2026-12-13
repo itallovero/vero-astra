@@ -5,3 +5,14 @@ __pycache__/
 src/gl.inc
 *.sav
 *.ppm
+
+# V3 • UE
+/unreal/**/Binaries/
+/unreal/**/Intermediate/
+/unreal/**/DerivedDataCache/
+/unreal/**/Saved/
+/unreal/Content/Orla/
+/unreal/.vs/
+/unreal/*.sln
+/unreal/*.VC.db
+*.blend1

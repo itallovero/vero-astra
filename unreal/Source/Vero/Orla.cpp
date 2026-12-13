@@ -1,0 +1,432 @@
+#include "Orla.h"
+#include "OrlaCar.h"
+#include "Animation/AnimSequence.h"
+#include "Camera/CameraTypes.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
+
+AOrlaMode::AOrlaMode() {
+    DefaultPawnClass = AViajante::StaticClass();
+    HUDClass = AOrlaHUD::StaticClass();
+}
+AViajante::AViajante() {
+    PrimaryActorTick.bCanEverTick = true;
+    bUseControllerRotationYaw = false;
+    GetCapsuleComponent()->InitCapsuleSize(32, 94);
+    GetMesh()->SetRelativeLocation(FVector(0, 0, -94));
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    auto *Move = GetCharacterMovement();
+    Move->GetNavAgentPropertiesRef().bCanCrouch = true;
+    Move->bOrientRotationToMovement = true;
+    Move->RotationRate = FRotator(0, 495, 0);
+    Move->JumpZVelocity = 436;
+    Move->MaxStepHeight = 36;
+}
+static constexpr auto Slot = TEXT("AstraOrlaUE_01");
+void AViajante::BeginPlay() {
+    Super::BeginPlay();
+    if (auto *PC = Cast<APlayerController>(Controller)) {
+        PC->SetInputMode(FInputModeGameOnly());
+        PC->bShowMouseCursor = false;
+    }
+    auto *Skin = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Orla/Mesh/Viajante.Viajante"));
+    Motion = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Orla/Mesh/Movimento.Movimento"));
+    ensureAlwaysMsgf(Skin && Motion, TEXT("Falta o conjunto de animação da Orla"));
+    GetMesh()->SetSkeletalMesh(Skin);
+    GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    if (Motion)
+        GetMesh()->SetAnimation(Motion);
+    for (int i = 0; i < 18; ++i) {
+        auto *Walker = NewObject<USkeletalMeshComponent>(this);
+        Walker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Walker->SetAbsolute(true, true, true);
+        Walker->SetSkeletalMesh(Skin);
+        Walker->RegisterComponent();
+        Walker->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+        if (Motion)
+            Walker->SetAnimation(Motion);
+        Walker->SetWorldScale3D(FVector(.92 + (i % 6) * .028));
+        auto Dye = [Walker](FName Material, FLinearColor Color) {
+            int Index = Walker->GetMaterialIndex(Material);
+            if (Index != INDEX_NONE)
+                if (auto *MID = Walker->CreateDynamicMaterialInstance(Index))
+                    MID->SetVectorParameterValue(TEXT("Tint"), Color);
+        };
+        Dye(TEXT("Cotton"), FLinearColor::MakeFromHSV8(uint8(i * 37), 163, 95 + i * 8));
+        Dye(TEXT("Skin"), FLinearColor(.44, .163, .082) * (.54f + (i % 5) * .29f));
+        Crowd.Add(Walker);
+    }
+    for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It) {
+        Sun = *It;
+        break;
+    }
+    for (TActorIterator<AExponentialHeightFog> It(GetWorld()); It; ++It) {
+        Fog = It->GetComponent();
+        break;
+    }
+    Record = Cast<UOrlaSave>(UGameplayStatics::LoadGameFromSlot(Slot, 0));
+    if (FParse::Param(FCommandLine::Get(), TEXT("OrlaCapture")))
+        Record = nullptr;
+    if (!Record)
+        Record = NewObject<UOrlaSave>(this);
+    State.cash = Record->Cash;
+    State.owned = Record->Owned;
+    State.paint = Record->Paint;
+    State.kits = Record->Kits;
+    Time = Record->Clock;
+    for (int i = 0; i < 10; ++i) {
+        const bool Traffic = i >= 4;
+        FVector At(-4920, 604, 63);
+        float Heading = 0;
+        if (i > 0 && !Traffic) {
+            At = FVector(-3300 + (i - 1) * 900, -570, 54);
+            Heading = 180;
+        }
+        if (Traffic) {
+            At = FVector(-10700 + (i - 4) * 2650, i % 2 ? 218 : -218, 66);
+            Heading = i % 2 ? 0 : 180;
+        }
+        FActorSpawnParameters Params;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        auto *VehicleActor = GetWorld()->SpawnActor<AOrlaCar>(At, FRotator(0, Heading, 0), Params);
+        VehicleActor->Configure(Traffic ? (i % 4) : i, Traffic);
+        if (!Traffic && Record->Wear.Num() == 20) {
+            for (int j = 0; j < 5; j++)
+                VehicleActor->Damage[j] = Record->Wear[5 * i + j];
+            if (Record->Parked.IsValidIndex(i) && !Record->Parked[i].ContainsNaN())
+                VehicleActor->SetActorTransform(Record->Parked[i], false, nullptr,
+                                                ETeleportType::TeleportPhysics);
+        }
+        Cars.Add(VehicleActor);
+    }
+    if (State.paint)
+        Cars[0]->Respray(FLinearColor::MakeFromHSV8(State.paint, 148, 234));
+    Settings();
+    Say(TEXT("Orla do Sol   /   F entrar   C câmera   G gráficos"));
+}
+void AViajante::Save() {
+    if (!Record || Cars.Num() < 4 || FParse::Param(FCommandLine::Get(), TEXT("OrlaCapture")))
+        return;
+    Record->Cash = State.cash;
+    Record->Owned = State.owned;
+    Record->Kits = State.kits;
+    Record->Paint = State.paint;
+    Record->Clock = Time;
+    Record->Wear.Reset();
+    Record->Parked.Reset();
+    for (int i = 0; i < 4; i++) {
+        if (!IsValid(Cars[i]))
+            return;
+        for (auto Wear : Cars[i]->Damage)
+            Record->Wear.Add(Wear);
+        Record->Parked.Add(Cars[i]->GetActorTransform());
+    }
+    if (!UGameplayStatics::SaveGameToSlot(Record, Slot, 0))
+        Say(TEXT("Falha ao salvar progresso"));
+}
+void AViajante::EndPlay(const EEndPlayReason::Type Reason) {
+    Save();
+    Super::EndPlay(Reason);
+}
+void AViajante::Say(const FString &Text) {
+    Notice = Text;
+    NoticeTime = 3.3f;
+}
+void AViajante::Pose(USkeletalMeshComponent *Mesh, int Stance, float Position) {
+    if (Motion)
+        Mesh->SetPosition(Stance + FMath::Clamp(Position, .035f, .998f), false);
+}
+void AViajante::People(float Dt) {
+    float T = GetWorld()->GetTimeSeconds();
+    for (int i = 0; i < Crowd.Num(); ++i) {
+        auto *Walker = Crowd[i].Get();
+        if (!Walker->IsVisible())
+            continue;
+        bool Staff = i < 2;
+        float Sign = i % 2 ? 1.f : -1.f;
+        double X = FMath::Fmod(T * (101 + i * 3) + i * 1701, 15400.);
+        FVector At = Staff ? FVector(i == 0 ? -5200 : -2600, -2480, 12)
+                           : FVector(-3500 + (X - 7700) * Sign, i % 3 == 0 ? -951 : 975 + (i % 3) * 82, 12);
+        Walker->SetWorldLocationAndRotation(At, FRotator(0, Staff ? 90 : Sign > 0 ? 0 : 180, 0));
+        Pose(Walker, Staff ? 0 : 1, FMath::Fmod(T * (Staff ? .55f : 1.02f + i * .021f) + i * .4f, 1.f));
+    }
+    float Speed = GetVelocity().Size2D();
+    int Stance = Inside ? 3 : bIsCrouched ? 4 : Speed > 378 ? 2 : Speed > 6 ? 1 : 0;
+    Phase = FMath::Fmod(Phase + Dt * (Stance == 2 ? 1.93f : Stance == 1 ? 1.36f : .68f), 1.f);
+    Pose(GetMesh(), Stance, Phase);
+    GetMesh()->SetVisibility(!First);
+}
+void AViajante::Vehicle(float Dt, APlayerController *PC) {
+    auto Axis = [PC](FKey A, FKey B) { return float(PC->IsInputKeyDown(A)) - float(PC->IsInputKeyDown(B)); };
+    const bool Interact = PC->WasInputKeyJustPressed(EKeys::F);
+    if (!Car) {
+        float Distance = 365;
+        AOrlaCar *Closest = nullptr;
+        for (auto &Test : Cars) {
+            float D = FVector::Dist(GetActorLocation(), Test->GetActorLocation());
+            if (!Test->Auto && D < Distance && Test->Speed() < 6) {
+                Closest = Test.Get();
+                Distance = D;
+            }
+        }
+        if (Closest) {
+            Prompt = TEXT("[F]  Entrar");
+            if (Interact) {
+                Car = Closest;
+                Car->DoorTarget = 1;
+                DoorTimer = .72f;
+                Leaving = false;
+                GetCharacterMovement()->StopMovementImmediately();
+                GetCharacterMovement()->DisableMovement();
+                SetActorEnableCollision(false);
+            }
+        }
+    } else if (Interact && Inside && DoorTimer <= 0 && Car->Speed() < 5) {
+        FCollisionQueryParams Q(SCENE_QUERY_STAT(Exit), false, this);
+        Q.AddIgnoredActor(Car);
+        FVector Spot = Car->GetActorLocation() - Car->GetActorRightVector() * 169 + FVector(0, 0, 67);
+        if (GetWorld()->OverlapBlockingTestByChannel(Spot, FQuat::Identity, ECC_Pawn,
+                                                     FCollisionShape::MakeCapsule(34, 92), Q)) {
+            Say(TEXT("Saída bloqueada"));
+            return;
+        }
+        Leaving = true;
+        DoorTimer = .66f;
+        Car->DoorTarget = 1;
+    }
+    if (Car) {
+        if (DoorTimer > 0) {
+            DoorTimer -= Dt;
+            if (DoorTimer <= 0) {
+                Car->DoorTarget = 0;
+                if (Leaving) {
+                    SetActorLocation(Car->GetActorLocation() - Car->GetActorRightVector() * 169 +
+                                     FVector(0, 0, 67));
+                    SetActorEnableCollision(true);
+                    GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+                    Car->Occupied = false;
+                    Inside = false;
+                    Car = nullptr;
+                    Save();
+                    return;
+                }
+                Inside = true;
+                Car->Occupied = true;
+                Yaw = Car->GetActorRotation().Yaw;
+                if (!(State.owned & (1 << Car->Model)))
+                    State.heat = 2;
+            }
+        }
+        if (Inside) {
+            SetActorLocationAndRotation(Car->Seat() - Car->GetActorUpVector() * double(Car->Model ? 17 : 22),
+                                        Car->GetActorRotation());
+            Car->Drive(Options || Leaving ? 0 : Axis(EKeys::W, EKeys::S),
+                       Options ? 0 : Axis(EKeys::D, EKeys::A),
+                       Options || Leaving || PC->IsInputKeyDown(EKeys::SpaceBar));
+            if (!PC->IsInputKeyDown(EKeys::RightMouseButton))
+                Yaw = FRotator::NormalizeAxis(Yaw +
+                                              FMath::FindDeltaAngleDegrees(Yaw, Car->GetActorRotation().Yaw) *
+                                                  FMath::Min(1.f, Dt * 5));
+            if (Car->Speed() < 5)
+                Prompt = TEXT("[F]  Sair");
+        }
+    } else if (!Options) {
+        FRotator Aim(0, Yaw, 0);
+        GetCharacterMovement()->MaxWalkSpeed = PC->IsInputKeyDown(EKeys::LeftShift) ? 558 : 207;
+        AddMovementInput(Aim.Vector(), Axis(EKeys::W, EKeys::S));
+        AddMovementInput(Aim.RotateVector(FVector::RightVector), Axis(EKeys::D, EKeys::A));
+        if (PC->WasInputKeyJustPressed(EKeys::SpaceBar))
+            Jump();
+        if (PC->WasInputKeyJustPressed(EKeys::LeftControl)) {
+            if (bIsCrouched)
+                UnCrouch();
+            else
+                Crouch();
+        }
+    }
+    if (PC->WasInputKeyJustPressed(EKeys::R))
+        (Car ? Car.Get() : Cars[0].Get())->Restore();
+}
+void AViajante::Interaction(APlayerController *PC) {
+    FVector Here = Inside ? Car->GetActorLocation() : GetActorLocation();
+    bool Garage = FVector::Dist2D(Here, FVector(-5200, -1650, 0)) < 865;
+    bool Shop = FVector::Dist2D(Here, FVector(-2600, -1650, 0)) < 865;
+    if (Garage)
+        Prompt = TEXT("[E]  Entrega    [T]  Reparar $180    [P]  Cor $90");
+    if (Shop)
+        Prompt = TEXT("[1 / 2 / 3]  Comprar GT $2200    [E]  Coletar");
+    if ((Garage || Shop) && PC->WasInputKeyJustPressed(EKeys::E) && State.Delivery(Shop, Garage, Inside))
+        Say(State.job == 1   ? TEXT("Busque a encomenda na Vero Motors")
+            : State.job == 2 ? TEXT("Volte para a oficina")
+                             : TEXT("Entrega concluída   + $850"));
+    if (Garage && Inside && PC->WasInputKeyJustPressed(EKeys::T) && State.Spend(180)) {
+        Car->Repair();
+        Say(TEXT("Revisão concluída"));
+    }
+    if (Garage && Inside && Car->Model == 0 && PC->WasInputKeyJustPressed(EKeys::P) && State.Spend(90)) {
+        State.paint = 1 + (State.paint + 42) % 254;
+        Car->Respray(FLinearColor::MakeFromHSV8(State.paint, 148, 234));
+    }
+    if (Shop) {
+        int Id = PC->WasInputKeyJustPressed(EKeys::One)     ? 1
+                 : PC->WasInputKeyJustPressed(EKeys::Two)   ? 2
+                 : PC->WasInputKeyJustPressed(EKeys::Three) ? 3
+                                                            : 0;
+        if (Id)
+            Say(State.Buy(Id) ? TEXT("GT adquirido") : TEXT("Saldo insuficiente ou já adquirido"));
+    }
+    if (!Inside && PC->WasInputKeyJustPressed(EKeys::E) && !Garage && !Shop) {
+        for (auto &Person : Crowd)
+            if (Person->IsVisible() && FVector::Dist(Person->GetComponentLocation(), Here) < 225) {
+                Say(TEXT("A garagem fica ao sul da Vero Motors. Tem serviço por lá."));
+                break;
+            }
+    }
+    Radial = PC->IsInputKeyDown(EKeys::Q);
+    if (Radial) {
+        if (PC->WasInputKeyJustPressed(EKeys::One))
+            Item = 0;
+        if (PC->WasInputKeyJustPressed(EKeys::Two))
+            Item = 1;
+        if (PC->WasInputKeyJustPressed(EKeys::Three))
+            Item = 2;
+    }
+    if (PC->WasInputKeyJustPressed(EKeys::LeftMouseButton) && !Radial) {
+        if (Item == 0 && State.kits && Inside) {
+            --State.kits;
+            Car->Repair();
+            Say(TEXT("Kit aplicado"));
+        }
+        if (Item == 1)
+            Say(TEXT("Rota   /   Oficina ao sul   •   Loja ao norte"));
+        if (Item == 2) {
+            Save();
+            Say(TEXT("Progresso local"));
+        }
+    }
+}
+void AViajante::Climate(float Dt) {
+    Time = FMath::Fmod(Time + Dt / 210.f, 24.f);
+    Weather = FMath::FInterpTo(Weather, Raining ? 1.f : 0.f, Dt, .68f);
+    if (Sun) {
+        const float A = (Time - 6) * 15;
+        Sun->SetActorRotation(FRotator(-A, 61, 0));
+        Sun->GetLightComponent()->SetIntensity(
+            95000.f * FMath::Clamp(float(Orla::Daylight(Time)) * 3.f, 0.f, 1.f) * (1 - .71f * Weather));
+    }
+    if (Fog)
+        Fog->SetFogDensity(.014f + .093f * Weather);
+    for (auto &V : Cars)
+        V->Rain = Weather;
+}
+void AViajante::Tick(float Dt) {
+    Super::Tick(Dt);
+    auto *PC = Cast<APlayerController>(Controller);
+    if (!PC || Cars.IsEmpty())
+        return;
+    Prompt.Empty();
+    NoticeTime -= Dt;
+    float X = 0, Y = 0;
+    PC->GetInputMouseDelta(X, Y);
+    if (PC->WasInputKeyJustPressed(EKeys::G))
+        Options = !Options;
+    if (Options) {
+        if (PC->WasInputKeyJustPressed(EKeys::Down))
+            Row = (Row + 1) % Count;
+        if (PC->WasInputKeyJustPressed(EKeys::Up))
+            Row = (Row + Count - 1) % Count;
+        if (PC->WasInputKeyJustPressed(EKeys::Left))
+            Adjust(-1);
+        if (PC->WasInputKeyJustPressed(EKeys::Right))
+            Adjust(1);
+    } else {
+        Yaw += X * .20f;
+        Pitch = FMath::Clamp(Pitch + Y * .18f, -76.f, 54.f);
+        if (PC->WasInputKeyJustPressed(EKeys::C))
+            First = !First;
+        if (PC->WasInputKeyJustPressed(EKeys::B))
+            Time = FMath::Fmod(Time + 3, 24.f);
+        if (PC->WasInputKeyJustPressed(EKeys::N))
+            Raining = !Raining;
+        if (PC->WasInputKeyJustPressed(EKeys::F5)) {
+            Save();
+            Say(TEXT("Partida local"));
+        }
+        Interaction(PC);
+    }
+    Vehicle(Dt, PC);
+    People(Dt);
+    Climate(Dt);
+    State.Update(Dt);
+    if (!Car && (GetActorLocation().Z < -147 || GetActorLocation().X < -11800 ||
+                 GetActorLocation().X > 4800 || GetActorLocation().Y < -4620))
+        SetActorLocation(FVector(-5115, 832, 114));
+    Autosave += Dt;
+    if (Autosave > 35) {
+        Save();
+        Autosave = 0;
+    }
+    Capture(Dt);
+}
+void AViajante::CalcCamera(float Dt, FMinimalViewInfo &View) {
+    View.FOV = Quality[12];
+    View.Rotation = FRotator(Pitch, Yaw, 0);
+    FVector Origin = Inside && Car ? Car->Seat() : GetActorLocation() + FVector(0, 0, bIsCrouched ? 42 : 68);
+    if (First) {
+        View.Location = Origin;
+        return;
+    }
+    Origin.Z += Inside ? 52 : 8;
+    FVector Desired = Origin - View.Rotation.Vector() * (Inside ? 573 : 341) +
+                      View.Rotation.RotateVector(FVector(0, Inside ? 0 : 52, 0));
+    FHitResult Hit;
+    FCollisionQueryParams Q(SCENE_QUERY_STAT(OrlaCamera), true, this);
+    if (Car)
+        Q.AddIgnoredActor(Car);
+    View.Location = GetWorld()->SweepSingleByChannel(Hit, Origin, Desired, FQuat::Identity, ECC_Camera,
+                                                     FCollisionShape::MakeSphere(12), Q)
+                        ? Hit.Location
+                        : Desired;
+}
+void AViajante::Capture(float Dt) {
+    if (!FParse::Param(FCommandLine::Get(), TEXT("OrlaCapture")) || Stage >= 5)
+        return;
+    ExposureTime += Dt;
+    if (ExposureTime < 6 || FScreenshotRequest::IsScreenshotRequested())
+        return;
+    FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Orla_%02d"), Stage), true, false);
+    Stage++;
+    ExposureTime = 0;
+    if (Stage == 1) {
+        Yaw = -134;
+        Pitch = -8;
+        SetActorLocation(FVector(-4620, 818, 120));
+    }
+    if (Stage == 2) {
+        Yaw = -96;
+        SetActorLocation(FVector(-2600, -870, 120));
+    }
+    if (Stage == 3) {
+        Yaw = 72;
+        SetActorLocation(FVector(-3800, 1160, 120));
+    }
+    if (Stage == 4) {
+        Yaw = -86;
+        SetActorLocation(FVector(-5200, -800, 120));
+    }
+}

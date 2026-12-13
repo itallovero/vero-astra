@@ -1,0 +1,5 @@
+model 0 | 60 s straight line 350.01 km/h | distance to 300 352.6 m
+model 1 | 60 s straight line 308.51 km/h | distance to 300 577.1 m
+model 2 | 60 s straight line 326.46 km/h | distance to 300 405.0 m
+model 3 | 60 s straight line 319.22 km/h | distance to 300 472.3 m
+OK • isolated C++ rules, no Chaos, renderer or UE

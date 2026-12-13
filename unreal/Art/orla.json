@@ -1,0 +1,1554 @@
+{
+ "materials": {
+  "Enamel": {
+   "color": [
+    0.85917,
+    0.82773,
+    0.77423
+   ],
+   "roughness": 0.22,
+   "metallic": 0.38,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Rubber": {
+   "color": [
+    0.00456,
+    0.00503,
+    0.00716
+   ],
+   "roughness": 0.63,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "grain"
+  },
+  "Seal": {
+   "color": [
+    0.00259,
+    0.00412,
+    0.00775
+   ],
+   "roughness": 0.34,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Chrome": {
+   "color": [
+    0.52952,
+    0.56681,
+    0.59244
+   ],
+   "roughness": 0.18,
+   "metallic": 0.95,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Graphite": {
+   "color": [
+    0.03561,
+    0.03703,
+    0.04145
+   ],
+   "roughness": 0.31,
+   "metallic": 0.72,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Aluminium": {
+   "color": [
+    0.30213,
+    0.32038,
+    0.32038
+   ],
+   "roughness": 0.36,
+   "metallic": 0.76,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Glass": {
+   "color": [
+    0.03561,
+    0.1113,
+    0.14198
+   ],
+   "roughness": 0.095,
+   "metallic": 0.33,
+   "emission": 0,
+   "opacity": 0.3,
+   "tile": ""
+  },
+  "Mirror": {
+   "color": [
+    0.49362,
+    0.57316,
+    0.57955
+   ],
+   "roughness": 0.055,
+   "metallic": 0.99,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Scarlet": {
+   "color": [
+    0.7372,
+    0.01699,
+    0.00412
+   ],
+   "roughness": 0.26,
+   "metallic": 0.25,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Lens": {
+   "color": [
+    1.0,
+    0.83553,
+    0.5174
+   ],
+   "roughness": 0.14,
+   "metallic": 0.25,
+   "emission": 2,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Brake": {
+   "color": [
+    0.77423,
+    0.00604,
+    0.00226
+   ],
+   "roughness": 0.16,
+   "metallic": 0.2,
+   "emission": 0.8,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Turn": {
+   "color": [
+    1.0,
+    0.19046,
+    0.0012
+   ],
+   "roughness": 0.19,
+   "metallic": 0.22,
+   "emission": 0.6,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Seat": {
+   "color": [
+    0.02655,
+    0.02655,
+    0.03561
+   ],
+   "roughness": 0.83,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "weave"
+  },
+  "Plate": {
+   "color": [
+    0.83553,
+    0.82773,
+    0.7519
+   ],
+   "roughness": 0.33,
+   "metallic": 0.18,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Stripe": {
+   "color": [
+    0.78931,
+    0.50543,
+    0.08464
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Skin": {
+   "color": [
+    0.42051,
+    0.13902,
+    0.06381
+   ],
+   "roughness": 0.52,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "grain"
+  },
+  "Iris": {
+   "color": [
+    0.05112,
+    0.01518,
+    0.0104
+   ],
+   "roughness": 0.2,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Hair": {
+   "color": [
+    0.01266,
+    0.00716,
+    0.00716
+   ],
+   "roughness": 0.46,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Cotton": {
+   "color": [
+    0.00552,
+    0.00604,
+    0.00902
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "weave"
+  },
+  "Canvas": {
+   "color": [
+    0.01266,
+    0.01347,
+    0.01992
+   ],
+   "roughness": 0.78,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "weave"
+  },
+  "Lace": {
+   "color": [
+    0.85125,
+    0.85125,
+    0.78931
+   ],
+   "roughness": 0.65,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Asphalt": {
+   "color": [
+    0.05112,
+    0.05459,
+    0.06191
+   ],
+   "roughness": 0.86,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "stone"
+  },
+  "Sand": {
+   "color": [
+    0.68002,
+    0.52344,
+    0.30213
+   ],
+   "roughness": 0.91,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "grain"
+  },
+  "Concrete": {
+   "color": [
+    0.38891,
+    0.34886,
+    0.29765
+   ],
+   "roughness": 0.78,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "stone"
+  },
+  "Basalt": {
+   "color": [
+    0.06381,
+    0.06191,
+    0.06575
+   ],
+   "roughness": 0.53,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "stone"
+  },
+  "Oak": {
+   "color": [
+    0.32504,
+    0.11658,
+    0.03847
+   ],
+   "roughness": 0.43,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "timber"
+  },
+  "Bark": {
+   "color": [
+    0.19046,
+    0.09152,
+    0.05284
+   ],
+   "roughness": 0.87,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "stone"
+  },
+  "Frond": {
+   "color": [
+    0.06003,
+    0.13321,
+    0.03026
+   ],
+   "roughness": 0.56,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Shoot": {
+   "color": [
+    0.21576,
+    0.30213,
+    0.02655
+   ],
+   "roughness": 0.57,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Warm": {
+   "color": [
+    1.0,
+    0.78931,
+    0.5174
+   ],
+   "roughness": 0.32,
+   "metallic": 0,
+   "emission": 8,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Blue": {
+   "color": [
+    0.04455,
+    0.40983,
+    0.9743
+   ],
+   "roughness": 0.21,
+   "metallic": 0.15,
+   "emission": 5,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Ceramic": {
+   "color": [
+    0.74453,
+    0.72267,
+    0.64556
+   ],
+   "roughness": 0.29,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "grain"
+  },
+  "Bronze": {
+   "color": [
+    0.44232,
+    0.26317,
+    0.11658
+   ],
+   "roughness": 0.29,
+   "metallic": 0.75,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Lip": {
+   "color": [
+    0.23883,
+    0.05459,
+    0.03703
+   ],
+   "roughness": 0.55,
+   "metallic": 0,
+   "emission": 0,
+   "opacity": 1,
+   "tile": ""
+  },
+  "Carbon": {
+   "color": [
+    0.0097,
+    0.01113,
+    0.01607
+   ],
+   "roughness": 0.31,
+   "metallic": 0.37,
+   "emission": 0,
+   "opacity": 1,
+   "tile": "weave"
+  }
+ },
+ "meshes": {
+  "UnoDoorR": {
+   "vertices": 956,
+   "triangles": 1846,
+   "slots": [
+    "Glass",
+    "Seal",
+    "Enamel",
+    "Graphite",
+    "Mirror",
+    "Seat"
+   ],
+   "bounds_cm": [
+    123.18,
+    34.58,
+    112.96
+   ],
+   "sha256": "2c72a8839cc3b5f18305e9f73dcf37c25804301900ee24ec8919251604513681"
+  },
+  "UnoDoorL": {
+   "vertices": 956,
+   "triangles": 1846,
+   "slots": [
+    "Glass",
+    "Seal",
+    "Enamel",
+    "Graphite",
+    "Mirror",
+    "Seat"
+   ],
+   "bounds_cm": [
+    123.16,
+    34.56,
+    112.96
+   ],
+   "sha256": "baa4f38508a07d72036290c2ec0ca63bbfd7752d4c50e4145ed5edacd9355d3f"
+  },
+  "Uno": {
+   "vertices": 28159,
+   "triangles": 46838,
+   "slots": [
+    "Enamel",
+    "Glass",
+    "Seal",
+    "Bronze",
+    "Graphite",
+    "Scarlet",
+    "Plate",
+    "Rubber",
+    "Seat",
+    "Carbon",
+    "Chrome",
+    "Lens",
+    "Turn",
+    "Brake",
+    "Mirror"
+   ],
+   "bounds_cm": [
+    387.05,
+    160.51,
+    160.55
+   ],
+   "sha256": "d6d9e737d9cb4422828ca18c7209f00fec6f005bbee9b5b7114e5a7b692f6212"
+  },
+  "UnoSteer": {
+   "vertices": 1046,
+   "triangles": 2072,
+   "slots": [
+    "Seal",
+    "Graphite"
+   ],
+   "bounds_cm": [
+    5.1,
+    36.8,
+    36.8
+   ],
+   "sha256": "8b5bac71fd42813f607ad6702e2ff1809b98a5ffa7f22af00b39fdd635d49c71"
+  },
+  "UnoWheel": {
+   "vertices": 7192,
+   "triangles": 13420,
+   "slots": [
+    "Rubber",
+    "Aluminium",
+    "Graphite",
+    "Chrome"
+   ],
+   "bounds_cm": [
+    58.3,
+    20.2,
+    58.3
+   ],
+   "sha256": "313e7963ee423263bf99e3b11721a4f876f1653a068defe0ac7b4695ded89e2a"
+  },
+  "GT": {
+   "vertices": 99996,
+   "triangles": 122379,
+   "slots": [
+    "Seal",
+    "Glass",
+    "Seat",
+    "Canvas",
+    "Carbon",
+    "Enamel",
+    "Turn",
+    "Brake",
+    "Lens"
+   ],
+   "bounds_cm": [
+    435.74,
+    223.6,
+    106.01
+   ],
+   "sha256": "02ea27b2b20a23bcca041c9f1634305b5fa71c0eac16f77e7f5dc4dad5e4bd0e"
+  },
+  "GTSteer": {
+   "vertices": 1374,
+   "triangles": 1632,
+   "slots": [
+    "Seal",
+    "Seat"
+   ],
+   "bounds_cm": [
+    12.86,
+    34.33,
+    28.61
+   ],
+   "sha256": "73d7068a5800b5fdb95400b5ace3d4575c4832880eea960222778bffd4da1967"
+  },
+  "GTDoorL": {
+   "vertices": 9203,
+   "triangles": 12040,
+   "slots": [
+    "Enamel",
+    "Seat",
+    "Seal",
+    "Carbon",
+    "Mirror",
+    "Glass"
+   ],
+   "bounds_cm": [
+    166.95,
+    43.44,
+    95.92
+   ],
+   "sha256": "5f38f06c4f7e3965d621ac499bd93fd22576e6c72d8f8625bb566277d18fb968"
+  },
+  "GTDoorR": {
+   "vertices": 9177,
+   "triangles": 11904,
+   "slots": [
+    "Enamel",
+    "Carbon",
+    "Seal",
+    "Mirror",
+    "Glass",
+    "Seat"
+   ],
+   "bounds_cm": [
+    166.95,
+    43.44,
+    95.94
+   ],
+   "sha256": "b26390216157b50e2a1f48a407e870fc372c59d7e2afea8e0ef582986841d940"
+  },
+  "GTWheel": {
+   "vertices": 21370,
+   "triangles": 16310,
+   "slots": [
+    "Aluminium",
+    "Scarlet",
+    "Graphite",
+    "Chrome",
+    "Rubber"
+   ],
+   "bounds_cm": [
+    76.8,
+    28.41,
+    76.8
+   ],
+   "sha256": "bf5f87232a2ed7849203e65e21f074fd3be77096586e1bde0909d67fd774aa4a"
+  },
+  "Viajante": {
+   "vertices": 36304,
+   "triangles": 70692,
+   "slots": [
+    "Skin",
+    "Hair",
+    "Lip",
+    "Cotton",
+    "Canvas",
+    "Lace",
+    "Plate",
+    "Iris",
+    "Seal",
+    "Graphite",
+    "Aluminium"
+   ],
+   "bounds_cm": [
+    60.1,
+    65.76,
+    181.32
+   ],
+   "sha256": "8a83cfc929aa6be8c84ae0a80dd1ed9441ad6386bf2ad31254bce498c7bb80ac",
+   "bones": 163
+  },
+  "Avenida": {
+   "vertices": 12966,
+   "triangles": 25336,
+   "slots": [
+    "Asphalt",
+    "Stripe",
+    "Plate",
+    "Concrete",
+    "Ceramic",
+    "Basalt",
+    "Sand"
+   ],
+   "bounds_cm": [
+    1000.0,
+    12601.55,
+    1712.1
+   ],
+   "sha256": "16de6ff1f827d1b9ce0d0f1717f1dd8ff53ec8e919d0c253c4e6690589f2e621"
+  },
+  "Zebra": {
+   "vertices": 88,
+   "triangles": 132,
+   "slots": [
+    "Plate"
+   ],
+   "bounds_cm": [
+    926.0,
+    1521.0,
+    0.9
+   ],
+   "sha256": "0111d1d7b939a87aa67e0199bc5d8f0b110572f975f448bf59ae28ef15387615"
+  },
+  "Banco": {
+   "vertices": 3072,
+   "triangles": 6008,
+   "slots": [
+    "Oak",
+    "Graphite",
+    "Seal"
+   ],
+   "bounds_cm": [
+    346.5,
+    64.49,
+    100.68
+   ],
+   "sha256": "a751b3896276f64b8ec8fa15aa8e5d2f39495d24cbca3ee00c5520468e4288a8"
+  },
+  "Poste": {
+   "vertices": 624,
+   "triangles": 1220,
+   "slots": [
+    "Graphite",
+    "Warm",
+    "Aluminium"
+   ],
+   "bounds_cm": [
+    47.2,
+    270.7,
+    644.37
+   ],
+   "sha256": "0e3a3288b088d11358563c0aec8d04c50cee3baa7383631f1a3d0fb24d0d0232"
+  },
+  "Coqueiro": {
+   "vertices": 13653,
+   "triangles": 18474,
+   "slots": [
+    "Bark",
+    "Frond",
+    "Shoot"
+   ],
+   "bounds_cm": [
+    690.92,
+    659.98,
+    1069.26
+   ],
+   "sha256": "3ef0d0dac0a258fc1fddbc5339d63fcfd52c98969e3d6b29706f905335fd3c89"
+  },
+  "Loja": {
+   "vertices": 17968,
+   "triangles": 32368,
+   "slots": [
+    "Ceramic",
+    "Basalt",
+    "Glass",
+    "Aluminium",
+    "Bronze",
+    "Warm",
+    "Concrete",
+    "Frond",
+    "Graphite",
+    "Blue",
+    "Oak",
+    "Seal",
+    "Seat",
+    "Canvas"
+   ],
+   "bounds_cm": [
+    2353.0,
+    1841.9,
+    621.6
+   ],
+   "sha256": "6aa8593da3baafb711c43ae9ee5fadba47b87c818062646b9c2a44a06e2b684f"
+  },
+  "Oficina": {
+   "vertices": 19424,
+   "triangles": 34660,
+   "slots": [
+    "Basalt",
+    "Graphite",
+    "Glass",
+    "Aluminium",
+    "Scarlet",
+    "Warm",
+    "Concrete",
+    "Frond",
+    "Oak",
+    "Seal",
+    "Stripe",
+    "Chrome",
+    "Rubber"
+   ],
+   "bounds_cm": [
+    2353.0,
+    1841.9,
+    621.6
+   ],
+   "sha256": "b9613a20a09322d38f4df5cbbf9d87ce8bd9f8928f506ae9aedf942c261cca99"
+  },
+  "Mirante": {
+   "vertices": 5360,
+   "triangles": 9996,
+   "slots": [
+    "Ceramic",
+    "Concrete",
+    "Basalt",
+    "Glass",
+    "Chrome",
+    "Lens",
+    "Aluminium",
+    "Frond",
+    "Oak"
+   ],
+   "bounds_cm": [
+    1830.0,
+    1424.5,
+    1978.0
+   ],
+   "sha256": "698a3021a26a6489be99e1bfa72ceac7df4df0cc7c66b6834c0a986fd9d843b5"
+  },
+  "Solar": {
+   "vertices": 9104,
+   "triangles": 17052,
+   "slots": [
+    "Ceramic",
+    "Concrete",
+    "Basalt",
+    "Glass",
+    "Chrome",
+    "Lens",
+    "Aluminium",
+    "Frond",
+    "Bronze",
+    "Oak"
+   ],
+   "bounds_cm": [
+    1830.0,
+    1424.5,
+    3250.0
+   ],
+   "sha256": "ee26797c7730b5749ea33c651aa8190cef53dc055314b074e66373fdb87ce0f4"
+  },
+  "Risco": {
+   "vertices": 180,
+   "triangles": 312,
+   "slots": [
+    "Seal",
+    "Aluminium"
+   ],
+   "bounds_cm": [
+    0.6,
+    25.73,
+    6.44
+   ],
+   "sha256": "35f6de9380c89c0765751a616d2d112978649f2ee23d57a11e0880dbe9a3b40f"
+  }
+ },
+ "layout": [
+  [
+   "Avenida",
+   -11500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -10500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -9500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -8500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -7500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -6500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -5500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -4500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -3500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -2500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -1500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   -500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   1500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   2500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   3500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Avenida",
+   4500,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Zebra",
+   -9100,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Zebra",
+   -4100,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Zebra",
+   300,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Zebra",
+   3300,
+   0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Banco",
+   -10800,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -10500,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -11100,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -9300,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -9000,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -9600,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -7800,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -7500,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -8100,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -6300,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -6000,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -6600,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -4800,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -4500,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -5100,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -3300,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -3000,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -3600,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -1800,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -1500,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -2100,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   -300,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   0,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   -600,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   1200,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   1500,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   900,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Banco",
+   2700,
+   1327.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   3000,
+   865.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Poste",
+   2400,
+   -865.0,
+   0,
+   -180,
+   1
+  ],
+  [
+   "Coqueiro",
+   -11500,
+   1433.0,
+   10.0,
+   -238,
+   1.035
+  ],
+  [
+   "Coqueiro",
+   -11400,
+   1772.0,
+   -4.0,
+   -173,
+   0.531
+  ],
+  [
+   "Coqueiro",
+   -10600,
+   1433.0,
+   10.0,
+   -330,
+   1.006
+  ],
+  [
+   "Coqueiro",
+   -10500,
+   1772.0,
+   -4.0,
+   -155,
+   0.523
+  ],
+  [
+   "Coqueiro",
+   -9700,
+   1433.0,
+   10.0,
+   -181,
+   0.959
+  ],
+  [
+   "Coqueiro",
+   -9600,
+   1772.0,
+   -4.0,
+   -57,
+   0.654
+  ],
+  [
+   "Coqueiro",
+   -8800,
+   1433.0,
+   10.0,
+   -224,
+   0.769
+  ],
+  [
+   "Coqueiro",
+   -7900,
+   1433.0,
+   10.0,
+   -40,
+   0.935
+  ],
+  [
+   "Coqueiro",
+   -7800,
+   1772.0,
+   -4.0,
+   -252,
+   0.7
+  ],
+  [
+   "Coqueiro",
+   -7000,
+   1433.0,
+   10.0,
+   -141,
+   1.201
+  ],
+  [
+   "Coqueiro",
+   -6900,
+   1772.0,
+   -4.0,
+   -278,
+   0.561
+  ],
+  [
+   "Coqueiro",
+   -6100,
+   1433.0,
+   10.0,
+   -349,
+   1.235
+  ],
+  [
+   "Coqueiro",
+   -6000,
+   1772.0,
+   -4.0,
+   -132,
+   0.541
+  ],
+  [
+   "Coqueiro",
+   -5200,
+   1433.0,
+   10.0,
+   -342,
+   1.174
+  ],
+  [
+   "Coqueiro",
+   -4300,
+   1433.0,
+   10.0,
+   -226,
+   0.76
+  ],
+  [
+   "Coqueiro",
+   -4200,
+   1772.0,
+   -4.0,
+   -45,
+   0.628
+  ],
+  [
+   "Coqueiro",
+   -3400,
+   1433.0,
+   10.0,
+   -353,
+   0.926
+  ],
+  [
+   "Coqueiro",
+   -3300,
+   1772.0,
+   -4.0,
+   -141,
+   0.511
+  ],
+  [
+   "Coqueiro",
+   -2500,
+   1433.0,
+   10.0,
+   -101,
+   1.196
+  ],
+  [
+   "Coqueiro",
+   -2400,
+   1772.0,
+   -4.0,
+   -26,
+   0.53
+  ],
+  [
+   "Coqueiro",
+   -1600,
+   1433.0,
+   10.0,
+   -228,
+   1.08
+  ],
+  [
+   "Coqueiro",
+   -700,
+   1433.0,
+   10.0,
+   -61,
+   0.845
+  ],
+  [
+   "Coqueiro",
+   -600,
+   1772.0,
+   -4.0,
+   -70,
+   0.576
+  ],
+  [
+   "Coqueiro",
+   200,
+   1433.0,
+   10.0,
+   -228,
+   1.265
+  ],
+  [
+   "Coqueiro",
+   300,
+   1772.0,
+   -4.0,
+   -163,
+   0.547
+  ],
+  [
+   "Coqueiro",
+   1100,
+   1433.0,
+   10.0,
+   -255,
+   0.798
+  ],
+  [
+   "Coqueiro",
+   1200,
+   1772.0,
+   -4.0,
+   -49,
+   0.637
+  ],
+  [
+   "Coqueiro",
+   2000,
+   1433.0,
+   10.0,
+   -323,
+   1.114
+  ],
+  [
+   "Coqueiro",
+   2900,
+   1433.0,
+   10.0,
+   -38,
+   0.797
+  ],
+  [
+   "Coqueiro",
+   3000,
+   1772.0,
+   -4.0,
+   -322,
+   0.788
+  ],
+  [
+   "Coqueiro",
+   3800,
+   1433.0,
+   10.0,
+   -52,
+   0.734
+  ],
+  [
+   "Coqueiro",
+   3900,
+   1772.0,
+   -4.0,
+   -277,
+   0.545
+  ],
+  [
+   "Loja",
+   -2600,
+   -1200,
+   12.0,
+   0,
+   1
+  ],
+  [
+   "Oficina",
+   -5200,
+   -1200,
+   12.0,
+   0,
+   1
+  ],
+  [
+   "Mirante",
+   -9300,
+   -1500,
+   11.0,
+   0,
+   0.927
+  ],
+  [
+   "Mirante",
+   -5100,
+   -3200,
+   11.0,
+   0,
+   0.919
+  ],
+  [
+   "Mirante",
+   -800,
+   -1500,
+   11.0,
+   0,
+   0.906
+  ],
+  [
+   "Mirante",
+   3200,
+   -1500,
+   11.0,
+   0,
+   1.008
+  ],
+  [
+   "Solar",
+   -7200,
+   -1500,
+   11.0,
+   0,
+   1.106
+  ],
+  [
+   "Solar",
+   -2800,
+   -3200,
+   11.0,
+   0,
+   0.918
+  ],
+  [
+   "Solar",
+   1100,
+   -1500,
+   11.0,
+   0,
+   0.91
+  ]
+ ]
+}

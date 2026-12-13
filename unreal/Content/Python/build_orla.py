@@ -1,0 +1,343 @@
+"""Run with UnrealEditor-Cmd -run=pythonscript on a clean generated content directory."""
+
+import hashlib, json
+from pathlib import Path
+import unreal as u
+
+BASE = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
+ART = BASE / "Art"
+DATA = json.loads((ART / "orla.json").read_text())
+ASSET = u.EditorAssetLibrary
+TOOLS = u.AssetToolsHelpers.get_asset_tools()
+GRAPH = u.MaterialEditingLibrary
+LEVEL = u.get_editor_subsystem(u.LevelEditorSubsystem)
+ACTORS = u.get_editor_subsystem(u.EditorActorSubsystem)
+WORLD = "/Game/Orla/Orla"
+ROOT = "/Game/Orla/"
+textures = {}
+materials = {}
+meshes = {}
+
+
+def setp(obj, **values):
+    for name, value in values.items():
+        obj.set_editor_property(name, value)
+    return obj
+
+
+def task(src, folder, options=None):
+    t = setp(
+        u.AssetImportTask(),
+        filename=str(src),
+        destination_path=ROOT + folder,
+        destination_name=src.stem,
+        automated=True,
+        replace_existing=False,
+        save=True,
+    )
+    if options:
+        t.set_editor_property("options", options)
+    TOOLS.import_asset_tasks([t])
+    result = list(t.get_objects())
+    if not result:
+        raise RuntimeError("Import returned no objects for " + str(src))
+    return result
+
+
+def persist(obj):
+    if not ASSET.save_loaded_asset(obj, only_if_is_dirty=False):
+        raise RuntimeError(obj.get_path_name())
+
+
+def texture(path):
+    tex = task(path, "Detail")[0]
+    kind = (
+        u.TextureCompressionSettings.TC_NORMALMAP
+        if path.stem.endswith("_N")
+        else u.TextureCompressionSettings.TC_MASKS
+    )
+    setp(tex, srgb=False, compression_settings=kind)
+    persist(tex)
+    textures[path.stem] = tex
+
+
+def make_material(name, spec):
+    m = TOOLS.create_asset(
+        "M_" + name, ROOT + "Surface", u.Material, u.MaterialFactoryNew()
+    )
+    if not m:
+        raise RuntimeError(name)
+    translucent = spec["opacity"] < 1
+    if translucent:
+        setp(
+            m,
+            blend_mode=u.BlendMode.BLEND_TRANSLUCENT,
+            translucency_lighting_mode=u.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING,
+        )
+    if translucent or name in ("Enamel", "Sand", "Frond", "Shoot", "Hair", "Seal"):
+        setp(m, two_sided=True)
+
+    def expr(typ, **properties):
+        return setp(GRAPH.create_material_expression(m, typ), **properties)
+
+    def wire(src, target, pin="", channel=""):
+        if not GRAPH.connect_material_expressions(src, channel, target, pin):
+            raise RuntimeError("Pin " + pin)
+
+    def out(src, pin, channel=""):
+        if not GRAPH.connect_material_property(
+            src, channel, getattr(u.MaterialProperty, "MP_" + pin)
+        ):
+            raise RuntimeError("Pin " + pin)
+
+    def scalar(v):
+        return expr(u.MaterialExpressionConstant, r=v)
+
+    def multiply(a, b, channel=""):
+        node = expr(u.MaterialExpressionMultiply)
+        wire(a, node, "A")
+        wire(b, node, "B", channel)
+        return node
+
+    tint = expr(
+        u.MaterialExpressionVectorParameter,
+        parameter_name="Tint",
+        default_value=u.LinearColor(*spec["color"], 1),
+    )
+    rough = scalar(spec["roughness"])
+    base = tint
+    if spec["tile"]:
+        tile = spec["tile"]
+        uv = expr(
+            u.MaterialExpressionTextureCoordinate,
+            u_tiling=3.0 if tile == "weave" else 1.0,
+            v_tiling=3.0 if tile == "weave" else 1.0,
+        )
+        mask = expr(
+            u.MaterialExpressionTextureSample,
+            texture=textures[tile + "_M"],
+            sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS,
+        )
+        normal = expr(
+            u.MaterialExpressionTextureSample,
+            texture=textures[tile + "_N"],
+            sampler_type=u.MaterialSamplerType.SAMPLERTYPE_NORMAL,
+        )
+        for sample in (mask, normal):
+            wire(uv, sample, "UVs")
+        base = multiply(tint, mask, "R")
+        rough = multiply(rough, mask, "G")
+        out(mask, "AMBIENT_OCCLUSION", "B")
+        out(normal, "NORMAL", "RGB")
+    if name in ["Asphalt", "Concrete", "Basalt", "Ceramic"]:
+        wet = expr(
+            u.MaterialExpressionScalarParameter, parameter_name="Wet", default_value=0.0
+        )
+        lerp = expr(u.MaterialExpressionLinearInterpolate)
+        wire(rough, lerp, "A")
+        wire(scalar(0.14), lerp, "B")
+        wire(wet, lerp, "Alpha")
+        rough = lerp
+    out(base, "BASE_COLOR")
+    out(rough, "ROUGHNESS")
+    out(scalar(spec["metallic"]), "METALLIC")
+    if spec["emission"]:
+        out(multiply(tint, scalar(spec["emission"])), "EMISSIVE_COLOR")
+    if translucent:
+        out(scalar(spec["opacity"]), "OPACITY")
+    GRAPH.layout_material_expressions(m)
+    GRAPH.recompile_material(m)
+    persist(m)
+    materials[name] = m
+
+
+def mesh(name, info):
+    file = ART / (name + ".fbx")
+    if hashlib.sha256(file.read_bytes()).hexdigest() != info["sha256"]:
+        raise RuntimeError(file.name)
+    sk = name == "Viajante"
+    kind = (
+        u.FBXImportType.FBXIT_SKELETAL_MESH if sk else u.FBXImportType.FBXIT_STATIC_MESH
+    )
+    opt = setp(
+        u.FbxImportUI(),
+        automated_import_should_detect_type=False,
+        mesh_type_to_import=kind,
+        original_import_type=kind,
+        import_as_skeletal=sk,
+        import_mesh=True,
+        import_animations=sk,
+        import_materials=False,
+        import_textures=False,
+        override_full_name=True,
+    )
+    fbx = opt.get_editor_property(
+        "skeletal_mesh_import_data" if sk else "static_mesh_import_data"
+    )
+    setp(
+        fbx,
+        convert_scene=True,
+        convert_scene_unit=True,
+        force_front_x_axis=False,
+        normal_import_method=u.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS,
+    )
+    if not sk:
+        setp(
+            fbx,
+            combine_meshes=True,
+            auto_generate_collision=False,
+            generate_lightmap_u_vs=False,
+            build_nanite=name in ["Banco", "Poste", "Coqueiro"],
+        )
+    else:
+        setp(
+            opt.get_editor_property("anim_sequence_import_data"),
+            animation_length=u.FBXAnimationLengthImportType.FBXALIT_EXPORTED_TIME,
+            use_default_sample_rate=True,
+        )
+    result = task(file, "Mesh", opt)
+    obj = next(
+        x for x in result if isinstance(x, u.SkeletalMesh if sk else u.StaticMesh)
+    )
+    expected = ROOT + "Mesh/" + name
+    if obj.get_name() != name and not ASSET.rename_loaded_asset(obj, expected):
+        raise RuntimeError(expected)
+    if sk:
+        animations = [x for x in result if isinstance(x, u.AnimSequence)]
+        if not animations:
+            animations = [
+                u.load_asset(p)
+                for p in ASSET.list_assets(ROOT + "Mesh")
+                if "Viajante" in p and isinstance(u.load_asset(p), u.AnimSequence)
+            ]
+        if len(animations) != 1 or animations[0].get_play_length() < 4.98:
+            raise RuntimeError("Incomplete motion")
+        if not ASSET.rename_loaded_asset(animations[0], ROOT + "Mesh/Movimento"):
+            raise RuntimeError("Movimento")
+        slots = obj.get_editor_property("materials")
+    else:
+        slots = obj.get_editor_property("static_materials")
+        if name in [
+            "Avenida",
+            "Loja",
+            "Oficina",
+            "Banco",
+            "Poste",
+            "Mirante",
+            "Solar",
+            "Coqueiro",
+        ]:
+            body = obj.get_editor_property("body_setup")
+            setp(
+                body,
+                collision_trace_flag=u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE,
+            )
+        dims = obj.get_bounding_box().get_size()
+        for a, b in zip([dims.x, dims.y, dims.z], info["bounds_cm"]):
+            if abs(a - b) > max(2, b * 0.01):
+                raise RuntimeError("Check axes and scale for " + name)
+    for i, slot in enumerate(slots):
+        key = str(slot.get_editor_property("material_slot_name"))
+        if key not in materials:
+            raise RuntimeError(name + " / unknown material " + key)
+        if sk:
+            setp(slot, material_interface=materials[key])
+        else:
+            obj.set_material(i, materials[key])
+    if sk:
+        setp(obj, materials=slots)
+    persist(obj)
+    meshes[name] = obj
+
+
+def spawn(cls, loc=(0, 0, 0), yaw=0):
+    actor = ACTORS.spawn_actor_from_class(cls, u.Vector(*loc), u.Rotator(0, 0, yaw))
+    if not actor:
+        raise RuntimeError(str(cls))
+    return actor
+
+
+def component(actor, cls):
+    result = actor.get_component_by_class(cls)
+    if not result:
+        raise RuntimeError(str(cls))
+    return result
+
+
+def landscape():
+    if not LEVEL.new_level(WORLD):
+        raise RuntimeError("Cannot create Orla map")
+    spawn(u.PlayerStart, (-5115, 832, 110))
+    for name, x, y, z, yaw, scale in DATA["layout"]:
+        ob = spawn(u.StaticMeshActor, (x, y, z), yaw)
+        ob.set_actor_label(name)
+        ob.set_folder_path("Avenida/" + name)
+        sm = component(ob, u.StaticMeshComponent)
+        sm.set_mobility(u.ComponentMobility.MOVABLE)
+        sm.set_static_mesh(meshes[name])
+        ob.set_actor_scale3d(u.Vector(scale, scale, scale))
+        sm.set_mobility(u.ComponentMobility.STATIC)
+        if name == "Zebra":
+            sm.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
+    sun = spawn(u.DirectionalLight, (0, 0, 1540))
+    sc = component(sun, u.DirectionalLightComponent)
+    sc.set_mobility(u.ComponentMobility.MOVABLE)
+    setp(sc, atmosphere_sun_light=True)
+    sc.set_intensity(26000.0)
+    sun.set_actor_rotation(u.Rotator(0, -12, 61), False)
+    sky = component(spawn(u.SkyLight, (0, 0, 1530)), u.SkyLightComponent)
+    sky.set_mobility(u.ComponentMobility.MOVABLE)
+    setp(sky, real_time_capture=True)
+    spawn(u.SkyAtmosphere)
+    spawn(u.VolumetricCloud)
+    fog = component(
+        spawn(u.ExponentialHeightFog, (0, 0, 50)), u.ExponentialHeightFogComponent
+    )
+    fog.set_mobility(u.ComponentMobility.MOVABLE)
+    setp(fog, volumetric_fog=True)
+    for x, y in [(-5200, -1850), (-2600, -1850), (-5200, -2430), (-2600, -2430)]:
+        lamp = component(spawn(u.PointLight, (x, y, 455)), u.PointLightComponent)
+        lamp.set_mobility(u.ComponentMobility.MOVABLE)
+        lamp.set_intensity(5600.0)
+        lamp.set_attenuation_radius(1200.0)
+    # WaterBodyOcean renders outside its closed island spline, east of the waterfront.
+    spawn(u.WaterZone, (-3400, 5300, -100))
+    sea = spawn(u.WaterBodyOcean, (-3400, -4700, -100))
+    spline = component(sea, u.WaterSplineComponent)
+    points = [
+        u.Vector(x, y, -100)
+        for x, y in [(-38000, -40000), (-38000, 3040), (33000, 3040), (33000, -40000)]
+    ]
+    spline.set_spline_points(points, u.SplineCoordinateSpace.WORLD, False)
+    for i in range(len(points)):
+        spline.set_spline_point_type(i, u.SplinePointType.LINEAR, False)
+    spline.set_closed_loop(True, True)
+    if not LEVEL.save_current_level():
+        raise RuntimeError("Save failed")
+    if not ASSET.save_directory("/Game/Orla", only_if_is_dirty=True, recursive=True):
+        raise RuntimeError("Could not save content")
+
+
+def run():
+    if not u.SystemLibrary.get_engine_version().startswith("5.5."):
+        raise RuntimeError("Use UE 5.5.x")
+    if ASSET.list_assets("/Game/Orla", recursive=True):
+        raise RuntimeError(
+            "Keep existing work. Use a clean checkout to generate /Game/Orla."
+        )
+    for path in sorted(ART.glob("*.png")):
+        texture(path)
+    audio = task(ART / "Motor.wav", "Audio")[0]
+    setp(audio, looping=True)
+    persist(audio)
+    for name, spec in DATA["materials"].items():
+        make_material(name, spec)
+    for name, info in DATA["meshes"].items():
+        mesh(name, info)
+    landscape()
+    if not ASSET.does_asset_exist(WORLD):
+        raise RuntimeError(WORLD)
+    u.log("ORLA_IMPORT_OK " + str(len(meshes)))
+
+
+run()

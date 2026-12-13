@@ -1,0 +1,56 @@
+"""Fast data checks. Does not pretend to run the Unreal Editor."""
+
+import ast, hashlib, json, struct, wave, sys, subprocess
+from pathlib import Path
+
+base = Path(__file__).resolve().parents[1]
+art = base / "Art"
+data = json.loads((art / "orla.json").read_text())
+project = json.loads((base / "VeroCity.uproject").read_text())
+assert project["EngineAssociation"] == "5.5"
+assert set(p["Name"] for p in project["Plugins"] if p["Enabled"]) == {
+    "Water",
+    "PythonScriptPlugin",
+    "EditorScriptingUtilities",
+}
+for folder in ["Tools", "Tests", "Content/Python"]:
+    for py in (base / folder).glob("*.py"):
+        ast.parse(py.read_text(), feature_version=(3, 11))
+subprocess.run([sys.executable, str(base / "Tools/catalog.py"), "--check"], check=True)
+for model in ("Uno", "GT"):
+    for part in ("", "DoorL", "DoorR", "Wheel", "Steer"):
+        assert model + part in data["meshes"]
+assert data["meshes"]["Viajante"]["bones"] == 163
+assert 380 < data["meshes"]["Uno"]["bounds_cm"][0] < 400
+assert 420 < data["meshes"]["GT"]["bounds_cm"][0] < 460
+assert len(list(art.glob("*.fbx"))) == len(data["meshes"])
+for name, entry in data["meshes"].items():
+    blob = (art / (name + ".fbx")).read_bytes()
+    assert blob[:18] == b"Kaydara FBX Binary"
+    assert hashlib.sha256(blob).hexdigest() == entry["sha256"], name
+    assert all(slot in data["materials"] for slot in entry["slots"])
+for material in data["materials"].values():
+    if material["tile"]:
+        for texture in ["N", "M"]:
+            png = (art / (material["tile"] + "_" + texture + ".png")).read_bytes()
+            assert struct.unpack(">II", png[16:24]) == (512, 512)
+with wave.open(str(art / "Motor.wav")) as audio:
+    assert (
+        audio.getframerate() == 44100
+        and audio.getnframes() == 88200
+        and audio.getnchannels() == 1
+    )
+for name, x, y, z, yaw, s in data["layout"]:
+    assert s > 0 and name in data["meshes"]
+for target in ["Loja", "Oficina", "Avenida", "Coqueiro", "Banco", "Poste"]:
+    assert any(row[0] == target for row in data["layout"])
+assert sum(n[0] == "Avenida" for n in data["layout"]) == 17
+print(
+    "OK",
+    len(data["meshes"]),
+    "FBX,",
+    len(data["materials"]),
+    "materials,",
+    len(data["layout"]),
+    "placements, audio, PNG, UE descriptor, Python AST, shared tunings",
+)
