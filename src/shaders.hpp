@@ -207,7 +207,7 @@ void main(){
   vec2 ds=P.xz-headlights.xy;
   float ahead=dot(ds,headlights.zw);
   float across=abs(dot(ds,vec2(-headlights.w,headlights.z)));
-  c+=vec3(1.,.91,.71)*smoothstep(.0,2.,ahead)*(1.-smoothstep(4.,19.,ahead))*(1.-smoothstep(.7,1.5+ahead*.25,across))*.54;
+  c+=vec3(1.,.91,.71)*(1.-.62*daylight)*smoothstep(.0,2.,ahead)*(1.-smoothstep(4.,19.,ahead))*(1.-smoothstep(.7,1.5+ahead*.25,across))*.54;
   float streak=max(0.,dot(normalize(R.xz),normalize(sun.xz)));
   c+=vec3(1.,.58,.21)*pow(streak,110.)*slick*daylight*(.53+detail)*exp(-abs(R.y-sun.y)*4.);
   lit=sea?.53:.25+slick*.33;

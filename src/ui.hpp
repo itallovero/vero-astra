@@ -325,6 +325,12 @@ void mapView(P center, float w, float h, P focus, float zoom) {
     rect({33, -820}, {980, 1700}, sea);
     for (auto &k : blocks)
         rect({k.x - 32, k.z - 32}, {64, 64}, base);
+    rect({-312, 240}, {64, 320}, rgb(0x526575));
+    rect({-280, 240}, {24, 320}, base);
+    rect({17, -116}, {71, 15}, rgb(0xa58970));
+    rect({30, -102}, {3, 43}, rgb(0xa58970));
+    for (int i = 0; i < 3; i++)
+        rect({32, -101.f + 14 * i}, {41, 2}, rgb(0xa58970));
     for (auto &s : shops) {
         P p = project({-13, s.z});
         if (p.x > l && p.x < r && p.y > t && p.y < b)

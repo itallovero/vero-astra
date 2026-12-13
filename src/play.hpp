@@ -18,7 +18,9 @@ void camera() {
     V anchor = pos(g.p, surface(g.p) + g.jump +
                             (car ? 1.27f : 1.41f - .32f * crouch - .438f * seated - .98f * swim));
     if (g.first) {
-        if (car) {
+        if (car && c.kind == 12) {
+            frame.eye = pos(c.p, surface(c.p) + 1.48f);
+        } else if (car) {
             frame.eye = V(c.body() * Q(-c.spec().w * .47f, c.spec().h * .78f, .235f, 1));
             f = pos(dir(g.yaw) * cosf(g.tilt * .84f), sinf(g.tilt * .84f));
         } else
@@ -50,14 +52,17 @@ void drawGame() {
     streamWorld();
     auto &b = dynamicMesh;
     b.clear();
+    coastalTraffic(b);
     auto vehicle = [&](const Car &c, bool focus) {
         if (c.stored || !visible(c.p, 4))
             return;
         float d = length(c.p - g.p);
-        if (d > 148 && !focus)
+        if (!focus && (d > 148 || blocked(c.p, c.spec().l)))
             return;
         float door = (&c == &g.ride() && g.transition) ? sinf(pi * sat(g.transT / .46f)) * 1.12f : 0;
-        carMesh(b, c, d < 30 || focus, focus && g.first, door);
+        carMesh(b, c, d < (quality <= 1 ? 14.f : 30.f) || focus, focus && g.first, door);
+        if (focus && !g.first && c.kind == 12 && !g.transition)
+            person(b, c.p, c.a, 0, 0, 0, 0, g.outfit, 0, true, 0, true, c.roll);
         V o = pos(c.p, surface(c.p) + .041f);
         b.plane(o, pos(rightOf(c.a)) * 1.38f, pos(dir(c.a)) * 2.62f, ink, 21);
     };
@@ -110,13 +115,13 @@ void drawGame() {
     for (int i = 0; i < people; i++) {
         auto w = g.crowd[i];
         float d = length(w.p - g.p);
-        if (d > 73 || !visible(w.p, 2))
+        if (d > 73 || !visible(w.p, 2) || blocked(w.p, .75f))
             continue;
         person(b, w.p, w.a, w.phase,
                w.stun > 0    ? 0
                : w.panic > 0 ? 1
                              : .52f,
-               w.id, 0, 0, w.stun > 0 ? 1 : 0, d < 13);
+               w.id, 0, 0, w.stun > 0 ? 1 : 0, d < 13, w.fall);
     }
     for (int i = 0; i < 6; i++)
         if (length(g.p - P(-26, shops[i].z)) < 40)

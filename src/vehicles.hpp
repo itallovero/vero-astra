@@ -5,13 +5,20 @@ struct Spec {
     V color;
 };
 // World units are metres, seconds and kilograms.
-const Spec catalog[] = {{"Uno Escada", 830, 97.6, 14.4, 14, 1.84, 7.2, 8, .81, 1.84, 1.41, 1.15, white},
-                        {"Astra R", 1290, 86, 13.8, 16, 1.55, 10, 13, .998, 2.25, 1.13, 1.39, rgb(0xff6509)},
-                        {"Lume GT", 1230, 91, 14.8, 17, 1.75, 11, 14, .97, 2.18, 1.18, 1.3, rgb(0xeb1123)},
-                        {"Vento S", 1420, 89, 13.7, 18, 1.62, 12, 12, 1.01, 2.28, 1.21, 1.38, rgb(0x1462ec)},
-                        {"Brisa", 1090, 53, 7, 11, 1.5, 6, 7, .88, 2.09, 1.47, 1.26, rgb(0xb4c3cc)},
-                        {"Táxi", 1210, 52, 7.2, 10, 1.42, 6.4, 6.5, .9, 2.11, 1.48, 1.27, rgb(0xffc132)},
-                        {"Patrulha", 1460, 70, 10.9, 13, 1.66, 8.4, 9, .93, 2.23, 1.5, 1.32, rgb(0x253048)}};
+const Spec catalog[] = {
+    {"Uno Escada", 830, 97.6, 14.4, 14, 1.84, 7.2, 8, .81, 1.84, 1.41, 1.15, white},
+    {"Astra R", 1290, 86, 13.8, 16, 1.55, 10, 13, .998, 2.25, 1.13, 1.39, rgb(0xff6509)},
+    {"Lume GT", 1230, 91, 14.8, 17, 1.75, 11, 14, .97, 2.18, 1.18, 1.3, rgb(0xeb1123)},
+    {"Vento S", 1420, 89, 13.7, 18, 1.62, 12, 12, 1.01, 2.28, 1.21, 1.38, rgb(0x1462ec)},
+    {"Brisa", 1090, 53, 7, 11, 1.5, 6, 7, .88, 2.09, 1.47, 1.26, rgb(0xb4c3cc)},
+    {"Táxi", 1210, 52, 7.2, 10, 1.42, 6.4, 6.5, .9, 2.11, 1.48, 1.27, rgb(0xffc132)},
+    {"Patrulha", 1460, 70, 10.9, 13, 1.66, 8.4, 9, .93, 2.23, 1.5, 1.32, rgb(0x253048)},
+    {"Serra SUV", 1830, 61, 8.3, 12, 1.17, 7.66, 6.3, .99, 2.42, 1.78, 1.47, rgb(0x2c614e)},
+    {"Costa Cab", 1760, 62, 8.1, 11, 1.31, 6.1, 6.7, 1.01, 2.58, 1.69, 1.57, rgb(0x957456)},
+    {"Resgate", 2550, 57, 6.9, 11, 1.26, 6.95, 7.2, 1.03, 2.78, 2.13, 1.67, white},
+    {"Expresso", 6890, 35, 3.76, 9, .88, 5.71, 4.9, 1.16, 4.41, 2.86, 2.61, rgb(0x227789)},
+    {"Carga Sul", 4730, 43, 4.46, 9.6, .99, 6.12, 5.9, 1.13, 3.54, 2.31, 2.27, rgb(0xc63626)},
+    {"Raio 650", 208, 71, 13.2, 14, 2.06, 10, 12, .395, 1.062, 1.25, .734, rgb(0xe63632)}};
 struct Dent {
     V pt;
     float energy;
@@ -26,7 +33,14 @@ struct Car {
     vector<Dent> dents;
     const Spec &spec() const { return catalog[kind]; }
     bool sport() const { return kind >= 1 && kind <= 3; }
-    float wheelR() const { return kind == 0 ? .30f : sport() ? .35f : .33f; }
+    float wheelR() const {
+        return kind == 12   ? .319f
+               : kind == 0  ? .30f
+               : sport()    ? .35f
+               : kind >= 10 ? .46f
+               : kind >= 7  ? .39f
+                            : .33f;
+    }
     float speed() const { return dot(v, dir(a)); }
     float kmh() const { return length(v) * 3.6f; }
     M base() const {
@@ -105,7 +119,10 @@ struct Car {
         v = forward * longV + right * lat;
         a += yaw * dt;
         float blend = min(1.f, s.spring * dt);
-        roll = mix(roll, clamp(yaw * longV * .0052f, -.17f, .17f), blend);
+        roll = mix(roll,
+                   kind == 12 ? clamp(-yaw * longV * .019f, -.48f, .48f)
+                              : clamp(yaw * longV * .0052f, -.17f, .17f),
+                   blend);
         pitch = mix(pitch, accel * .0045f, blend);
         spin -= longV * dt / wheelR();
         bounce = mix(bounce, .009f * sinf(spin * .28f) * sat(abs(longV) * .071f), blend);
@@ -237,9 +254,52 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float doo
     M carM = old * car.body();
     b.m = carM;
     auto first = b.v.size();
+    if (kind == 12) {
+        b.ball({0, .83, -.156}, {.211, .194, .389}, c, PAINT, 24, 13);
+        b.ball({0, .772, .317}, {.192, .089, .432}, ink, JEANS, 22, 10);
+        b.ball({0, .525, 0}, {.171, .211, .272}, coal, METAL, 17, 10);
+        b.ball({0, .82, .66}, {.141, .087, .199}, c, PAINT, 17, 9);
+        b.ball({0, .871, .824}, {.087, .041, .047}, red, LIT);
+        for (float j : {-1.f, 1.f}) {
+            b.rod({j * .133f, .47, .03}, {j * .089f, .818, .58}, .038, c, PAINT);
+            b.rod({j * .133f, .47, .03}, {j * .089f, .85, -.443}, .039, c, PAINT);
+            b.rod({j * .122f, .34, .74}, {j * .121f, .47, .03}, .035, coal, METAL);
+            b.rod({j * .116f, .35, .71}, {j * .125f, .791, .23}, .027, gold, METAL);
+            b.rod({j * .148f, .3, 0}, {j * .211f, .48, .671}, .049, silver, METAL);
+            b.rod({j * .192f, .439, .46}, {j * .218f, .503, .702}, .079, coal, METAL);
+            b.rod({j * .14f, .411, 0}, {j * .291f, .411, 0}, .019, ink, METAL);
+            b.rod({j * .112f, .33, -.732}, {j * .112f, 1.05, -.421}, .038, silver, METAL);
+            b.rod({0, 1.05, -.421}, {j * .34f, 1.03, -.365}, .024, silver, METAL);
+            b.rod({j * .233f, 1.035, -.38}, {j * .36f, 1.03, -.365}, .029, ink, TIRE);
+            b.rod({j * .232f, 1.01, -.41}, {j * .342f, 1.21, -.489}, .012, ink, METAL);
+            b.ball({j * .342f, 1.21, -.489}, {.091, .047, .034}, blueGlass, GLASS);
+        }
+        b.rod({0, .94, -.499}, {0, .94, -.619}, .13, coal, METAL, 24);
+        b.rod({0, .94, -.619}, {0, .94, -.64}, .11, white, LIT, 24);
+        b.rod({0, 1.052, -.444}, {0, 1.101, -.395}, .075, ink, STONE, 18);
+        b.rod({0, 1.101, -.395}, {0, 1.106, -.39}, .069, aqua, LIT, 18);
+        for (int j : {-1, 1}) {
+            b.m = old * car.base() * tr({0, .32f - car.bounce, j * s.axle}) *
+                  ry(j < 0 ? -.52f * car.steer : 0) * rx(car.spin) * sc(V(.69, 1, 1));
+            tire(b, .319, j, close);
+            if (close)
+                for (int r = 0; r < 16; r++) {
+                    float a = r * tau / 16;
+                    b.rod({-.146, 0, 0}, {-.146, .221f * sinf(a), .221f * cosf(a)}, .008, silver, METAL, 6);
+                }
+        }
+        b.m = old;
+        return;
+    }
     // Longitudinal sections with a rounded shoulder and sculpted arch edges.
     float belt = race ? .695f : .845f;
     float roofFront = uno ? -.44f : race ? -.38f : -.52f, baseFront = uno ? -.97f : race ? -1.36f : -1.15f;
+    bool utility = kind >= 7;
+    if (utility) {
+        belt = kind >= 10 ? 1.1f : .96f;
+        roofFront = kind >= 10 ? -l + .43f : -.75f;
+        baseFront = kind >= 10 ? -l + .18f : -1.48f;
+    }
     bool imported = race && !inside;
     if (imported)
         sportsBody(b, car, close, door);
@@ -295,6 +355,10 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float doo
         b.box({0, .22, 0}, {w * 1.52f, .15, l * 1.86f}, ink);
         float roofBack = uno ? 1.39f : race ? .57f : .87f;
         float baseBack = uno ? 1.69f : race ? 1.45f : 1.54f;
+        if (utility) {
+            roofBack = kind == 7 || kind == 10 ? l - .39f : kind == 8 ? .38f : kind == 11 ? -1.12f : .24f;
+            baseBack = roofBack + .17f;
+        }
         float tw = w * (race ? .64f : .828f), bw = w * .9f;
         b.box({0, h, (roofFront + roofBack) * .5f}, {tw * 2, .067, roofBack - roofFront}, kind == 1 ? ink : c,
               PAINT);
@@ -414,6 +478,56 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float doo
             b.box({x, h + .203f, .12}, {.074, .13, 3.54}, red, PAINT);
         for (int j = 0; j < 12; j++)
             b.box({0, h + .203f, -1.57f + .305f * j}, {.501, .049, .044}, silver, METAL);
+    }
+    if (utility) {
+        for (float side : {-1.f, 1.f}) {
+            b.box({side * w * .994f, .26, 0}, {.11, .09, 2 * s.axle - .94f}, silver, METAL);
+            b.box({side * w * .84f, belt + .025f, 0}, {.14, .14, l * 1.75f}, ink);
+            if (kind == 7) {
+                b.rod({side * w * .67f, h + .09f, -.42}, {side * w * .67f, h + .09f, 1.88}, .043, silver,
+                      METAL);
+                for (float u : {-.42f, 1.88f})
+                    b.rod({side * w * .67f, h, u}, {side * w * .67f, h + .09f, u}, .051, ink);
+                b.rod({side * w * .85f, belt, 1.4}, {side * w * .82f, h, 1.4}, .072, c, PAINT);
+            } else if (kind == 8) {
+                b.box({side * w * .92f, .98, 1.54}, {.136, .29, 1.87}, c, PAINT);
+                b.rod({side * w * .81f, .97, 1.19}, {side * w * .81f, 1.66, .58}, .058, silver, METAL);
+            } else if (kind == 10) {
+                b.box({side * w * .881f, 1.21, 0}, {.071, .5, 8.37}, c, PAINT);
+                for (int i = 0; i < 10; i++) {
+                    float z = -3.74f + i * .82f;
+                    b.rod({side * w * .9f, belt, z}, {side * w * .83f, h, z}, .042, ink, METAL);
+                    b.box({side * .61f, 1.45, z}, {.51, .61, .13}, coal, JEANS);
+                }
+                b.label("V E R O    /    07", {side * w * 1.007f, .764, 0}, .37, white, SIGN, -Z * side);
+            }
+        }
+        if (kind == 8) {
+            b.box({0, .91, 1.5}, {1.75, .155, 1.94}, ink, TIRE);
+            for (int q = -5; q <= 5; q++)
+                b.box({q * .14f, 1.008, 1.53}, {.051, .039, 1.87}, coal);
+            b.box({0, .99, l - .085f}, {1.86, .24, .12}, c, PAINT);
+        }
+        if (kind == 9 || kind == 11) {
+            bool medic = kind == 9;
+            float rear = medic ? 1.06f : 2.f, height = medic ? 2.48f : 3.04f;
+            b.box({0, (height + .86f) * .5f, l - rear}, {w * 1.91f, height - .86f, rear * 2}, white);
+            for (float side : {-1.f, 1.f}) {
+                if (medic) {
+                    b.box({side * w * .967f, 1.35, l - rear}, {.063, .186, rear * 2}, red, PAINT);
+                    b.box({side * w * .966f, 1.97, l - rear}, {.048, .55, .15}, red);
+                    b.box({side * w * .967f, 1.97, l - rear}, {.051, .15, .55}, red);
+                    b.box({side * .43f, h + .13f, -.64}, {.81, .21, .3},
+                          sinf(frame.t * 12) * side > 0 ? red : white, LIT);
+                } else {
+                    for (int n = 0; n < 26; n++)
+                        b.box({side * w * .96f, 1.93, l - .07f - .149f * n}, {.057, 2.14, .036}, silver,
+                              METAL);
+                    b.label("CARGA SUL", {side * w * .992f, 2, l - rear}, .47, red, INK, -Z * side);
+                }
+                b.rod({side * .38f, 1, l + .052f}, {side * .38f, height - .1f, l + .052f}, .026, coal, METAL);
+            }
+        }
     }
     if (kind == 5)
         b.box({0, h + .117f, 0}, {.55, .19, .25}, gold, LIT);

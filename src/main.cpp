@@ -2,6 +2,7 @@
 #include "render.hpp"
 #include "assets.hpp"
 #include "world.hpp"
+#include "coast.hpp"
 #include "vehicles.hpp"
 #include "people.hpp"
 #include "game.hpp"
@@ -389,6 +390,35 @@ int main(int argc, char **argv) {
             g.cars[0].p = {5.12, 48.62};
             g.cars[0].a = -.35;
             g.hour = 17.52;
+        }
+        if (shot == "marina") {
+            g.p = {31.3, -90};
+            g.yaw = 1.63;
+            g.tilt = -.13;
+            g.hour = 16.6;
+        }
+        if (shot == "moto") {
+            g.driving = g.last = 16;
+            g.p = g.cars[16].p;
+            g.yaw = .53;
+            g.hour = 16.68;
+        }
+        if (shot == "terminal") {
+            g.p = {-318, 337};
+            g.yaw = 1.17;
+            g.hour = 15.2;
+        }
+        if (shot == "fleet") {
+            g.p = {-71, -180};
+            g.yaw = -.54;
+            g.tilt = -.19;
+            g.hour = 15;
+        }
+        if (shot == "bridge") {
+            g.p = {4, -418};
+            g.yaw = -.05;
+            g.tilt = .06;
+            g.hour = 16;
         }
         if (shot == "swim") {
             g.p = {39, -68};

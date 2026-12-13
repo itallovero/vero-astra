@@ -101,5 +101,55 @@ int runTests() {
     car.v = P(0);
     car.drive(.1, -1, 0, false, 0);
     check(car.speed() < 0, "Marcha a ré");
+    Game walk;
+    walk.init();
+    walk.saving = false;
+    auto advance = [&]() {
+        for (int i = 0; i < 75; i++)
+            walk.tick(1.f / 120);
+    };
+    auto press = [&](char key) {
+        tap[int(key)] = true;
+        walk.interaction();
+        tap[int(key)] = false;
+        advance();
+    };
+    walk.p = {14.5, -4};
+    press('V');
+    check(walk.restOnBench && seated > .97f, "Banco e pose sentada");
+    press('V');
+    held['Z'] = true;
+    advance();
+    check(crouch > .97f && seated == 0, "Agachar e levantar do banco");
+    held['Z'] = false;
+    press('J');
+    check(phone > .97f && crouch == 0, "Celular");
+    press('I');
+    check(phone == 0 && weaponPose > .97f && inspect > .5f, "Inspeção do dispositivo");
+    press('X');
+    walk.p = {36, -55};
+    advance();
+    check(swim > .98f && weaponPose == 0, "Natação e guardar");
+    walk.p = {36, -100};
+    advance();
+    check(swim == 0 && surface(walk.p) > .4, "Sair da água no pontão");
+    check(surface({16.1, -109}) < surface({17.5, -109}) && surface({17.5, -109}) < surface({19.5, -109}),
+          "Altura dos degraus");
+    walk.p = walk.cars[16].p + P(.78f, .1f);
+    press('F');
+    check(walk.driving == 16 && walk.ride().kind == 12, "Montar na moto");
+    held['W'] = true;
+    advance();
+    held['W'] = false;
+    check(walk.ride().kmh() > 15, "Acelerar a moto");
+    for (int kind = 7; kind < 12; kind++) {
+        auto vehicle = makeCar(kind, {0, 0});
+        for (int k = 0; k < 85; k++)
+            vehicle.drive(.01, 1, .2, false, 0);
+        check(vehicle.speed() > 2 && vehicle.a > 0 && vehicle.fuel < 100,
+              vehicle.spec().name + " em movimento");
+    }
+    check(!walk.parse("VC4 incompleto"), "Recusar save incompleto");
+    check(abs(swell(72, 2, .2) - swell(72, 2, 1.2)) > .001, "Onda varia com o tempo");
     return errors;
 }

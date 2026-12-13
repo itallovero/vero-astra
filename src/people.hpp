@@ -39,7 +39,7 @@ void gadget(Mesh &b, int kind, float time) {
         b.ball({0, .054, 0}, {.018, .007, .018}, c, LIT, 12, 6);
 }
 void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float height = 0, int shirt = 0,
-            float interact = 0, bool nearView = true) {
+            float interact = 0, bool nearView = true, float fall = 0, bool riding = false, float bank = 0) {
     M orig = b.m;
     bool hero = id == 0;
     float d = length(xz(frame.eye) - p);
@@ -56,6 +56,13 @@ void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float he
                 .003f * sinf(frame.t * 2 + id);
     float bend = .15f * stride + .24f * low + .22f * interact;
     M root = tr(pos(p, surface(p) + height)) * ry(-yaw) * sc(V(size * bulk, size, size));
+    if (riding) {
+        root = root * tr({0, .35, .18}) * rz(bank) * tr({0, -.35, -.014});
+        bob = -.038f;
+        bend = .52f;
+    }
+    if (fall > 0)
+        root = root * tr({0, .153f * (1 - cosf(fall)), .28f * sinf(fall)}) * rx(fall);
     if (water > 0)
         root = root * tr(Y * (-1.291f * water + .04f * sinf(frame.t * 5))) * tr(Y * 1.33f) *
                rx(-1.16f * water) * tr(-Y * 1.33f);
@@ -70,6 +77,8 @@ void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float he
                      (p.x >= 16 && p.x < 19.2 && abs(p.y + 109) < 7.5 ? 1.65f : 1.f);
         V hip = transform(joints[0], rest[leg]);
         V foot(.141f * s, .087f + .204f * lift, -s * swing * .364f - .032f - sit * .436f);
+        if (riding)
+            foot = {s * .226f, .452, -.166};
         if (height > .05f)
             foot += V(0, .22f + .095f * s, -.13f * s);
         solve(joints, leg, hip, foot, {.105f * s, 0, -1}, ry(-s * .083f) * rx(-lift * .44f) * rz(s * .14f));
@@ -81,6 +90,10 @@ void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float he
             hand = mix(hand, V(.15f - .06f * inspect, 1.31f + bob + .1f * inspect, -.37),
                        max(phone, weaponPose));
         }
+        if (riding)
+            hand = {s * .262f, 1.039, -.507};
+        if (fall > 0)
+            hand = shoulder + V(.39f * s, -.272, -.132);
         if (water > .1)
             hand = shoulder + V(s * .13f, .39f * sinf(phase + s * 1.57f), .34f * cosf(phase + s * 1.57f));
         solve(joints, arm, shoulder, hand, V(.45f * s, 0, 1), rx(-.48f - reach) * rz(-s * .37f));

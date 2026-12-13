@@ -4,6 +4,7 @@ struct Walker {
     P p, route;
     float a, phase, speed, panic = 0, stun = 0;
     int id;
+    float fall = 0, angular = 0;
 };
 struct Particle {
     V p, v, c;
@@ -50,11 +51,16 @@ struct Game {
                 makeCar(3, {-5.7, 33}, pi), makeCar(4, {-6, -34}),       makeCar(5, {-6, 61}, pi)};
         cars[0].owned = true;
         for (int i = 0; i < 18; i++)
-            cars.push_back(makeCar(1 + i % 5, {-74.f - 80 * (i % 3), -185.f + 69 * (i / 3) + i * 6}, 0));
+            cars.push_back(makeCar(i == 10  ? 12
+                                   : i < 10 ? 7 + i % 5
+                                            : 1 + i % 5,
+                                   {-74.f - 80 * (i % 3), -185.f + 69 * (i / 3) + i * 6}, 0));
+        cars[16] = makeCar(12, {-5.8, -17}, 0);
         for (int i = 0; i < 48; i++) {
             float x = -(i % 5) * 80.f;
             bool s = i % 2;
-            Car c = makeCar(4 + (i % 6 == 0), {x + (s ? 1.88f : -1.88f), rng.f(-320, 320)}, s ? 0 : pi);
+            Car c = makeCar(i >= 5 && i % 4 == 1 ? 7 + (i / 4) % 5 : 4 + (i % 6 == 0),
+                            {x + (s ? 1.88f : -1.88f), rng.f(-320, 320)}, s ? 0 : pi);
             if (i % 3 == 2) {
                 c.p = {rng.f(-302, -18), float(-158 + (i % 5) * 80)};
                 c.a = pi / 2;
@@ -108,7 +114,8 @@ struct Game {
         if (i >= 0)
             return "[E]   " + shops[i].name;
         if (driving >= 0)
-            return ride().kmh() < 16 ? "[F]   Sair do carro" : "";
+            return ride().kmh() < 16 ? (ride().kind == 12 ? "[F]   Descer da moto" : "[F]   Sair do carro")
+                                     : "";
         if (c >= 0)
             return "[F]   Dirigir " + cars[c].spec().name;
         return pedestrian() >= 0 ? "[E]   Conversar" : "";
@@ -653,6 +660,16 @@ struct Game {
                 w.p.x = clamp(roundf(w.p.x / 80) * 80, -320.f, 0.f) + (i % 2 ? -9.7f : 10.5f);
                 w.route = w.p;
             }
+            if (w.angular || w.fall > 0) {
+                w.angular += (w.stun > .64f ? 8.9f * sinf(max(.08f, w.fall)) : -27.f) * dt;
+                w.fall += dt * w.angular;
+                if (w.fall >= 1.49f) {
+                    w.fall = 1.49f;
+                    w.angular = -.18f * abs(w.angular);
+                }
+                if (w.fall < 0)
+                    w.fall = w.angular = 0;
+            }
             if (w.stun > 0)
                 continue;
             if (d < 6 && (heat || (driving >= 0 && ride().kmh() > 20)))
@@ -672,6 +689,7 @@ struct Game {
             w.p.x = min(29.f, w.p.x);
             if (d < 1.53f && driving >= 0 && ride().kmh() > 24) {
                 w.stun = 2;
+                w.angular = 3.2f;
                 w.p += rightOf(yaw) * 1.8f;
                 if (alert < 14)
                     wanted();

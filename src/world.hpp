@@ -3,11 +3,18 @@ struct Wall {
     P p, r;
     bool shore = false;
 };
-vector<Wall> walls;
+vector<Wall> walls, occluders;
 void wall(float x, float z, float w, float d) {
     walls.push_back({{x, z}, {w * .5f, d * .5f}});
 }
 float surface(P p) {
+    if (p.x > 30 && p.x < 73 && p.y >= -102 && p.y <= -59) {
+        if (p.x < 32.8f)
+            return .49f;
+        for (int j = 0; j < 3; j++)
+            if (abs(p.y + 100 - 14 * j) < 1.06f)
+                return .49f;
+    }
     if (p.x >= 16 && p.x < 88 && abs(p.y + 109) < 7.5f)
         return min(.655f, .115f + floorf((p.x - 16) * 2.f) * .108f);
     float x = abs(remainderf(p.x, 80)), z = abs(remainderf(p.y, 80));
@@ -26,10 +33,14 @@ const Store shops[] = {{"OFICINA VERO", "REPAROS  /  PINTURA", 52, gold},
                        {"GARAGEM 06", "COLEÇÃO PARTICULAR", 134, white}};
 const V pavement = rgb(0xa6a1a1), asphalt = rgb(0x414353), blueGlass = rgb(0x344968);
 string district(P p) {
+    if (p.x > 24 && abs(p.y + 88) < 30)
+        return "Marina da Lua";
     if (p.x > 17)
         return "Praia da Lua";
     if (p.x > -35)
         return p.y < -210 ? "Via Atlântica" : "Orla do Sol";
+    if (p.x < -242 && p.y > 250 && p.y < 555)
+        return "Aeroporto da Costa";
     if (p.y > 180)
         return "Porto Sul";
     if (p.x < -215)
@@ -196,6 +207,36 @@ void chunk(Block &g, bool detail) {
     Rand r{unsigned((x + 843) * 2123 + z + 929)};
     bool seaside = x == -40, industrial = z >= 200, residential = x < -200;
     auto c = rgb(0xbab6b0);
+    if (x == -280 && z >= 280 && z <= 520) {
+        if (detail) {
+            g.ready = true;
+            return;
+        }
+        b.box({x, .044, z}, {64, .09, 80}, pavement * .74f, WALK);
+        b.box({x + 12, .1, z}, {26, .031, 80}, asphalt, ROAD);
+        for (int i = 0; i < 8; i++) {
+            b.box({x + 12, .121, z - 35 + i * 10}, {.31, .02, 5}, white);
+            for (float side : {-1.f, 1.f}) {
+                b.box({x + 12 + side * 12, .121, z - 35 + i * 10}, {.17, .03, 10}, white);
+                b.ball({x + 12 + side * 12.4f, .21, z - 35 + i * 10}, V(.127), aqua, LIT, 6, 4);
+            }
+        }
+        if (z == 360) {
+            b.box({x - 18, 4, z}, {21, 8, 56}, blueGlass, GLASS);
+            wall(x - 18, z, 21, 56);
+            for (int i = 0; i < 15; i++)
+                b.box({x - 18, 4, z - 28 + i * 4}, {22, 8, .18}, silver, METAL);
+            b.box({x - 18, 8.21, z}, {26, .49, 60}, white);
+            b.label("AEROPORTO   /   VERO CITY", {x - 29.3f, 6, z}, 2.71, white, SIGN, Z);
+            b.tube({x - 11, 8, z}, {x - 11, 26, z}, 3.6, 2.1, white, STONE, 12);
+            b.tube({x - 11, 25, z}, {x - 11, 29, z}, 4.25, 5.2, blueGlass, GLASS, 12);
+            b.rod({x - 11, 29, z}, {x - 11, 29.41, z}, 5.43, white, STONE, 12);
+            b.rod({x - 11, 29, z}, {x - 11, 36, z}, .116, coal);
+            b.ball({x - 11, 36, z}, V(.23), red, LIT);
+        }
+        g.base.upload(b);
+        return;
+    }
     if (!detail) {
         b.box({x, .035, z}, {64.4, .17, 64.4}, pavement, WALK);
         for (int k : {-1, 1}) {
@@ -226,6 +267,18 @@ void chunk(Block &g, bool detail) {
             }
             if (!detail) {
                 wall(px, pz, w, d);
+                occluders.push_back({{px, pz}, {w * .5f, d * .5f}});
+                if (residential) {
+                    for (float side : {-1.f, 1.f}) {
+                        V corner(px + side * (w * .5f + .82f), h + .38f, pz);
+                        b.quad(corner - Z * (d * .5f + .86f), corner + Z * (d * .5f + .86f),
+                               {px, h + 4.42f, pz + d * .36f}, {px, h + 4.42f, pz - d * .36f}, rgb(0x905345));
+                        V edge(px, h + .38f, pz + side * (d * .5f + .85f));
+                        b.quad(edge - X * (w * .5f + .82f), edge + X * (w * .5f + .82f),
+                               {px + .01f, h + 4.42f, pz + side * d * .36f},
+                               {px - .01f, h + 4.42f, pz + side * d * .36f}, rgb(0x814d46));
+                    }
+                }
                 b.box({px, h * .5f, pz}, {w, h, d}, color, industrial ? STONE : FACADE);
                 b.box({px, h + .22f, pz}, {w + .6f, .46, d + .6f}, c);
                 b.box({px, h + 1, pz}, {w * .63f, 2.1, d * .64f}, coal);
@@ -294,6 +347,29 @@ void chunk(Block &g, bool detail) {
             }
         }
     if (!detail) {
+        if (seaside && z == -120) {
+            // Café terrace facing the wheel.
+            b.box({-12.4, 3.14, z + 12}, {4.3, .153, 14.8}, ink);
+            b.label("CAFÉ   DA   LUA", {-10.18, 3.26, z + 12}, .74, gold, SIGN, -Z);
+            for (int n = 0; n < 4; n++) {
+                V table(-10.14, .11, z + 7 + n * 3.48f);
+                b.rod(table, table + Y * .79f, .059, coal, METAL);
+                b.rod(table + Y * .79f, table + Y * .84f, .627, rgb(0xb57344), STONE, 20);
+                for (float j : {-1.f, 1.f}) {
+                    V seat = table + Z * j * .984f;
+                    b.box(seat + Y * .456f, {.6, .07, .56}, rgb(0xc18046));
+                    for (float s : {-1.f, 1.f}) {
+                        V at = seat + X * s * .242f;
+                        b.rod(at, at + Y * .46f, .032, ink);
+                        b.rod(at + Z * j * .25f, at + Z * j * .25f + Y * .968f, .034, ink);
+                    }
+                    b.box(seat + Y * .834f + Z * j * .25f, {.578, .235, .054}, rgb(0xb57741));
+                    b.tube(table + Y * .84f + Z * j * .32f, table + Y * .994f + Z * j * .32f, .06, .074,
+                           white);
+                }
+                wall(table.x, table.z, 1.04, 2.47);
+            }
+        }
         if (industrial) {
             for (int j : {-1, 1}) {
                 float v = z + j * 27;
@@ -451,6 +527,55 @@ void buildWorld() {
         b.tube(a + Y * 2.f, a + Y * 2.52f, 1.54, .07, z % 2 ? pink : gold, STONE, 12);
         b.box(a + V(1, .12, .7), {.8, .21, 2}, aqua);
     }
+    // Pontoon, cleats and mooring posts.
+    b.box({31.4, .22, -80.5}, {2.8, .54, 43}, rgb(0x916044));
+    for (int j = 0; j < 3; j++) {
+        float z = -100 + j * 14;
+        b.box({52, .22, z}, {41.2, .54, 2.12}, rgb(0x80523b));
+        for (int k = 0; k < 82; k++) {
+            b.box({32.f + k * .49f, .49, z}, {.471, .034, 2.09}, rgb(0xc38a63) * (.9f + .1f * sinf(k * 45)));
+            if (k % 9 == 0) {
+                b.rod({32.f + k * .49f, -1.1, z + .93f}, {32.f + k * .49f, 1.33, z + .93f}, .122, coal);
+                b.rod({32.f + k * .49f, 1.31, z + .93f}, {32.f + k * .49f, 1.48, z + .93f}, .14, white, LIT);
+            }
+        }
+    }
+    // A cable-stayed crossing and a short covered section on the express avenue.
+    for (float z : {-466.f, -534.f}) {
+        for (float side : {-1.f, 1.f}) {
+            b.tube({side * 7.76f, .05, z}, {side * 4, 29, z}, .68, .43, pavement, STONE, 10);
+            b.rod({side * 7.81f, 0, z + 1}, {side * 4, 29, z + .5f}, .069, aqua, LIT);
+            for (int k = -5; k <= 5; k++) {
+                if (k == 0)
+                    continue;
+                b.rod({side * 4.44f, 28 - 1.27f * abs(k), z}, {side * 7.69f, .75, z + k * 6.f}, .062, silver,
+                      METAL);
+            }
+            wall(side * 7.76f, z, 1.27, 1.27);
+        }
+        b.box({0, 25, z}, {9.3, .87, 1.07}, silver);
+        b.box({0, 13.7, z}, {12, .84, 1.12}, silver);
+    }
+    for (float s : {-1.f, 1.f}) {
+        b.box({s * 7.89f, .42, -500}, {.34, .83, 133}, pavement);
+        wall(s * 7.89f, -500, .34, 133);
+        b.rod({s * 7.89f, .85, -436}, {s * 7.89f, .85, -566}, .067, aqua, LIT);
+        b.box({s * 8.13f, 3.09, -600}, {.49, 6.18, 53}, coal);
+        wall(s * 8.13f, -600, .49, 53);
+        for (int k = 0; k < 12; k++) {
+            b.box({s * 5.31f, 5.97, -625.f + k * 4.5f}, {3.5, .15, .26}, white, LIT);
+            b.box({s * 7.828f, 1.17, -625.f + k * 4.5f}, {.14, .32, 2.11}, gold, LIT);
+        }
+    }
+    b.box({0, 6.55, -600}, {17, 1, 53}, coal);
+    for (int k = -7; k < 8; k++) {
+        float z = k * 80.f + 23;
+        V hydrant(8.42, .11, z);
+        b.rod(hydrant, hydrant + Y * .68f, .138, red, PAINT, 13);
+        b.ball(hydrant + Y * .71f, {.15, .14, .15}, red, PAINT, 14, 6);
+        b.rod(hydrant + Y * .51f - X * .2f, hydrant + Y * .51f + X * .2f, .092, silver, METAL, 9);
+        b.rod(hydrant + Y * .23f, hydrant + Y * .29f, .149, white);
+    }
     ocean.upload(b);
     b.clear();
     // Indexed near-shore grid with increasingly large cells towards the horizon.
@@ -491,6 +616,9 @@ void buildWorld() {
     treesAndLights();
     for (auto &g : blocks)
         chunk(g, false);
+    for (auto &p : palms)
+        if (p.x > 0)
+            wall(p.x, p.z, .62, .62);
 }
 bool visible(P p, float rad) {
     P d = p - xz(frame.eye);
@@ -501,6 +629,27 @@ bool visible(P p, float rad) {
     float along = dot(d, f);
     return along > -rad &&
            abs(d.x * f.y - d.y * f.x) < max(0.f, along) * tan(glm::radians(fov * .5f)) * W / H + rad * 1.8f;
+}
+// Reject a small ground object only when its whole bounding circle lies behind
+// the same solid building. Shrink the projected footprint by the radius.
+bool blocked(P p, float radius) {
+    if (frame.eye.y > 4.3f || length(p - xz(frame.eye)) < 12)
+        return false;
+    P start = xz(frame.eye), ray = p - start;
+    if (start.x > 0 && p.x > 0)
+        return false;
+    for (int i = 0; i < 2; i++)
+        if (abs(ray[i]) < .0001f)
+            ray[i] = .0001f;
+    P inv = 1.f / ray;
+    for (const auto &wall : occluders) {
+        P r = wall.r - radius;
+        P a = (wall.p - start - r) * inv, b = (wall.p - start + r) * inv;
+        float lo = max(min(a.x, b.x), min(a.y, b.y)), hi = min(max(a.x, b.x), max(a.y, b.y));
+        if (hi >= lo && lo > .001f && hi < .999f)
+            return true;
+    }
+    return false;
 }
 void streamWorld() {
     Block *pick = nullptr;
@@ -525,7 +674,7 @@ void streamWorld() {
                    : trees == 1 ? 2
                                 : 1) ==
                 0 &&
-            length(xz(p - frame.eye)) < 85 + trees * 45 && visible(xz(p), 11))
+            length(xz(p - frame.eye)) < 85 + trees * 45 && visible(xz(p), 11) && !blocked(xz(p), 4))
             pts.push_back(p);
     palmMesh.instances(pts);
     pts.clear();
