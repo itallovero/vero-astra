@@ -24,10 +24,22 @@ jobs:
           sudo apt-get install -y libglfw3-dev libglm-dev g++-mingw-w64-x86-64-posix zip
           python -m pip install Pillow
           bash tools/deps.sh
+          sha256sum -c assets/SHA256SUMS
           make -j2 web windows linux
           build/city --test
           bash tools/package.sh
-          cd build && sha256sum -c SHA256SUMS.txt
+          cd build
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq VERO-CITY-Web.zip
+          unzip -tq VERO-CITY-Windows-x64-Portable.zip
+          python -m pip install playwright
+          export CHROME=$(command -v google-chrome)
+          test -n "$CHROME"
+          ln -s web vero-astra
+          python -m http.server 4173 --bind 127.0.0.1 > /tmp/city-static.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python ../tests/web.py
         env:
           RELEASE_READY: ${{ inputs.publish && '1' || '0' }}
       - uses: actions/upload-artifact@v4
@@ -42,15 +54,33 @@ jobs:
         if: inputs.publish
         with:
           path: build/web
-  distribute:
+  test-windows:
     needs: build
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      - name: Conferir instalador, atalho, ZIP e simulação x64
+        shell: pwsh
+        run: |
+          Expand-Archive VERO-CITY-Windows-x64-Portable.zip -DestinationPath portable
+          $setup = Start-Process -FilePath .\VERO-CITY-Windows-x64-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw 'Instalação falhou' }
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\VERO CITY\VERO-CITY.exe'
+          if ((Get-FileHash $installed).Hash -ne (Get-FileHash portable\VERO-CITY.exe).Hash) { throw 'Hash diferente' }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'VERO CITY.lnk'
+          if (!(Test-Path $shortcut)) { throw 'Atalho ausente' }
+          $test = Start-Process -FilePath $installed -ArgumentList '--test' -Wait -PassThru -RedirectStandardOutput checks.txt
+          Get-Content checks.txt
+          if ($test.ExitCode -ne 0) { throw 'Simulação falhou' }
+  distribute:
+    needs: [build, test-windows]
     if: inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      pages: write
-      id-token: write
-    environment: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -67,6 +97,31 @@ jobs:
             gh release create v1.0.0 --draft --target "$GITHUB_SHA" --title "VERO CITY • Astra 1.0.0" --notes-file ../docs/RELEASE.md
           fi
           test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = true
-          gh release upload v1.0.0 VERO-CITY-* SHA256SUMS.txt
+          gh release upload v1.0.0 VERO-CITY-Web.zip VERO-CITY-Windows-x64-Setup.exe VERO-CITY-Windows-x64-Portable.zip SHA256SUMS.txt
+          gh release view v1.0.0 --json assets --jq '.assets[] | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' > check.txt
+          test "$(wc -l < check.txt)" = 4
+          sha256sum -c check.txt
           gh release edit v1.0.0 --target "$GITHUB_SHA" --notes-file ../docs/RELEASE.md --draft=false
+  deploy:
+    needs: distribute
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - name: Conferir o jogo publicado em Chromium
+        run: |
+          export CHROME=$(command -v google-chrome)
+          export VERO_URL=https://itallovero.github.io/vero-astra/
+          python -m pip install playwright
+          curl -fsS --retry 5 --retry-all-errors "$VERO_URL" -o /dev/null
+          python tests/web.py
+          python tests/distribution.py
