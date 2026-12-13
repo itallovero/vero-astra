@@ -1,0 +1,378 @@
+# VERO CITY — GRAPHICS OVERHAUL
+
+Analise a versão atual do VERO CITY e as dez imagens conceituais originais. A qualidade gráfica apresentada atualmente está significativamente abaixo do objetivo estabelecido.
+
+Estou anexando o arquivo VERO_CITY_ASSET_UPGRADE.zip, contendo instruções técnicas e fontes de aquisição de assets.
+
+Sua missão é realizar uma reconstrução gráfica profunda do jogo, preservando todas as funcionalidades já implementadas.
+
+## 1. PROBLEMAS A SEREM CORRIGIDOS
+
+A versão atual apresenta:
+
+- Geometria excessivamente simplificada.
+- Superfícies facetadas e triangulares visíveis.
+- Personagens com anatomia artificial.
+- Carros com aparência geométrica rudimentar.
+- Edificações genéricas.
+- Vegetação pouco realista.
+- Interiores comerciais vazios.
+- Água visualmente superficial.
+- Ausência de detalhes ambientais suficientes.
+- Animações pouco naturais.
+
+Não tente resolver esses problemas exclusivamente com shaders, bloom, aumento de resolução ou pós-processamento.
+
+Investigue também possíveis erros de triangulação, normais, smoothing groups, tangentes, UVs, materiais e níveis de detalhe.
+
+Substitua os modelos provisórios por assets de qualidade significativamente superior.
+
+## 2. AQUISIÇÃO AUTÔNOMA DE ASSETS
+
+Utilize bibliotecas gratuitas e assets com licenças compatíveis com o projeto público.
+
+Pesquise e obtenha recursos de fontes como:
+
+- Poly Haven.
+- ambientCG.
+- Sketchfab.
+- Mixamo.
+- MakeHuman.
+- OpenGameArt.
+- Quaternius.
+- Repositórios GitHub de assets licenciados.
+- Outras bibliotecas legítimas que encontrar.
+
+Utilize Blender e outras ferramentas gratuitas para adaptar, corrigir, combinar, converter e otimizar os modelos.
+
+Não utilize assets extraídos ilegalmente de GTA, Counter-Strike ou outros jogos comerciais.
+
+Registre a origem e a licença de cada asset.
+
+## 3. PERSONAGENS E NPCs
+
+Substitua os personagens atuais por modelos humanos com anatomia proporcional e geometria detalhada.
+
+Implemente:
+
+- Rosto e expressões naturais.
+- Olhos, cabelo e barba detalhados.
+- Roupas com volume e dobras.
+- Mãos com dedos individualizados.
+- Diferentes tipos físicos.
+- Diversidade de NPCs.
+- Esqueleto humanoide.
+- Skinning adequado.
+- Cinemática inversa.
+- Transições suaves entre animações.
+
+Adquira ou produza animações para:
+
+- Caminhar.
+- Correr.
+- Sprint.
+- Saltar.
+- Agachar.
+- Nadar.
+- Subir escadas.
+- Sentar.
+- Conversar.
+- Utilizar celular.
+- Entrar e sair de veículos.
+- Dirigir.
+- Interagir com objetos.
+- Equipar itens virtuais.
+- Combate fictício.
+- Reações físicas e ragdoll.
+
+Não utilize personagens constituídos por caixas, cilindros ou primitivas geométricas visíveis.
+
+## 4. VEÍCULOS TERRESTRES
+
+Substitua as carrocerias simplificadas por modelos automotivos detalhados.
+
+Inclua variedade de veículos:
+
+- Fiat Uno branco com escada.
+- Supercarros.
+- Hipercarros.
+- Sedãs.
+- SUVs.
+- Picapes.
+- Caminhões.
+- Ônibus.
+- Motocicletas.
+- Viaturas policiais.
+- Ambulâncias.
+- Veículos utilitários.
+
+Todos deverão apresentar, conforme aplicável:
+
+- Carrocerias com curvaturas naturais.
+- Rodas e pneus detalhados.
+- Faróis e lanternas.
+- Retrovisores.
+- Vidros transparentes.
+- Interiores tridimensionais.
+- Painéis de instrumentos.
+- Volantes animados.
+- Rodas esterçáveis.
+- Suspensão animada.
+- Portas móveis.
+- Animações de entrada e saída.
+- Iluminação funcional.
+- Materiais automotivos realistas.
+- Reflexos na pintura.
+
+Preserve e aperfeiçoe o sistema de danos localizados, arranhões persistentes, deformações e colisões.
+
+Utilize malhas físicas separadas das malhas de renderização para garantir desempenho.
+
+## 5. VEÍCULOS AÉREOS E AQUÁTICOS
+
+Adquira ou desenvolva modelos tridimensionais detalhados de:
+
+- Aviões comerciais.
+- Aviões particulares.
+- Jatos executivos.
+- Helicópteros.
+- Helicópteros policiais.
+- Lanchas.
+- Iates.
+- Barcos de pesca.
+- Jet skis.
+
+Implemente animações de hélices, rotores, superfícies móveis, lemes, motores e demais componentes visuais relevantes.
+
+Quando controláveis, implemente sistemas de movimentação e física coerentes com cada categoria.
+
+## 6. ÁGUA E OCEANO
+
+Reconstrua completamente a aparência da água.
+
+Implemente, conforme suporte da engine:
+
+- Ondas animadas.
+- Ondulação oceânica.
+- Reflexos do céu e da cidade.
+- Refração.
+- Efeito Fresnel.
+- Espuma marítima.
+- Transparência variável.
+- Profundidade visual.
+- Mudança de cor conforme profundidade.
+- Ondas quebrando na praia.
+- Esteiras de embarcações.
+- Interação com objetos.
+- Flutuação de veículos aquáticos.
+- Partículas e respingos.
+- Aparência dinâmica durante o dia e a noite.
+
+O oceano não deverá parecer simplesmente um plano azul.
+
+## 7. CÉU, SOL E ATMOSFERA
+
+Implemente um sistema atmosférico cinematográfico.
+
+Utilize HDRIs de alta qualidade e técnicas compatíveis com o pipeline gráfico escolhido.
+
+Inclua:
+
+- Sol com iluminação direcional coerente.
+- Ciclo completo de dia e noite.
+- Nascer e pôr do sol.
+- Nuvens realistas.
+- Iluminação atmosférica.
+- Neblina.
+- Chuva.
+- Superfícies molhadas.
+- Estrelas.
+- Lua.
+- Sombras dinâmicas.
+- Exposição adaptativa.
+- Iluminação volumétrica, quando suportada.
+
+A posição do sol, as sombras, a tonalidade do céu e os reflexos deverão permanecer visualmente coerentes.
+
+## 8. EQUIPAMENTOS E COMBATE VIRTUAL
+
+Substitua os equipamentos e armas virtuais simplificados por modelos artísticos tridimensionais detalhados e devidamente licenciados.
+
+Implemente animações originais de gameplay em primeira e terceira pessoa, incluindo:
+
+- Equipar.
+- Guardar.
+- Inspecionar.
+- Recarregar.
+- Trocar equipamento.
+- Movimentação durante caminhada.
+- Movimentação durante corrida.
+- Reações visuais de disparo.
+- Transições entre estados.
+
+Utilize como referência artística a fluidez, o acabamento e a responsividade das animações presentes em jogos FPS modernos, como Counter-Strike 2.
+
+Não copie animações ou arquivos proprietários desses jogos.
+
+As mãos virtuais deverão apresentar posicionamento coerente com os objetos, sem atravessar os modelos.
+
+## 9. ARQUITETURA E MUNDO ABERTO
+
+Reconstrua progressivamente os edifícios e ambientes da cidade.
+
+Inclua:
+
+- Fachadas arquitetônicas detalhadas.
+- Varandas.
+- Janelas com profundidade.
+- Portas.
+- Escadas.
+- Telhados.
+- Estabelecimentos comerciais.
+- Apartamentos.
+- Mansões.
+- Postos de combustível.
+- Oficinas.
+- Concessionárias.
+- Garagens.
+- Restaurantes.
+- Aeroporto.
+- Marina.
+- Porto.
+- Pontes.
+- Túneis.
+- Rodovias.
+- Praias.
+
+Adicione detalhes urbanos como semáforos, placas, bancos, lixeiras, hidrantes, postes, fiação, vitrines, mobiliário, sinalização horizontal e objetos ambientais.
+
+Evite fachadas que sejam apenas cubos com texturas repetitivas.
+
+## 10. VEGETAÇÃO
+
+Implemente modelos detalhados de:
+
+- Palmeiras.
+- Árvores.
+- Arbustos.
+- Gramados.
+- Flores.
+- Vegetação costeira.
+- Vegetação urbana.
+
+Utilize variações de tamanho, orientação, formato e densidade.
+
+Adicione animações de vento e sombras coerentes.
+
+## 11. MATERIAIS E TEXTURAS PBR
+
+Substitua os materiais básicos por materiais fisicamente baseados.
+
+Utilize mapas adequados de:
+
+- Base Color.
+- Normal.
+- Roughness.
+- Metallic.
+- Ambient Occlusion.
+- Height.
+- Emissive.
+
+Priorize superfícies realistas de asfalto, concreto, vidro, aço, madeira, plástico, couro, tecido, areia e pintura automotiva.
+
+Elimine repetições excessivamente perceptíveis nas texturas.
+
+## 12. PIPELINE DE PRODUÇÃO
+
+Crie um pipeline profissional de gerenciamento de assets.
+
+Sempre que possível:
+
+- Normalize escala e orientação.
+- Corrija pivôs.
+- Corrija normais e tangentes.
+- Realize retopologia.
+- Otimize UVs.
+- Realize baking de detalhes.
+- Gere LODs.
+- Comprima texturas.
+- Otimize malhas.
+- Configure materiais.
+- Realize retargeting de animações.
+- Gere colisores independentes.
+- Valide os modelos antes da integração.
+
+Mantenha versões de qualidade distintas para Web Edition e Desktop Edition.
+
+Utilize GLTF/GLB, KTX2, Meshopt, Draco ou alternativas compatíveis para distribuição web.
+
+Preserve modelos de maior qualidade na versão desktop quando permitido pela licença e pela infraestrutura.
+
+## 13. ESTRATÉGIA DE RECONSTRUÇÃO
+
+Não tente reconstruir toda a cidade simultaneamente sem validar a qualidade.
+
+Comece pela região da Orla do Sol, criando uma demonstração funcional de referência com:
+
+- Protagonista realista.
+- NPCs realistas.
+- Fiat Uno branco com escada.
+- Supercarros detalhados.
+- Água avançada.
+- Céu cinematográfico.
+- Vegetação natural.
+- Arquitetura detalhada.
+- Materiais PBR.
+- Animações fluidas.
+
+Compare capturas da região antes e depois da reconstrução, utilizando ângulos equivalentes.
+
+Somente após validar a melhoria, expanda o novo padrão visual para o restante do mapa.
+
+## 14. AUTONOMIA E REGRAS
+
+Você possui autonomia para substituir o pipeline de renderização ou refatorar a arquitetura, caso isso seja necessário e tecnicamente justificável.
+
+Não destrua funcionalidades existentes sem garantir sua substituição funcional.
+
+Não utilize assets low-poly como solução visual definitiva.
+
+Não invente funcionalidades, benchmarks ou integrações.
+
+Não realize compras.
+
+Não utilize infraestrutura paga.
+
+Não viole licenças de distribuição.
+
+Não encerre o trabalho apenas com um relatório ou planejamento.
+
+## 15. PUBLICAÇÃO
+
+Utilize exclusivamente:
+
+Repositório:
+https://github.com/itallovero/vero-astra
+
+Web Edition:
+https://itallovero.github.io/vero-astra/
+
+Desktop Edition:
+https://github.com/itallovero/vero-astra/releases
+
+Após a reconstrução:
+
+- Execute testes.
+- Corrija regressões.
+- Capture imagens reais do novo gameplay.
+- Registre os assets efetivamente utilizados.
+- Documente as licenças.
+- Apresente comparações antes e depois.
+- Atualize o GitHub Pages.
+- Compile e publique a versão Windows quando tecnicamente viável.
+
+O objetivo não é aplicar um filtro gráfico sobre um protótipo rudimentar.
+
+O objetivo é elevar a qualidade estrutural, artística, visual e mecânica do VERO CITY ao máximo possível dentro dos recursos disponíveis.
+
+Inicie imediatamente a reconstrução.

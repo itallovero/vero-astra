@@ -1,0 +1,10 @@
+categoria,fonte,url,uso,licenca_a_verificar
+materiais e modelos,Poly Haven,https://polyhaven.com/,PBR HDRI props,CC0
+materiais,ambientCG,https://ambientcg.com/,asfalto concreto madeira metal,CC0 por asset
+personagens,MakeHuman,https://www.makehumancommunity.org/,base humanoide realista,verificar modelo e complementos
+animacoes,Mixamo,https://www.mixamo.com/,rig e locomocao,termos Adobe; nao presumir redistribuicao de fontes
+animacoes,Quaternius,https://quaternius.com/,retarget humanoide,verificar pacote; evitar visual low-poly
+veiculos e props,Sketchfab,https://sketchfab.com/,carros aeronaves barcos props,verificar cada asset e excluir editorial e NC
+assets,OpenGameArt,https://opengameart.org/,modelos audio efeitos,verificar cada asset
+agua e ceu,three.js examples,https://threejs.org/examples/,referencia de shaders Water Sky Ocean,verificar licenca do codigo e dependencias
+modelagem,Blender,https://www.blender.org/,rigging retopologia LOD exportacao,verificar licencas de assets externos
