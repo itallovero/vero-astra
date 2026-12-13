@@ -15,7 +15,8 @@ void camera() {
     frame.t = g.time;
     frame.lights = car ? Q(c.p, dir(c.a)) : Q(0);
     V f = pos(dir(g.yaw) * cosf(g.tilt), sinf(g.tilt));
-    V anchor = pos(g.p, surface(g.p) + g.jump + (car ? 1.27f : 1.41f));
+    V anchor = pos(g.p, surface(g.p) + g.jump +
+                            (car ? 1.27f : 1.41f - .32f * crouch - .438f * seated - .98f * swim));
     if (g.first) {
         if (car) {
             frame.eye = V(c.body() * Q(-c.spec().w * .47f, c.spec().h * .78f, .235f, 1));
@@ -28,6 +29,8 @@ void camera() {
             desired += pos(rightOf(g.yaw) * .32f);
         float t = 1;
         for (const auto &w : walls) {
+            if (w.shore)
+                continue;
             P ray = xz(desired - anchor);
             for (int i = 0; i < 2; i++)
                 if (abs(ray[i]) < .0001f)
@@ -53,7 +56,8 @@ void drawGame() {
         float d = length(c.p - g.p);
         if (d > 148 && !focus)
             return;
-        carMesh(b, c, d < 30 || focus, focus && g.first);
+        float door = (&c == &g.ride() && g.transition) ? sinf(pi * sat(g.transT / .46f)) * 1.12f : 0;
+        carMesh(b, c, d < 30 || focus, focus && g.first, door);
         V o = pos(c.p, surface(c.p) + .041f);
         b.plane(o, pos(rightOf(c.a)) * 1.38f, pos(dir(c.a)) * 2.62f, ink, 21);
     };
@@ -71,6 +75,37 @@ void drawGame() {
     if (!g.first && (g.driving < 0 || g.transition)) {
         person(b, g.p, g.face, g.phase, g.stride, 0, g.jump, g.outfit, g.action * 2);
         b.plane(pos(g.p, surface(g.p) + .022f), X * .43f, -Z * .4f, ink, 21);
+    }
+    if (g.first && g.driving < 0 && max(weaponPose, phone) > .015f) {
+        M prev = b.m;
+        float f = max(weaponPose, phone);
+        float kick = sinf(pi * g.recoil / .49f);
+        b.m = glm::inverse(glm::lookAt(frame.eye, frame.target, Y)) *
+              tr({.21f - .132f * inspect + .015f * g.stride * cosf(g.phase),
+                  -.176f - (1 - f) * .35f + .092f * inspect + .015f * g.stride * sinf(g.phase) + .03f * kick,
+                  -.425f + .069f * inspect + .048f * kick}) *
+              ry(inspect * .61f);
+        V skin = rgb(0xc68862);
+        b.tube({.12, -.158, .34}, {0, -.064, .042}, .084, .041, skin, SKIN, 22);
+        b.tube({.036, -.096, .148}, {.021, -.083, .105}, .064, .058, ink, JEANS, 24);
+        b.ball({0, -.061, .01}, {.06, .029, .087}, skin, SKIN, 16, 9);
+        for (int k = 0; k < 4; k++) {
+            V a(-.039f + .023f * k, -.042, -.051);
+            b.ball(a, {.014, .018, .048}, skin, SKIN, 9, 6);
+        }
+        b.ball({.054, -.027, .017}, {.019, .022, .053}, skin, SKIN, 12, 8);
+        if (phone > .1) {
+            b.m = b.m * rx(-.24);
+            b.box({0, .042, 0}, {.107, .21, .016}, ink, METAL);
+            b.box({0, .04, .009}, {.097, .182, .003}, blueGlass, GLASS);
+            b.label("VERO", {0, .092, .013}, .022, aqua, SIGN);
+            for (int i = 0; i < 5; i++)
+                b.box({0, .056f - i * .018f, .013}, {.069, .004, .001}, i == 1 ? gold : white, LIT);
+        } else {
+            b.m = b.m * rx(.51f + .28f * inspect + .24f * kick);
+            gadget(b, equipped, g.time);
+        }
+        b.m = prev;
     }
     for (int i = 0; i < people; i++) {
         auto w = g.crowd[i];

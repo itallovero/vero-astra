@@ -1,4 +1,5 @@
 #pragma once
+extern GLuint panorama;
 #include "shaders.hpp"
 #ifdef _WIN32
 #include "gl.inc"
@@ -226,6 +227,7 @@ struct Frame {
         set("wet", wet);
         set("sun", sun);
         bindTex(0, "grain", noiseMap);
+        bindTex(4,"panorama",panorama);
     }
     template <typename Draw> void paint(Draw draw) {
         int sw = max(64, int(W * scaleRes)), sh = max(64, int(H * scaleRes));
@@ -240,6 +242,7 @@ struct Frame {
             glClear(GL_DEPTH_BUFFER_BIT);
             glEnable(GL_DEPTH_TEST);
             use(shadowProg);
+            set("clockT",t);
             set("vp", light);
             draw(2);
         } else

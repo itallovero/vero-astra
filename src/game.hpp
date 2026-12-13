@@ -27,6 +27,8 @@ struct Game {
           hitFlash = 0, cool = 0, boost = 0;
     int money = 2800, outfit = 0, kits = 1, cells = 8, nitro = 1, selected = 0, heat = 0, completed = 0;
     int driving = -1, last = 0, shop = -1, cursor = 0, job = -1, stage = 0, transition = 0;
+    bool restOnBench = false, call = false, wear = false;
+    float examine = 0, recoil = 0;
     bool first = false, wetLock = false, saving = true;
     float timer = 0, notifyT = 0, transT = 0, orbit = 0, autoCam = 0, saveT = 0, sound = 0;
     string toast;
@@ -146,6 +148,7 @@ struct Game {
                 return;
             }
             --cells;
+            recoil = .49f;
             cool = .6f;
             action = .42;
             wanted();
@@ -414,7 +417,34 @@ struct Game {
     void interaction() {
         if (transition)
             return;
+        if (driving < 0) {
+            if (hit('V')) {
+                P bench(14.38f, clamp(roundf((p.y + 616) / 34), 0.f, 36.f) * 34 - 616);
+                if (restOnBench)
+                    restOnBench = false;
+                else if (length(bench - p) < 2.15f) {
+                    p = bench;
+                    face = -pi / 2;
+                    restOnBench = true;
+                } else
+                    say("Aproxime-se de um banco da orla");
+            }
+            if (hit('J')) {
+                call = !call;
+                wear = false;
+            }
+            if (hit('I')) {
+                examine = 2.18f;
+                call = false;
+                wear = true;
+            }
+            if (hit('X')) {
+                call = wear = false;
+                examine = 0;
+            }
+        }
         if (hit('F')) {
+            restOnBench = call = wear = false;
             if (driving >= 0) {
                 if (ride().kmh() > 16) {
                     say("Reduza para sair");
@@ -475,15 +505,23 @@ struct Game {
             rain = wet = weather;
             say(rain ? "Chuva" : "Céu aberto");
         }
-        if (hit('G') || click)
+        if (hit('G') || click) {
+            wear = true;
+            call = false;
             useGear();
+        }
         for (int i = 0; i < 4; i++)
-            if (hit('1' + i))
+            if (hit('1' + i)) {
                 selected = i;
+                call = false;
+                wear = true;
+            }
     }
     // Capsule against solid walls. Three samples avoid tunnelling at high speeds.
     void constrain(P &point, float radius, Car *c = nullptr) {
         for (const Wall &w : walls) {
+            if (w.shore && !c)
+                continue;
             if (abs(point.x - w.p.x) > w.r.x + 3 || abs(point.y - w.p.y) > w.r.y + 3)
                 continue;
             for (int j = c ? -1 : 0; j <= (c ? 1 : 0); j++) {
@@ -631,6 +669,7 @@ struct Game {
             w.p += dir(w.a) * (speed * dt);
             w.phase += speed * dt * 4.1f;
             constrain(w.p, .24);
+            w.p.x = min(29.f, w.p.x);
             if (d < 1.53f && driving >= 0 && ride().kmh() > 24) {
                 w.stun = 2;
                 w.p += rightOf(yaw) * 1.8f;
@@ -643,6 +682,21 @@ struct Game {
         time += dt;
         hour = fmodf(hour + dt / 53, 24);
         cool -= dt;
+        examine = max(0.f, examine - dt);
+        recoil = max(0.f, recoil - dt);
+        bool inWater = driving < 0 && p.x > 33.4f && surface(p) < .1f;
+        bool free = driving < 0 && !transition && !inWater;
+        swim = stepTo(swim, inWater ? 1 : 0, dt * 3.5f);
+        crouch = stepTo(crouch, free && !restOnBench && (down(GLFW_KEY_LEFT_CONTROL) || down('Z')) ? 1 : 0,
+                        dt * 5);
+        seated = stepTo(seated, free && restOnBench ? 1 : 0, dt * 3.7f);
+        phone = stepTo(phone, free && call ? 1 : 0, dt * 5);
+        weaponPose = stepTo(weaponPose, free && wear && !call && selected == equipped ? 1 : 0, dt * 7);
+        if (weaponPose < .01f)
+            equipped = selected;
+        inspect = sinf(pi * examine / 2.18f);
+        if (inWater && swim < .05f)
+            spark(pos(p, .06), 14, aqua);
         action = max(0.f, action - dt);
         boost -= dt;
         notifyT -= dt;
@@ -682,14 +736,22 @@ struct Game {
         } else if (driving < 0) {
             P move = dir(yaw) * float(down('W') - down('S')) + rightOf(yaw) * float(down('D') - down('A'));
             bool run = down(GLFW_KEY_LEFT_SHIFT) || down(GLFW_KEY_RIGHT_SHIFT);
-            float speed = run ? 6.9f : 3.58f;
+            float speed = inWater                   ? (run ? 3.55f : 2.33f)
+                          : crouch > .2             ? 1.45f
+                          : run                     ? 6.9f
+                          : down(GLFW_KEY_LEFT_ALT) ? 1.74f
+                                                    : 3.58f;
+            if (length(move) > .1 || down(' '))
+                restOnBench = false;
+            if (inWater)
+                phase += dt * 2.7f;
             if (length(move) > .1) {
                 p += normalize(move) * dt * speed;
                 face += wrap(heading(move) - face) * min(1.f, dt * 14);
-                phase += dt * (run ? 12 : 8);
+                phase += dt * (inWater ? 1.9f : run ? 12 : speed > 2 ? 8 : 4.35f);
             }
             stride = stepTo(stride, length(move) > .1 ? (run ? 1 : .71f) : 0.f, dt * 6);
-            if (down(' ') && jump <= 0)
+            if (down(' ') && !inWater && crouch < .5f && jump <= 0)
                 vy = 5.3;
             vy -= 14.5f * dt;
             jump = max(0.f, jump + vy * dt);
@@ -736,7 +798,7 @@ struct Game {
             if (&o != &ride() && length(o.v) > .1) {
                 o.p += o.v * dt;
                 o.v *= expf(-dt * 2);
-                constrain(o.p, o.spec().w);
+                constrain(o.p, o.spec().w, &o);
             }
         trafficStep(dt);
         if (job >= 0) {

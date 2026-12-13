@@ -1,12 +1,15 @@
 #pragma once
 struct Wall {
     P p, r;
+    bool shore = false;
 };
 vector<Wall> walls;
 void wall(float x, float z, float w, float d) {
     walls.push_back({{x, z}, {w * .5f, d * .5f}});
 }
 float surface(P p) {
+    if (p.x >= 16 && p.x < 88 && abs(p.y + 109) < 7.5f)
+        return min(.655f, .115f + floorf((p.x - 16) * 2.f) * .108f);
     float x = abs(remainderf(p.x, 80)), z = abs(remainderf(p.y, 80));
     return ((p.x > 7.8f && p.x < 18) || (p.x < 0 && min(x, z) > 7.8f)) ? .12f : 0.f;
 }
@@ -42,7 +45,7 @@ void storeMesh(Mesh &b, int i) {
         if (y - h * .5f < 1.6f && y > .14f)
             wall(x, z + k, w, d);
     };
-    block(-21, .12, 0, 18, .06, 22, silver, FLOOR);
+    block(-21, .12, 0, 18, .06, 22, pavement * .86f, FLOOR);
     block(-30, 3, 0, .4, 6, 22, coal);
     block(-21, 5.6, 0, 18, .5, 22, ink);
     for (int j : {-1, 1}) {
@@ -57,10 +60,91 @@ void storeMesh(Mesh &b, int i) {
     }
     block(-11.75, 5.05, 0, 1.2, 2.2, 22.3, ink);
     block(-11.1, 4, 0, .1, .08, 22, color, LIT);
-    b.label(s.name, {-11.08, 5.13, z}, 1.64, color, SIGN, -Z);
-    b.label(s.name, {-29.72, 3.47, z}, 1.42, color, SIGN, -Z);
-    b.label(s.tag, {-29.71, 2.15, z}, .51, white, SIGN, -Z);
+    b.label(s.name, {-10.965, 5.13, z}, 1.64, color, SIGN, -Z);
+    b.label(s.name, {-29.65, 3.47, z}, 1.42, color, SIGN, -Z);
+    b.label(s.tag, {-29.65, 2.15, z}, .51, white, SIGN, -Z);
+    V trim = i == 0 ? red : i == 3 ? rgb(0xb67849) : color;
+    // Cladding, glazing reveals, service desk and display lighting.
+    for (int k = -21; k <= 21; k++) {
+        float u = k * .48f;
+        b.box({-29.74, 2.8, z + u}, {.049, 5.2, .42}, k % 3 ? coal : mix(ink, trim, .17f), METAL);
+        if (abs(k) > 7)
+            b.box({-11.028, 5.08, z + u}, {.058, 1.95, .045}, silver * .52f, METAL);
+    }
+    for (int side : {-1, 1}) {
+        float u = side * 10.68f;
+        b.box({-21, 2.52, z + u}, {17, 4.94, .09}, mix(coal, trim, .16f));
+        b.box({-21, 3.94, z + u - side * .06f}, {17, .14, .054}, trim, LIT);
+        for (float k = -28; k <= -13; k += 1.5f)
+            b.box({k, 2.12, z + u - side * .09f}, {.067, 3.67, .12}, ink, METAL);
+        for (int j = 0; j < 5; j++) {
+            float k = -27.f + j * 3;
+            b.rod({k, 5.34, z + side * 3}, {k, 4.94, z + side * 3}, .034, coal, METAL);
+            b.tube({k, 4.91, z + side * 3}, {k, 5.04, z + side * 3}, .189, .087, ink, METAL, 12);
+            b.rod({k, 4.9, z + side * 3}, {k, 4.91, z + side * 3}, .142, white, LIT, 12);
+        }
+        b.box({-11.58, 4, z + side * 7.08f}, {1.64, .24, 7.4}, silver, METAL);
+        for (int j = 0; j < 7; j++)
+            b.box({-11.3, 3.84, z + side * (4.f + j * 1.04f)}, {1.6, .10, .105}, ink, METAL);
+    }
+    for (int j = 0; j < 4; j++) {
+        b.box({-21, 5.28, z - 6 + j * 4.f}, {17, .16, .09}, coal, METAL);
+        b.box({-21, 5.19, z - 6 + j * 4.f}, {16, .032, .04}, white, LIT);
+    }
+    if (i == 1 || i == 5) {
+        V axis(-20, 0, z - 5);
+        b.tube(axis + Y * .146f, axis + Y * .166f, 3.22, 3.22, ink, METAL, 64);
+        for (int j = 0; j < 64; j++) {
+            float a = j * tau / 64;
+            V u = axis + V(3.25 * cosf(a), .168, 3.25 * sinf(a));
+            b.rod(u, u + V(-.32f * sinf(a), 0, .32f * cosf(a)), .021, color, LIT, 5);
+        }
+        b.box({-26, .46, z + 5}, {1.38, .64, 4.5}, ink, JEANS);
+        b.box({-26.64, .87, z + 5}, {.23, 1.07, 4.5}, ink, JEANS);
+        for (int j = -1; j < 2; j++)
+            b.box({-26, .81, z + 5 + 1.41f * j}, {.94, .18, 1.36}, coal, JEANS);
+        b.rod({-24.1, .15, z + 5}, {-24.1, .69, z + 5}, .083, silver, METAL);
+        b.rod({-24.1, .68, z + 5}, {-24.1, .72, z + 5}, .76, blueGlass, GLASS, 24);
+        wall(-26, z + 5, 1.38, 4.5);
+        wall(-24.1, z + 5, 1.22, 1.2);
+    }
+    if (i == 0 || i == 5) {
+        for (int j = 0; j < 4; j++) {
+            float x = -27.f + 2.6f * j;
+            block(x, .81, -9.7, 2.51, 1.34, 1.36, red, METAL);
+            for (int u = 0; u < 5; u++)
+                b.box({x, .39f + u * .23f, z - 8.99f}, {2.33, .071, .05}, silver, METAL);
+            b.box({x, 1.51, z - 9.7}, {2.54, .13, 1.41}, ink);
+            b.box({x, 2.61, z - 10.38}, {2.43, 1.74, .15}, coal);
+            for (int t = 0; t < 6; t++) {
+                float f = x - 1 + t * .41f;
+                b.rod({f, 2.12, z - 10.26f}, {f, 3.08f - t * .103f, z - 10.26f}, .039, silver, METAL);
+                b.rod({f, 2.12, z - 10.26f}, {f, 2.34, z - 10.26f}, .055, red);
+            }
+        }
+    }
+    if (i == 4 || i == 2) {
+        for (int j = 0; j < 4; j++) {
+            float x = -27 + 3.f * j;
+            block(x, 1.54, -9.62, 2.86, 2.72, 1.75, ink, METAL);
+            for (int r = 0; r < 4; r++) {
+                b.box({x, .58f + .56f * r, z - 8.63f}, {2.78, .06, .62}, white);
+                for (int n = 0; n < 10; n++) {
+                    V v(x - 1.17f + n * .26f, .612f + .56f * r, z - 8.61);
+                    V col = (n + j + r) % 3 == 0 ? gold : n % 3 ? red : aqua;
+                    b.rod(v, v + Y * .381f, .106, col, METAL, 10);
+                    b.rod(v + Y * .19f, v + Y * .276f, .11, white, STONE, 10);
+                }
+            }
+            b.label(i == 4 ? "GELADOS" : "ENERGIA", {x, 2.69, z - 8.72}, .354, color, SIGN);
+        }
+    }
     block(-25, .7, 0, 1.2, 1.13, 6, ink);
+    b.box({-25, 1.26, z}, {1.36, .093, 6.11}, silver, METAL);
+    b.box({-24.85, 1.51, z - 1}, {.079, .352, .608}, aqua, LIT);
+    b.box({-24.63, 1.33, z - .87}, {.29, .041, .74}, ink);
+    for (int j = 0; j < 31; j++)
+        b.box({-24.37, .53, z - 2.91f + j * .194f}, {.062, .59, .11}, mix(ink, trim, .35f));
     block(-24.34, .89, 0, .08, .06, 6, color, LIT);
     block(-25, 1.45, -1, .26, .4, .64, coal);
     for (int j = 0; j < 3; j++) {
@@ -102,7 +186,7 @@ struct Block {
     bool ready = false;
 };
 vector<Block> blocks;
-Batch ocean, palmMesh, streetlamp, wheelRide, backdrop;
+Batch water, ocean, palmMesh, streetlamp, wheelRide, backdrop;
 vector<V> palms, lamps;
 const char *signs[] = {"LITORAL",   "AZUL",     "MIRANTE", "VERO CITY", "HOTEL  27", "SOLAR",
                        "ATLÂNTICO", "CLUB  77", "OCEANO",  "MARINA",    "CAFÉ",      "BOA VIDA"};
@@ -173,6 +257,33 @@ void chunk(Block &g, bool detail) {
                     }
                     b.box({side, 3.8, pz}, {.64, 1.7, 16}, ink);
                     b.label(signs[k], {side + t * .34f, 3.83f, pz}, 1.44, glow, SIGN, -Z * float(t));
+                    if (!industrial) {
+                        // Full-depth balconies face the street, with sliding doors and supports.
+                        const float aw = (k % 2 ? .31f : 1.24f);
+                        for (float y = 6.42; y < h - 2.4; y += k % 3 == 2 ? 6.56f : 3.28f) {
+                            float len = min(d * .84f, 18.f);
+                            V v(side + t * aw * .44f, y, pz);
+                            b.box(v, {aw + .42f, .23, len}, k % 2 ? ink : pavement);
+                            if (k % 2)
+                                continue;
+                            b.box(v + V(t * .681f, .69, 0), {.079, .935, len}, blueGlass, GLASS);
+                            b.box(v + V(t * .681f, 1.2, 0), {.12, .066, len}, silver, METAL);
+                            for (int q = -2; q <= 2; q++) {
+                                V at(side, y, pz + len * .243f * q);
+                                b.box(at + Y * 1.54f, {.3, 3.1, .19}, color);
+                                b.box(at + V(t * 1.22f, .73, 0), {.108, 1.05, .091}, ink, METAL);
+                            }
+                        }
+                        for (float s : {-1.f, 1.f}) {
+                            b.box({side + t * .28f, 1.5, pz + s * 1.16f}, {.21, 3, .12}, coal, METAL);
+                            b.rod({side + t * .45f, 1, pz + s * .22f}, {side + t * .45f, 1.85, pz + s * .22f},
+                                  .038, silver, METAL);
+                        }
+                        b.box({side + t * .16f, 1.48, pz}, {.22, 2.97, 2.31}, ink, GLASS);
+                        b.box({side + t * .97f, 3.06, pz}, {2.6, .13, 6.1}, color);
+                        for (int q = 0; q < 6; q++)
+                            b.box({side + t * .87f, 3.26, pz - 2.61f + q * .99f}, {2.5, .13, .12}, ink);
+                    }
                     if (h > 17 && k % 3 == 1) {
                         b.box({px, 10, front}, {12, 8, .48}, pink, SUNSET);
                         b.label("ASTRA", {px, 10, front + t * .28f}, 2.3, white, SIGN, X * float(t));
@@ -229,21 +340,36 @@ void treesAndLights() {
         b.tube(p, end, .285 - .01 * j, .255 - .01 * j, rgb(0x735141), STONE, 10, false);
         b.tube(p, p + Y * .08f, .29 - .01 * j, .28 - .01 * j, rgb(0x473530), STONE, 10, false);
     }
-    for (int j = 0; j < 18; j++) {
+    for (int j = 0; j < 21; j++) {
         float a = j * 2.4f, h = r.f(1.5, 5.3), w = r.f(2.4, 4.6);
         V u(cosf(a), 0, sinf(a)), side = cross(u, Y);
         V leaf = mix(rgb(0x18332a), rgb(0x819446), r.f(.01, .94));
         V last(.37, 9, 0);
-        for (int k = 1; k <= 11; k++) {
-            float t = k / 11.f;
+        for (int k = 1; k <= 19; k++) {
+            float t = k / 19.f;
             V p = V(.37, 9, 0) + u * w * t + Y * (h * t - 4.08f * t * t);
             b.tube(last, p, .048 * (1.1 - t), .035 * (1.1 - t), leaf, LEAF, 4, false);
             for (float s : {-1.f, 1.f}) {
                 V off = (side * s * .61f - Y * .38f + u * .49f) * (sinf(t * 2.76f) * r.f(.75, 1.2));
-                b.quad(last, p, p + off, last + off * .81f, leaf * r.f(.81, 1.18), LEAF);
+                V reed = mix(last, p, .43f) + off * 1.16f - Y * t * .142f;
+                V tone = leaf * r.f(.77f, 1.36f);
+                b.quad(last, p, p + off * .49f, last + off * .52f, tone, LEAF);
+                b.quad(last + off * .52f, p + off * .49f, reed, reed - u * .018f, tone * .89f, LEAF);
             }
             last = p;
         }
+    }
+    b.tube({0, 0, 0}, {0, .29, 0}, .84, .71, rgb(0x745b42), STONE, 15);
+    for (int i = 0; i < 52; i++) {
+        float a = i * 2.4f;
+        V u(cosf(a), 0, sinf(a)), side = cross(u, Y);
+        V root = u * r.f(.19, .59) + Y * .25f, tip = root + u * r.f(.27, .66) + Y * r.f(.13, .49);
+        V mid = mix(root, tip, .56f) + Y * .13f;
+        V green = mix(rgb(0x183928), rgb(0x81a940), r.f(.04, .92));
+        b.quad(root, mid - side * .09f, tip, mid, green, LEAF);
+        b.quad(root, mid, tip, mid + side * .09f, green * 1.27f, LEAF);
+        if (i % 7 == 0)
+            b.ball(mid, {.069, .06, .07}, i % 2 ? pink : gold, STONE, 6, 4);
     }
     palmMesh.upload(b);
     b.clear();
@@ -257,9 +383,10 @@ void treesAndLights() {
 void buildWorld() {
     Mesh b;
     wall(-332, 0, 4, 1330);
-    wall(33, 0, 2, 1330);
-    wall(-150, -648, 370, 4);
-    wall(-150, 648, 370, 4);
+    walls.push_back({{33, 0}, {1, 665}, true});
+    wall(166, 0, 2, 1330);
+    wall(-80, -648, 530, 4);
+    wall(-80, 648, 530, 4);
     b.plane({-152, 0, 0}, X * 180.f, -Z * 659.f, asphalt, ROAD);
     b.box({13, .03, 0}, {10, .18, 1310}, pavement, WALK);
     b.plane({26, .032, 0}, X * 8.1f, -Z * 659.f, rgb(0xe4bd8d), SAND);
@@ -308,7 +435,13 @@ void buildWorld() {
         for (int x = -329; x < 30; x += 5)
             b.box({float(x), .51, z}, {2.3, .98, .6}, gold);
     }
-    b.box({52, .33, -109}, {72, .65, 15}, rgb(0x885d45));
+    b.box({53.5, .33, -109}, {69, .65, 15}, rgb(0x885d45));
+    for (int i = 0; i < 6; i++)
+        b.box({16.25f + i * .5f, .062f + i * .054f, -109}, {.5, .122f + i * .108f, 15}, rgb(0xb97a55));
+    for (float x = 19.5; x < 88; x += .36)
+        b.box({x, .657, -109}, {.341, .029, 15}, rgb(0xb47a54) * (.90f + .1f * sinf(x * 131)));
+    for (float z : {-116.f, -102.f})
+        b.rod({22, 1, z}, {85, 1, z}, .06, silver, METAL);
     for (float x = 22; x < 86; x += 6)
         for (float z : {-116.f, -102.f})
             b.rod({x, -4, z}, {x, 1, z}, .23, coal);
@@ -320,7 +453,20 @@ void buildWorld() {
     }
     ocean.upload(b);
     b.clear();
-    b.plane({405, -.09, 0}, X * 372.f, -Z * 1300.f, rgb(0x226079), SEA);
+    // Indexed near-shore grid with increasingly large cells towards the horizon.
+    int cols = web ? 125 : 193, rows = web ? 181 : 251;
+    for (int j = 0; j < rows; j++) {
+        float v = (2.f * j / (rows - 1) - 1);
+        float z = v * 120.f + copysignf(powf(abs(v), 13) * 1120, v);
+        for (int i = 0; i < cols; i++) {
+            float u = float(i) / (cols - 1);
+            unsigned k = b.add({30.f + u * 140.f + powf(u, 10) * 970.f, -.031f, z}, Y, rgb(0x226079), SEA);
+            if (i && j)
+                b.face(k, k - cols, k - cols - 1, k - 1);
+        }
+    }
+    water.upload(b);
+    b.clear();
     Rand r{123};
     for (int i = 0; i < 46; i++) {
         float a = -2.85f + i * .07f;
@@ -389,8 +535,11 @@ void streamWorld() {
     streetlamp.instances(pts);
 }
 void drawWorld(int pass) {
-    if (pass == 0)
+    if (pass == 0) {
         ocean.draw();
+        if (frame.eye.x > -170)
+            water.draw(tr(Z * (8.f * roundf(frame.eye.z / 8.f))));
+    }
     if (pass != 2) {
         backdrop.draw();
         wheelRide.draw(tr({76, 24, -109}) * rz(frame.t * .067f));

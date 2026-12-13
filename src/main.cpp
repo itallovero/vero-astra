@@ -1,5 +1,6 @@
 #include "base.hpp"
 #include "render.hpp"
+#include "assets.hpp"
 #include "world.hpp"
 #include "vehicles.hpp"
 #include "people.hpp"
@@ -264,7 +265,7 @@ void replay() {
 int main(int argc, char **argv) {
     string mode = argc > 1 ? argv[1] : "";
     if (mode == "--test") { /* Collision walls used by the headless tests. */
-        wall(33, 0, 2, 1330);
+        walls.push_back({{33, 0}, {1, 665}, true});
         wall(-150, -648, 370, 4);
         return runTests();
     }
@@ -333,6 +334,7 @@ int main(int argc, char **argv) {
             return false;
         });
 #endif
+    loadArt();
     buildWorld();
     g.init();
     if (mode.empty()) {
@@ -387,6 +389,32 @@ int main(int argc, char **argv) {
             g.cars[0].p = {5.12, 48.62};
             g.cars[0].a = -.35;
             g.hour = 17.52;
+        }
+        if (shot == "swim") {
+            g.p = {39, -68};
+            g.hour = 14;
+            g.tilt = -.23;
+            g.yaw = .87;
+            swim = 1;
+        }
+        if (shot == "beach") {
+            g.p = {29, -57};
+            g.hour = 14;
+            g.tilt = -.22;
+            g.yaw = 1.13;
+        }
+        if (shot == "pulse") {
+            g.first = true;
+            g.wear = true;
+            g.examine = 1.64f;
+            weaponPose = 1;
+        }
+        if (shot == "bench") {
+            g.p = {14.38, -4};
+            g.face = -pi / 2;
+            g.restOnBench = true;
+            g.yaw = 2.34;
+            seated = 1;
         }
         if (shot == "front") {
             g.p = {9.33, 43.7};

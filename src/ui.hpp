@@ -283,6 +283,8 @@ void mainKeys() {
         break;
     case Wheel:
         g.selected = i;
+        g.call = false;
+        g.wear = true;
         g.panel(Play);
         break;
     case Shop:
@@ -479,8 +481,8 @@ void overlay() {
                   "1 a 4   Equipar     /     G ou clique   Usar",
                   "T   Avançar 6 h     /     Y   Alternar chuva",
                   "P ou Esc   Pausar     /     F2   HUD     /     F3   FPS     /     B   Benchmark",
-                  "Desvie da patrulha até o alerta zerar.",
-                  "Na orla, entre pelas portas com luzes coloridas."});
+                  "Z   Agachar     /     V   Sentar no banco     /     J   Celular",
+                  "I   Inspecionar     /     X   Guardar     /     Mar   Nadar"});
         if (g.menu == Report) {
             auto lines = bench.lines;
             lines.push_back(qualityName() + "   /   " + num(scene.w) + " × " + num(scene.h) +

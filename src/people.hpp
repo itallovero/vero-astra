@@ -1,111 +1,179 @@
 #pragma once
-// Articulated links in local space. The foot plants below the hip on stance.
-const V shirts[] = {rgb(0x1b1b24), rgb(0xe77341), rgb(0x0b7082), rgb(0xf5eee6),
+const V shirts[] = {rgb(0x292932), rgb(0xc04837), rgb(0x107182), rgb(0xede7de),
                     rgb(0x9d314b), rgb(0x263453), rgb(0xffab34), rgb(0x78a496)};
+float crouch = 0, swim = 0, seated = 0, phone = 0, weaponPose = 0, inspect = 0;
+int equipped = 0;
+V transform(const M &m, V v) {
+    return V(m * Q(v, 1));
+}
+// Analytic two-link IK in the plane defined by the pole and the end effector.
+void solve(M *palette, int i, V start, V target, V pole, M tip) {
+    float a = length(rest[i] - rest[i + 1]), b = length(rest[i + 1] - rest[i + 2]);
+    V axis = normalize(target - start);
+    float c = clamp(length(target - start), abs(a - b) + .001f, a + b - .0004f);
+    V crossAxis = normalize(pole - axis * dot(axis, pole));
+    float along = (a * a + c * c - b * b) / (2 * c);
+    V middle = start + axis * along + crossAxis * sqrtf(max(0.f, a * a - along * along));
+    V end = start + axis * c;
+    palette[i] = alignLink(rest[i], rest[i + 1], start, middle);
+    palette[i + 1] = alignLink(rest[i + 1], rest[i + 2], middle, end);
+    palette[i + 2] = tr(end) * tip * tr(-rest[i + 2]);
+}
+void gadget(Mesh &b, int kind, float time) {
+    V accent[] = {aqua, rgb(0x5694ff), red, gold};
+    V c = accent[kind];
+    b.ball({0, 0, 0}, {.06, .037, .091}, ink, METAL, 16, 8);
+    for (int i = 0; i < 5; i++)
+        b.tube({0, 0, -.058f + i * .023f}, {0, 0, -.048f + i * .023f}, .048, .046, coal, METAL, 16);
+    b.rod({0, .036, 0}, {0, .049, 0}, .045, silver, METAL, 24);
+    b.rod({0, .049, 0}, {0, .054, 0}, .041, ink, STONE, 24);
+    for (int k = 0; k < 15; k++) {
+        float a = k * tau / 15 + time;
+        V p(.034f * sinf(a), .055, .034f * cosf(a));
+        b.rod(p, p + Y * .003f, .003, c, LIT, 6);
+    }
+    if (kind == 2) {
+        b.box({0, .056, 0}, {.011, .004, .04}, red, LIT);
+        b.box({0, .056, 0}, {.04, .004, .011}, red, LIT);
+    } else
+        b.ball({0, .054, 0}, {.018, .007, .018}, c, LIT, 12, 6);
+}
 void person(Mesh &b, P p, float yaw, float phase, float stride, int id, float height = 0, int shirt = 0,
-            float interact = 0, bool nearbyView = true) {
+            float interact = 0, bool nearView = true) {
     M orig = b.m;
-    bool hero = id == 0, fem = id % 3 == 1;
-    V skin = hero ? rgb(0xc78a69) : id % 5 == 0 ? rgb(0x714530) : id % 5 < 3 ? rgb(0xa96543) : rgb(0xe6ad88);
-    V cloth = shirts[hero ? shirt : id % 8], pants = hero     ? rgb(0x22232d)
+    bool hero = id == 0;
+    float d = length(xz(frame.eye) - p);
+    bool close = hero || d < 11;
+    V skin = hero ? rgb(0xc68862) : id % 5 == 0 ? rgb(0x814a36) : id % 5 < 3 ? rgb(0xaa6749) : rgb(0xe6ad88);
+    V cloth = shirts[hero ? shirt : id % 8], pants = hero     ? rgb(0x292931)
                                                      : id % 2 ? rgb(0x30425d)
                                                               : rgb(0x473e46);
-    V hair = id % 6 == 1 ? rgb(0x673d25) : id % 7 == 4 ? rgb(0xaca6a1) : rgb(0x17131a);
-    float scale = hero ? 1.03f : .911f + .027f * (id % 6);
+    V hair = id % 6 == 1 ? rgb(0x673d25) : id % 7 == 4 ? rgb(0x888183) : rgb(0x181419);
+    float size = hero ? 1.024f : .91f + .025f * (id % 6), bulk = hero ? 1.064f : .86f + .049f * (id % 7);
     float swing = sinf(phase) * stride;
-    float bob = abs(cosf(phase)) * stride * .052f;
-    int n = nearbyView ? 11 : 6;
-    M root = tr(pos(p, surface(p) + height)) * ry(-yaw) * sc(V(scale));
-    M trunk = root * tr(Y * (bob + .915f)) * rx(-.123f * stride - .23f * interact) * ry(swing * .13f);
-    b.m = trunk;
-    b.ball({0, .025, 0}, {.184, .14, .135}, pants, JEANS, n, 5);
-    // Tailored torso.
-    float width = fem ? .189f : .229f;
-    for (int j = 0; j < 5; j++) {
-        float y[] = {.034, .177, .282, .439, .52, .557};
-        float w[] = {.177f, .158f, .178f, width, width * .95f, .098f};
-        float d[] = {.124, .124, .136, .14, .113, .094};
-        for (int k = 0; k < n; k++) {
-            auto pt = [&](int i, int k) {
-                return V(sinf(tau * k / n) * w[i], y[i], cosf(tau * k / n) * d[i]);
-            };
-            b.quad(pt(j, k), pt(j, k + 1), pt(j + 1, k + 1), pt(j + 1, k), cloth, JEANS);
+    float sit = hero ? seated : 0, low = hero ? crouch : 0, water = hero ? swim : 0;
+    float bob = abs(cosf(phase)) * stride * .033f + .015f - stride * .087f - .307f * low - .45f * sit +
+                .003f * sinf(frame.t * 2 + id);
+    float bend = .15f * stride + .24f * low + .22f * interact;
+    M root = tr(pos(p, surface(p) + height)) * ry(-yaw) * sc(V(size * bulk, size, size));
+    if (water > 0)
+        root = root * tr(Y * (-1.291f * water + .04f * sinf(frame.t * 5))) * tr(Y * 1.33f) *
+               rx(-1.16f * water) * tr(-Y * 1.33f);
+    M joints[15];
+    joints[0] = tr(Y * bob) * tr(rest[0]) * ry(swing * .11f) * tr(-rest[0]);
+    joints[1] = tr(Y * bob) * tr(rest[0]) * rx(-bend) * ry(-swing * .15f) * tr(-rest[0]);
+    joints[2] = joints[1] * tr(rest[2]) * ry(.18f * sinf(frame.t * .93f + id) + swing * .12f) *
+                rx(bend * .71f - .036f * sinf(frame.t * 3)) * tr(-rest[2]);
+    for (int leg : {3, 9}) {
+        float s = leg == 3 ? 1.f : -1.f;
+        float lift = max(0.f, s * cosf(phase)) * stride *
+                     (p.x >= 16 && p.x < 19.2 && abs(p.y + 109) < 7.5 ? 1.65f : 1.f);
+        V hip = transform(joints[0], rest[leg]);
+        V foot(.141f * s, .087f + .204f * lift, -s * swing * .364f - .032f - sit * .436f);
+        if (height > .05f)
+            foot += V(0, .22f + .095f * s, -.13f * s);
+        solve(joints, leg, hip, foot, {.105f * s, 0, -1}, ry(-s * .083f) * rx(-lift * .44f) * rz(s * .14f));
+        int arm = leg + 3;
+        V shoulder = transform(joints[1], rest[arm]);
+        float reach = interact * .35f;
+        V hand = shoulder + V(.063f * s, -.461f + stride * .095f + reach, .21f * s * swing - .135f - reach);
+        if (hero && s > 0) {
+            hand = mix(hand, V(.15f - .06f * inspect, 1.31f + bob + .1f * inspect, -.37),
+                       max(phone, weaponPose));
         }
+        if (water > .1)
+            hand = shoulder + V(s * .13f, .39f * sinf(phase + s * 1.57f), .34f * cosf(phase + s * 1.57f));
+        solve(joints, arm, shoulder, hand, V(.45f * s, 0, 1), rx(-.48f - reach) * rz(-s * .37f));
     }
-    b.tube({0, .51, 0}, {0, .65, -.014}, .083, .064, skin, SKIN, n);
-    b.m = trunk * tr({0, .714, -.017}) * ry(-swing * .13f + sin(frame.t * .96f + id) * .073f);
-    b.ball({0, .001, 0}, {.108, .139, .114}, skin, SKIN, n, 8);
-    b.ball({0, -.051, -.036}, {.088, .084, .093}, skin, SKIN, n, 6);
-    b.ball({0, .081, .013}, {.119, .093, .126}, hair, JEANS, n, 6);
-    b.ball({0, .026, .054}, {.114, .123, .085}, hair, JEANS, n, 7);
-    if (hero || fem)
-        for (int i = 0; i < 9; i++)
-            b.ball({.084f * sinf(i * 2.4f), .054f + .025f * cosf(i * 3.1f), .084f * cosf(i * 2.4f)},
-                   {.052, .067, .048}, hair, JEANS, 8, 6);
-    if (fem)
-        b.ball({0, -.024, .084}, {.121, .226, .078}, hair, JEANS, n, 6);
-    if (nearbyView) {
-        for (int i = 0; i < 11; i++)
-            b.ball({.09f * sinf(i * 2.4f), .11f + .03f * cosf(i * 2.7f), .089f * cosf(i * 2.4f)},
-                   {.049, .048, .047}, hair, JEANS, 7, 5);
+    const Shape &shape = human[hero || (d < 5 && !web) ? 0 : nearView && d < 13 ? 1 : 2];
+    V colors[] = {
+        skin,       cloth, pants, id % 3 ? white * .91f : white, hair, id % 3 == 1 ? skin : skin * .55f,
+        skin * .62f};
+    shape.indices(b);
+    M bones[15];
+    for (int i = 0; i < 15; i++)
+        bones[i] = root * joints[i];
+    for (auto &v : shape.verts) {
+        V pt = mix(transform(bones[v.b], v.p), transform(bones[v.a], v.p), v.weight);
+        V n = mix(V(bones[v.b] * Q(v.n, 0)), V(bones[v.a] * Q(v.n, 0)), v.weight);
+        b.v.push_back(
+            {pt, n, colors[v.part], float(v.part == 1 || v.part == 2 || v.part == 4 ? JEANS : SKIN), P(0)});
+    }
+    if (close) {
+        b.m = bones[2];
+        Rand rng{unsigned(id * 34 + 651)};
+        bool blink = fmodf(frame.t + id * .54f, 3.7f) < .09;
         for (float s : {-1.f, 1.f}) {
-            b.ball({s * .103f, -.006, 0}, {.019, .037, .019}, skin, SKIN, 6, 4);
-            b.rod({s * .018f, .022, -.109}, {s * .077f, .023, -.089}, .008, hair);
-            b.ball({s * .044f, .003, -.11}, {.016, .007, .006}, ink);
+            V eye(s * .034f, 1.654, -.133f);
+            b.ball(eye, {.013, blink ? .002f : .008f, .012}, white * .88f, SKIN, 10, 6);
+            if (!blink)
+                b.ball(eye - Z * .011f, {.006, .006, .003}, hair, SKIN, 8, 5);
+            b.rod(eye + V(-s * .014f, .014, -.004), eye + V(s * .016f, .016, .002), .0037, hair, TIRE);
         }
-        b.tube({0, -.047, -.126}, {0, .02, -.103}, .018, .012, skin, SKIN, 6);
-        b.rod({-.029, -.078, -.122}, {.029, -.078, -.122}, .0045, skin * .44f);
+        for (int j = 0; j < (hero ? 95 : 37); j++) {
+            float theta = rng.f(0, tau), e = rng.f(-.34f, .98f), v = sqrtf(1 - e * e);
+            V pt(.083f * cosf(theta) * v, 1.732f + .079f * e - .031f * sinf(theta),
+                 .098f * sinf(theta) * v - .01f);
+            b.ball(pt, {.026f, rng.f(.023, .044), .026f}, hair * rng.f(.74f, 1.56f), JEANS, 7, 5);
+        }
+        if (id % 3 == 1)
+            for (int i = 0; i < 17; i++) {
+                float u = (i - 8) * .011f;
+                b.tube({u, .0f + 1.451f + rng.f(-.061f, .064f), .121f - u * u * 6},
+                       {u, 1.739, .054f - u * u * 5}, .008, .032, hair, JEANS, 7);
+            }
+        if (id && id % 4 == 0) {
+            b.ball({0, 1.757, -.02}, {.12, .085, .136}, cloth, JEANS, 18, 9);
+            b.ball({0, 1.705, -.145}, {.104, .009, .086}, cloth);
+        }
+        for (int j : {3, 9}) {
+            float s = j == 3 ? 1 : -1;
+            b.m = bones[j];
+            if (hero) {
+                b.ball(rest[j] + V(.087f * s, -.27f, -.011f), {.051, .114, .094}, pants * .87f, JEANS, 13, 8);
+                b.rod(rest[j] + V(.131f * s, -.206, -.068), rest[j] + V(.131f * s, -.206, .045), .007, silver,
+                      METAL);
+            }
+            b.m = bones[j + 2];
+            V foot = rest[j + 2];
+            b.ball(foot + V(0, -.052, -.047), {.077, .028, .149}, white, JEANS, 15, 8);
+            for (int t = 0; t < 5; t++)
+                b.rod(foot + V(-.039, .043f - t * .008f, -t * .017f),
+                      foot + V(.039, .043f - t * .008f, -t * .017f - .014f), .004, pavement, STONE, 5);
+        }
     }
-    if (id > 0 && id % 4 == 0) {
-        b.ball({0, .117, 0}, {.148, .121, .158}, cloth);
-        b.ball({0, .077, -.113}, {.11, .013, .108}, cloth);
-    }
-    b.m = trunk;
     if (hero) {
-        b.ball({0, .305, .173}, {.186, .269, .123}, ink, JEANS, 16, 12);
-        b.ball({0, .214, .245}, {.163, .166, .076}, coal, JEANS, 13, 8);
-        b.ball({0, .204, .257}, {.153, .142, .077}, ink, JEANS, 13, 8);
-        b.label("V", {0, .242, .335}, .052, silver, INK);
-        b.rod({-.114, .36, .279}, {.114, .36, .279}, .009, coal);
-        b.rod({0, .555, .178}, {.079, .488, .15}, .017, ink);
+        b.m = bones[1];
+        V bag(0, 1.267, .186);
+        b.ball(bag, {.19, .277, .115}, ink, JEANS, 23, 14);
+        b.ball(bag + V(0, -.035, .061), {.16, .194, .086}, coal, JEANS, 23, 12);
+        b.ball(bag + V(0, -.049, .07), {.154, .173, .09}, ink, JEANS, 23, 12);
         for (float s : {-1.f, 1.f}) {
-            b.rod({.159f * s, .127, .109}, {.173f * s, .47, .116}, .034, coal);
-            b.rod({.173f * s, .47, .116}, {.167f * s, .529, -.074}, .03, coal);
-            b.rod({.167f * s, .529, -.074}, {.148f * s, .157, -.091}, .03, coal);
+            V q(.145f * s, 1.484, .1);
+            b.rod(q, {.136f * s, 1.102, .105}, .029, coal, JEANS);
+            b.rod(q, {.144f * s, 1.476, -.125}, .029, coal, JEANS);
+            b.rod({.144f * s, 1.476, -.125}, {.14f * s, 1.11, -.145}, .026, coal, JEANS);
+            V a = bag + V(.162f * s, -.123, .042);
+            b.rod(a, a + Y * .128f, .038, coal, JEANS);
+            b.rod(a + Y * .111f, a + Y * .17f, .022, silver, METAL);
         }
-    } else if (id % 6 == 2)
-        b.tube({0, .244, 0}, {0, .292, 0}, .169, .18, gold, LIT);
-    for (float s : {-1.f, 1.f}) {
-        b.m = trunk * tr({(width - .016f) * s, .442f, 0}) * rz(s * .15f) *
-              rx(-s * swing * .64f + interact * .9f);
-        b.ball(V(0), {.085, .093, .093}, cloth, JEANS, n, 5);
-        b.tube(V(0), {0, -.183, 0}, .089, .074, cloth, JEANS, n);
-        b.tube({0, -.151, 0}, {0, -.296, 0}, .063, .049, skin, SKIN, n);
-        b.m = b.m * tr({0, -.295, 0}) * rx(.25f + .47f * stride + interact * .47f) * rz(-s * .13f);
-        b.ball(V(0), V(.051), skin, SKIN, n, 5);
-        b.tube(V(0), {0, -.25, 0}, .054, .033, skin, SKIN, n);
-        b.ball({0, -.289, 0}, {.042, .077, .048}, skin, SKIN, n, 5);
-        if (hero && s < 0)
-            b.rod({0, -.207, 0}, {0, -.243, 0}, .044, ink, METAL);
-        float thigh = s * swing * .69f + .125f * stride,
-              bend = stride * (.22f + .87f * max(0.f, s * cosf(phase)));
-        if (hero && height > .18f) {
-            thigh += .52f * s;
-            bend = .8;
+        for (int j = 0; j < 38; j++) {
+            float u = j * .165f;
+            V pt(.162f * cosf(u), .218f * sinf(u), .098);
+            b.rod(bag + pt, bag + pt + V(-.024f * sinf(u), .034f * cosf(u), 0), .0029f, silver * .6f, METAL,
+                  5);
         }
-        b.m = root * tr({s * .112f, .92f + bob, 0}) * rx(thigh);
-        b.tube(V(0), {0, -.423, 0}, .103, .085, pants, JEANS, n);
-        if (hero) {
-            b.box({s * .078f, -.238f, 0}, {.07, .18, .163}, pants * .81f, JEANS);
-            b.box({s * .093f, -.178f, 0}, {.056, .058, .166}, pants * 1.28f, JEANS);
+        b.label("V", bag + V(0, -.019, .161), .055, silver, INK);
+        if (phone > .1 || weaponPose > .1) {
+            b.m = tr(transform(bones[8], rest[8])) * ry(-yaw);
+            if (phone > .1) {
+                b.box({0, .04, -.043}, {.091, .164, .016}, ink);
+                b.box({0, .041, -.034}, {.077, .145, .002}, aqua, LIT);
+            } else {
+                b.m = b.m * rx(.3f + .54f * inspect);
+                gadget(b, equipped, frame.t);
+            }
         }
-        b.m = b.m * tr({0, -.417, 0}) * rx(-bend);
-        b.ball(V(0), {.089, .101, .089}, pants, JEANS, n, 5);
-        b.tube(V(0), {0, -.401, 0}, .088, .063, pants, JEANS, n);
-        b.m = b.m * tr({0, -.41, 0}) * rx(bend - thigh - .2f * bend);
-        b.ball({0, -.018, -.051}, {.081, .068, .146}, hero || id % 2 ? white : coal, JEANS, n, 5);
-        if (nearbyView)
-            b.ball({0, -.061, -.051}, {.082, .029, .155}, white, STONE, n, 5);
     }
     b.m = orig;
 }

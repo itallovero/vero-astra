@@ -129,7 +129,7 @@ Car makeCar(int k, P p, float a = 0) {
     return c;
 }
 void tire(Mesh &b, float radius, int s, bool close) {
-    int sides = close ? 24 : 10;
+    int sides = close ? 44 : 16;
     V u = X * float(s);
     b.rod(-u * .11f, u * .11f, radius, ink, TIRE, sides);
     b.tube(u * .11f, u * .124f, radius, radius * .84f, ink, TIRE, sides);
@@ -138,6 +138,12 @@ void tire(Mesh &b, float radius, int s, bool close) {
         return;
     b.rod(u * .129f, u * .134f, radius * .61f, ink, TIRE, 20);
     b.rod(u * .13f, u * .152f, radius * .18f, silver, METAL, 12);
+    for (int k = 0; k < 42; k++) {
+        float a = tau * k / 42.f;
+        V t = Y * sinf(a) + Z * cosf(a), t2 = Y * sinf(a + .145f) + Z * cosf(a + .145f);
+        b.rod(u * .133f + t * radius * .7f, u * .133f + t2 * radius * .7f, .009, silver, METAL, 5);
+        b.rod(-u * .1f + t * radius, u * .1f + t2 * radius, .006, coal, TIRE, 4);
+    }
     for (int j = 0; j < 8; j++) {
         V t = V(0, sinf(tau * j / 8), cosf(tau * j / 8));
         b.tube(u * .14f + t * .025f, u * .144f + t * radius * .67f, .022, .014, silver, METAL, 5);
@@ -189,7 +195,39 @@ void steering(Mesh &b, const Car &car) {
     b.label("V", {0, 0, .031}, .039, silver, INK);
     b.m = save;
 }
-void carMesh(Mesh &b, const Car &car, bool close, bool inside = false) {
+void sportsBody(Mesh &b, const Car &car, bool close, float open) {
+    const auto &mesh = gt[close ? 0 : 1];
+    mesh.indices(b);
+    V colors[] = {car.color,
+                  car.kind == 3 ? gold : ink,
+                  blueGlass * .42f,
+                  red,
+                  white,
+                  gold,
+                  silver,
+                  ink,
+                  coal,
+                  red,
+                  silver,
+                  car.color * .6f,
+                  ink};
+    int materials[] = {PAINT, PAINT, 23, LIT, LIT, LIT, METAL, TIRE, METAL, PAINT, METAL, JEANS, STONE};
+    const V scale(car.spec().w * .89f, car.spec().h * .87f, car.spec().l * .444f);
+    M mat[6] = {b.m};
+    for (int j = 1; j < 5; j++) {
+        V v = scale * V(j % 2 ? -.98f : .98f, .387f, j > 2 ? 1.405f : -1.394f);
+        mat[j] = b.m * tr(v - Y * car.bounce) * ry(j > 2 ? 0 : -car.steer * .49f) * rz(car.alignment * .17f) *
+                 rx(car.spin) * tr(-v);
+    }
+    V pin = scale * V(1, .6, -.88);
+    mat[5] = b.m * tr(pin) * ry(open) * tr(-pin);
+
+    for (auto &v : mesh.verts) {
+        V p = V(mat[v.a] * Q(scale * v.p, 1));
+        b.v.push_back({p, V(mat[v.a] * Q(v.n / scale, 0)), colors[v.part], float(materials[v.part]), P(0)});
+    }
+}
+void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float door = 0) {
     auto s = car.spec();
     float w = s.w, l = s.l, h = s.h;
     bool race = car.sport(), uno = car.kind == 0;
@@ -201,96 +239,161 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false) {
     auto first = b.v.size();
     // Longitudinal sections with a rounded shoulder and sculpted arch edges.
     float belt = race ? .695f : .845f;
-    const int cuts = close ? 32 : 12;
-    array<V, 10> last{};
-    for (int j = 0; j <= cuts; j++) {
-        float t = j * 2.f / cuts - 1, z = l * t;
-        float tip = powf(abs(t), race ? 4 : 9);
-        float width = w * (.99f - tip * (race ? .147f : .083f));
-        float high = belt - (t < 0 ? (race ? .29f : .16f) : .064f) * tip;
-        float gap = abs(abs(z) - s.axle), r = car.wheelR() + .034f;
-        float arch = gap < r ? car.wheelR() + sqrtf(max(0.f, r * r - gap * gap)) : .165f;
-        float edge = max(high - .043f, arch + .022f);
-        array<V, 10> pts{V(-width * .93f, arch, z),
-                         V(-width, edge * .69f + arch * .31f, z),
-                         V(-width * .995f, edge, z),
-                         V(-width * .87f, edge + .051f, z),
-                         V(-width * .62f, high, z),
-                         V(width * .62f, high, z),
-                         V(width * .87f, edge + .051f, z),
-                         V(width * .995f, edge, z),
-                         V(width, edge * .69f + arch * .31f, z),
-                         V(width * .93f, arch, z)};
-        if (j)
-            for (int k = 0; k < 9; k++)
-                if (!(inside && k >= 2 && k <= 6 && abs(t) < .47f))
-                    b.quad(last[k], last[k + 1], pts[k + 1], pts[k], c, PAINT);
-        if (!j || j == cuts) {
-            b.box({0, high * .5f + .081f, z * .99f}, {width * 1.87f, high - .16f, .05}, c, PAINT);
-        }
-        last = pts;
-    }
-    b.box({0, .22, 0}, {w * 1.52f, .15, l * 1.86f}, ink);
-    float roofFront = uno ? -.44f : race ? -.38f : -.52f, roofBack = uno ? 1.39f : race ? .57f : .87f;
-    float baseFront = uno ? -.97f : race ? -1.36f : -1.15f, baseBack = uno ? 1.69f : race ? 1.45f : 1.54f;
-    float tw = w * (race ? .64f : .828f), bw = w * .9f;
-    b.box({0, h, (roofFront + roofBack) * .5f}, {tw * 2, .067, roofBack - roofFront}, kind == 1 ? ink : c,
-          PAINT);
-    for (int j : {-1, 1}) {
-        float z = j < 0 ? roofFront : roofBack, bot = j < 0 ? baseFront : baseBack;
-        V top(tw, h, z), base(bw, belt, bot);
-        if (!inside)
-            b.quad({-bw, belt, bot}, base, top, {-tw, h, z}, blueGlass * .53f, GLASS);
-        b.rod({-tw, h, z}, top, .037, c, PAINT);
-        for (float a : {-1.f, 1.f})
-            b.rod({a * bw, belt, bot}, {tw * a, h, z}, .038, c, PAINT);
-        float dx = j * w;
-        if (!inside)
-            b.quad({bw * j, belt, baseFront}, {bw * j, belt, baseBack}, {tw * j, h, roofBack},
-                   {tw * j, h, roofFront}, ink, GLASS);
-        b.rod({tw * j, h, roofFront}, {tw * j, h, roofBack}, .038, c, PAINT);
-        b.rod({bw * j, belt, baseFront}, {bw * j, belt, baseBack}, .026, ink);
-        b.rod({bw * j, belt, .38f}, {tw * j, h, .38f}, .042, coal);
-        b.box({dx * .99f, .175, 0}, {.079, .092, s.axle * 1.48f}, ink, METAL);
-        if (close) {
-            b.ball({dx * 1.04f, belt + .071f, -.62f}, {.145, .068, .101}, uno ? ink : c, PAINT);
-            b.box({dx * .997f, belt - .103f, .26f}, {.027, .039, .195}, ink, METAL);
-            b.rod({dx * .999f, .215f, .47f}, {dx * .99f, belt, .47f}, .008, ink);
-            if (uno)
-                b.box({dx * .996f, .37f, 0}, {.013, .067, 1.6}, coal);
-            if (race) {
-                b.quad({dx, .29f, .75f}, {dx, .25f, -.58f}, {dx, .55f, .44f}, {dx, .66f, .77f}, ink);
-                b.rod({dx * .85f, belt + .017f, .94f}, {dx * .8f, belt + .029f, 1.86f}, .036, coal);
+    float roofFront = uno ? -.44f : race ? -.38f : -.52f, baseFront = uno ? -.97f : race ? -1.36f : -1.15f;
+    bool imported = race && !inside;
+    if (imported)
+        sportsBody(b, car, close, door);
+    else {
+        const int cuts = close ? 72 : 20;
+        array<unsigned, 10> previous{};
+        struct Strip {
+            array<V, 10> row;
+        };
+        vector<Strip> rows;
+        for (int j = 0; j <= cuts; j++) {
+            float t = j * 2.f / cuts - 1, z = l * t;
+            float tip = powf(abs(t), race ? 4 : 9);
+            float width = w * (.99f - tip * (race ? .147f : .083f));
+            float high = belt - (t < 0 ? (race ? .29f : .16f) : .064f) * tip;
+            float gap = abs(abs(z) - s.axle), r = car.wheelR() + .034f;
+            float arch = gap < r ? car.wheelR() + sqrtf(max(0.f, r * r - gap * gap)) : .165f;
+            float edge = max(high - .043f, arch + .022f);
+            array<V, 10> pts{V(-width * .93f, arch, z),
+                             V(-width, edge * .69f + arch * .31f, z),
+                             V(-width * .995f, edge, z),
+                             V(-width * .87f, edge + .051f, z),
+                             V(-width * .62f, high, z),
+                             V(width * .62f, high, z),
+                             V(width * .87f, edge + .051f, z),
+                             V(width * .995f, edge, z),
+                             V(width, edge * .69f + arch * .31f, z),
+                             V(width * .93f, arch, z)};
+            rows.push_back({pts});
+            if (!j || j == cuts) {
+                b.box({0, high * .5f + .081f, z * .99f}, {width * 1.87f, high - .16f, .05}, c, PAINT);
             }
         }
-        // Bumpers, optical assemblies and number plates.
-        float side = j * l, high = j > 0 ? belt - .19f : race ? .365f : .575f;
-        b.box({0, .278f, side}, {w * 1.84f, .166, .096}, uno || j < 0 ? ink : coal);
-        b.box({0, .165f, side}, {w * 1.86f, .073, .127}, race ? ink : c, PAINT);
-        b.box({0, high, side}, {w * .89f, race ? .106f : .187f, .048}, ink);
-        if (close) {
-            b.box({0, .292f, side * 1.032f}, {.45, .127, .016}, white);
-            b.label("VRC 4317", {0, .291f, side * 1.039f}, .082, ink, INK, X * float(j));
-            for (int k = 0; k < 3; k++)
-                b.box({0, high + (k - 1) * .04f, side * 1.016f}, {w * .82f, .012, .012}, silver, METAL);
-        }
-        for (float a : {-1.f, 1.f}) {
-            float cx = a * w * .64f;
-            V light = j > 0 ? red : rgb(0xffefbf);
-            V ctr(cx, high, side * 1.02f);
-            if (race) {
-                b.rod(ctr - X * (a * .206f), ctr + X * (a * .182f) + Y * .062f, .034, light, LIT);
-                if (kind != 2)
-                    b.rod(ctr - X * (a * .1f), ctr - X * (a * .163f) - Y * .082f, .022, light, LIT);
-                if (j < 0)
-                    b.rod(ctr + X * (a * .188f), ctr + Z * .43f + Y * .248f + X * (a * .149f), .034, white,
-                          LIT);
-            } else {
-                b.box(ctr, {.31, .174, .042}, light, LIT);
-                b.box(ctr + V(a * .132, .001, j * .025), {.063, .154, .019}, gold, LIT);
+        for (int j = 0; j <= cuts; j++) {
+            auto &row = rows[j].row;
+            array<unsigned, 10> current{};
+            for (int k = 0; k < 10; k++) {
+                V tangent = row[min(9, k + 1)] - row[max(0, k - 1)];
+                V along = rows[min(cuts, j + 1)].row[k] - rows[max(0, j - 1)].row[k];
+                V n = normalize(cross(along, tangent));
+                V p = row[k];
+                if (k == 4 || k == 5)
+                    p.y += .016f;
+                if (k == 0 || k == 9)
+                    p.x *= 1.023f;
+                current[k] = b.add(p, n, c, PAINT);
+                if (j && k && !(k >= 3 && k <= 7 && abs(p.z) < (.48 * l)) &&
+                    !(door > .05f && k >= 8 && p.z > -.79 && p.z < .49))
+                    b.face(previous[k - 1], previous[k], current[k], current[k - 1]);
             }
-            if (close && j > 0)
-                b.rod({cx, .155, l}, {cx, .155, l + .135f}, .053, silver, METAL);
+            previous = current;
+        }
+        b.box({0, .22, 0}, {w * 1.52f, .15, l * 1.86f}, ink);
+        float roofBack = uno ? 1.39f : race ? .57f : .87f;
+        float baseBack = uno ? 1.69f : race ? 1.45f : 1.54f;
+        float tw = w * (race ? .64f : .828f), bw = w * .9f;
+        b.box({0, h, (roofFront + roofBack) * .5f}, {tw * 2, .067, roofBack - roofFront}, kind == 1 ? ink : c,
+              PAINT);
+        for (int j : {-1, 1}) {
+            float z = j < 0 ? roofFront : roofBack, bot = j < 0 ? baseFront : baseBack;
+            V top(tw, h, z), base(bw, belt, bot);
+            if (!inside)
+                b.quad({-bw, belt, bot}, base, top, {-tw, h, z}, blueGlass * .42f, 23);
+            b.rod({-tw, h, z}, top, .037, c, PAINT);
+            for (float a : {-1.f, 1.f})
+                b.rod({a * bw, belt, bot}, {tw * a, h, z}, .038, c, PAINT);
+            float dx = j * w;
+            if (!inside)
+                b.quad({bw * j, belt, baseFront}, {bw * j, belt, baseBack}, {tw * j, h, roofBack},
+                       {tw * j, h, roofFront}, ink, 23);
+            b.rod({tw * j, h, roofFront}, {tw * j, h, roofBack}, .038, c, PAINT);
+            b.rod({bw * j, belt, baseFront}, {bw * j, belt, baseBack}, .026, ink);
+            b.rod({bw * j, belt, .38f}, {tw * j, h, .38f}, .042, coal);
+            b.box({dx * .99f, .175, 0}, {.079, .092, s.axle * 1.48f}, ink, METAL);
+            if (close) {
+                b.ball({dx * 1.04f, belt + .071f, -.62f}, {.145, .068, .101}, uno ? ink : c, PAINT);
+                b.box({dx * .997f, belt - .103f, .26f}, {.027, .039, .195}, ink, METAL);
+                b.rod({dx * .999f, .215f, .47f}, {dx * .99f, belt, .47f}, .008, ink);
+                if (uno)
+                    b.box({dx * .996f, .37f, 0}, {.013, .067, 1.6}, coal);
+                if (race) {
+                    b.quad({dx, .29f, .75f}, {dx, .25f, -.58f}, {dx, .55f, .44f}, {dx, .66f, .77f}, ink);
+                    b.rod({dx * .85f, belt + .017f, .94f}, {dx * .8f, belt + .029f, 1.86f}, .036, coal);
+                }
+            }
+            // Bumpers, optical assemblies and number plates.
+            float side = j * l, high = j > 0 ? belt - .19f : race ? .365f : .575f;
+            b.box({0, .278f, side}, {w * 1.84f, .166, .096}, uno || j < 0 ? ink : coal);
+            b.box({0, .165f, side}, {w * 1.86f, .073, .127}, race ? ink : c, PAINT);
+            b.box({0, high, side}, {w * .89f, race ? .106f : .187f, .048}, ink);
+            if (close) {
+                b.box({0, .292f, side * 1.032f}, {.45, .127, .016}, white);
+                b.label("VRC 4317", {0, .291f, side * 1.039f}, .082, ink, INK, X * float(j));
+                for (int k = 0; k < 3; k++)
+                    b.box({0, high + (k - 1) * .04f, side * 1.016f}, {w * .82f, .012, .012}, silver, METAL);
+            }
+            for (float a : {-1.f, 1.f}) {
+                float cx = a * w * .64f;
+                V light = j > 0 ? red : rgb(0xffefbf);
+                V ctr(cx, high, side * 1.02f);
+                if (race) {
+                    b.rod(ctr - X * (a * .206f), ctr + X * (a * .182f) + Y * .062f, .034, light, LIT);
+                    if (kind != 2)
+                        b.rod(ctr - X * (a * .1f), ctr - X * (a * .163f) - Y * .082f, .022, light, LIT);
+                    if (j < 0)
+                        b.rod(ctr + X * (a * .188f), ctr + Z * .43f + Y * .248f + X * (a * .149f), .034,
+                              white, LIT);
+                } else {
+                    if (j > 0 && close && !inside)
+                        continue;
+                    b.box(ctr, {.31, .174, .042}, light, LIT);
+                    b.box(ctr + V(a * .132, .001, j * .025), {.063, .154, .019}, gold, LIT);
+                }
+                if (close && j > 0)
+                    b.rod({cx, .155, l}, {cx, .155, l + .135f}, .053, silver, METAL);
+            }
+        }
+        if (close && !inside) {
+            b.box({0, .65, -.747}, {1.41, .28, .36}, ink);
+            b.box({0, .648, .88}, {1.42, .318, .69}, coal, JEANS);
+            for (float j : {-.41f, .41f}) {
+                b.ball({j, .769, .38}, {.252, .375, .127}, coal, JEANS, 18, 11);
+                b.ball({j, 1.127, .397}, {.168, .117, .082}, ink, JEANS, 15, 8);
+            }
+            b.rod({-.48, .899, -.966}, {.115, .917, -.906}, .013, ink, METAL);
+            b.rod({.13, .897, -.961}, {.59, .921, -.906}, .013, ink, METAL);
+            b.rod({.06, .89, 1.697}, {-.42, 1.09, 1.588}, .014, ink);
+            b.box({0, .51, l + .016f}, {w * 1.63f, .17, .071}, coal);
+            for (float j : {-1.f, 1.f}) {
+                b.box({j * w * .76f, .635f, l + .031f}, {.179, .305, .066}, ink);
+                b.box({j * w * .76f, .60f, l + .068f}, {.137, .163, .015}, red, LIT);
+                b.box({j * w * .76f, .74f, l + .068f}, {.137, .073, .015}, gold, LIT);
+                for (int k = 0; k < 6; k++)
+                    b.box({j * w * .76f, .548f + k * .026f, l + .077f}, {.142, .008, .009}, red * .48f);
+                for (int k = 0; k < 3; k++)
+                    b.box({j * .524f, .549f + k * .035f, -l - .049f}, {.236, .006, .006}, silver);
+                for (float end : {-1.f, 1.f}) {
+                    for (int t = 0; t < 19; t++) {
+                        float a = t * pi / 19, beta = (t + 1) * pi / 19;
+                        V ctr(j * w * .976f, car.wheelR(), end * s.axle);
+                        b.rod(ctr + (Y * sinf(a) + Z * cosf(a)) * .347f,
+                              ctr + (Y * sinf(beta) + Z * cosf(beta)) * .347f, .018f, ink, TIRE, 6);
+                    }
+                }
+            }
+        }
+        if (door > .05f) {
+            M hold = b.m;
+            V hinge(w, .7, -.78);
+            b.m = hold * tr(hinge) * ry(door) * tr(-hinge);
+            b.box({w, .535, -.15}, {.078, .647, 1.25}, c, PAINT);
+            b.box({w, .98, -.12}, {.034, .34, 1.05}, blueGlass, 23);
+            b.box({w, 1.18, -.1}, {.05, .06, 1.07}, c, PAINT);
+            b.m = hold;
         }
     }
     if (kind == 1 || kind == 3) {
@@ -356,11 +459,12 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false) {
             V d = X * sinf(k * 2.4f) * .21f + V(0, h - belt, roofFront - baseFront) * (.26f * cosf(k * 2.4f));
             b.rod(a, a + d, .0037, silver, STONE, 4);
         }
-    for (int j : {-1, 1})
-        for (int k : {-1, 1}) {
-            b.m = old * car.base() * tr({(w - .105f) * j, car.wheelR() - car.bounce, k * s.axle}) *
-                  ry(k < 0 ? -car.steer * .54f : 0) * rz(car.alignment * .19f) * rx(car.spin);
-            tire(b, car.wheelR(), j, close);
-        }
+    if (!imported)
+        for (int j : {-1, 1})
+            for (int k : {-1, 1}) {
+                b.m = old * car.base() * tr({(w - .105f) * j, car.wheelR() - car.bounce, k * s.axle}) *
+                      ry(k < 0 ? -car.steer * .54f : 0) * rz(car.alignment * .19f) * rx(car.spin);
+                tire(b, car.wheelR(), j, close);
+            }
     b.m = old;
 }

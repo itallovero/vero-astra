@@ -7,7 +7,14 @@ void main(){
  gl_Position=vec4(uv*2.-1.,0.,1.);
 })";
 const char *skyCommon = R"(
-uniform sampler2D grain;
+uniform sampler2D grain,panorama;
+vec3 radiance(vec3 d,vec3 lightDir){
+ float az=atan(d.x,-d.z)-atan(lightDir.x,-lightDir.z);
+ vec2 u=vec2(fract(.600+az*.159155),.5+asin(clamp(d.y,-1.,1.))*.31831);
+ vec4 encoded=textureLod(panorama,u,0.);
+ vec3 l=encoded.rgb*encoded.a*8.;
+ return pow(l/(l+.42),vec3(.455));
+}
 uniform vec3 sun;
 uniform float daylight,clockT,wet;
 float rnd(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -36,6 +43,10 @@ void main(){
  float v=.48*noise(q)+.28*noise(q*2.4)+.14*noise(q*6.)+.10*noise(q*16.);
  float clouds=smoothstep(.44,.72,v)*smoothstep(.015,.23,d.y);
  col=mix(col,mix(vec3(.12,.125,.23),mix(vec3(1.,.57,.51),vec3(.34,.345,.52),smoothstep(.5,.77,v)),daylight)+vec3(.49,.6,.54)*smoothstep(.2,.75,sun.y),clouds*.9);
+ vec3 hdri=radiance(normalize(vec3(d.x,max(0.,d.y)+1.22,d.z)),sun);
+ col=mix(col,hdri*vec3(1.2,.94,1.05),smoothstep(.01,.31,d.y)*daylight*.58);
+ float moon=length(d-normalize(vec3(.39,.38,-1.)));
+ col+=(1.-daylight)*vec3(.9,.96,1.)*((1.-smoothstep(.028,.03,moon))+.1*exp(-moon*6.));
  float a=length(d-sun);
  col+=daylight*(1.-clouds*.72)*(vec3(1.,.72,.35)*(.016/(.018+a*a*14.))+vec3(1.,.95,.78)*(1.-smoothstep(.023,.026,a)));
  col+=step(.9989,rnd(floor(d.xy*800.)))*(1.-daylight)*smoothstep(.1,.5,d.y);
@@ -49,6 +60,7 @@ layout(location=3) in float mat;
 layout(location=4) in vec2 tc;
 layout(location=5) in vec3 offset;
 uniform mat4 vp,model;
+uniform float clockT;
 out vec3 P,N,C;
 out vec2 tex;
 flat out int id;
@@ -56,6 +68,21 @@ void main(){
  P=(model*vec4(point,1.)).xyz+offset;
  N=mat3(model)*normal;
  C=color; id=int(mat+.1); tex=tc;
+ if(id==9){
+   vec3 phase=vec3(dot(P.xz,vec2(.62,.16)),dot(P.xz,vec2(-.22,.76)),dot(P.xz,vec2(1.37,-.32)))+clockT*vec3(1.38,1.13,1.85);
+   float offshore=smoothstep(31.,55.,P.x);
+   vec3 size=vec3(.26,.105,.046)*(.34+.66*offshore);
+   vec3 slope=size*cos(phase);
+   P.y+=dot(size,sin(phase))+.06-.11*offshore;
+   N=normalize(vec3(-dot(slope,vec3(.62,-.22,1.37)),1.,-dot(slope,vec3(.16,.76,-.32))));
+ }
+ if(id==11){
+   float seed=dot(offset.xz,vec2(.26,.73));
+   float a=sin(seed)*3.;
+   mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));
+   P.xz=turn*point.xz+offset.xz; N.xz=turn*N.xz;
+   P.x+=(sin(clockT*1.7+P.z*.59)+.4*sin(clockT*3.1+P.x*1.25))*.032*min(point.y,4.);
+ }
  gl_Position=vp*vec4(P,1.);
 })";
 const char *depthFS = R"(void main(){})";
@@ -97,6 +124,16 @@ void main(){
  float lit=0.;
  vec2 coord=abs(n.y)>.65?P.xz:(abs(n.x)>.65?P.zy:P.xy);
  float detail=texture(grain,coord*.275).r-.5;
+ // Local height derivatives are evaluated before material-dependent flow.
+ vec2 rates=vec2(dFdx(detail),dFdy(detail));
+ vec3 dx=dFdx(P),dy=dFdy(P);
+ vec3 bx=cross(dy,n),by=cross(n,dx);
+ if(id==4||id==5||id==10||id==0||id==16||id==12){
+   float det=dot(dx,bx);
+   vec3 bump=(rates.x*bx+rates.y*by)*sign(det)/max(.000001,abs(det));
+   n=normalize(n-clamp(bump,vec3(-20.),vec3(20.))*(id==4?.009:.004));
+   R=reflect(-V,n);
+ }
  if(id==21){
    float a=1.-smoothstep(.18,.5,length(tex-.5));frag=vec4(.025,.025,.04,a*.72);return;
  }
@@ -137,8 +174,19 @@ void main(){
    c*=1.-.15*(1.-smoothstep(.05,.4,abs(fract(lane/3.05)-.25)));
    c*=1.-.35*slick;
   }else{
-   c*=.85+grit*.35;
-   c+=.4*smoothstep(.74,.95,noise(vec2(a.x*.45+t*.4,a.y*.12)));
+   vec2 ripple=vec2(noise(a*vec2(1.7,4.8)+t*.7),noise(a*vec2(3.5,1.3)-t*.54))-.5;
+   n=normalize(n+vec3(ripple.x,0.,ripple.y)*.22);
+   R=reflect(-V,n);
+   float depth=max(.08,(P.x-31.)*.17+P.y);
+   vec3 ray=refract(-V,n,.7502);
+   vec2 sand=a+ray.xz*depth/max(.2,-ray.y);
+   vec3 bottom=vec3(.92,.84,.57)*(.77+.38*noise(sand*3.)+.13*grit);
+   vec3 trans=exp(-depth*vec3(1.5,.55,.42));
+   c=mix(mix(vec3(.018,.44,.49),vec3(.026,.145,.255),smoothstep(1.8,8.,depth)),bottom,trans);
+   c*=(.25+.75*daylight)*(.83+.36*grit);
+   float breaker=sin(a.x*2.7+t*2.4+noise(a*.82)*2.8)*.5+.5;
+   float lace=smoothstep(.73,1.3,breaker+noise(a*3.)*.8+detail*.33);
+   c+=vec3(.78)*lace*(1.-smoothstep(32.,39.,a.x))*(.31+daylight*.69);
   }
   vec2 disto=(vec2(noise(a*vec2(2.,5.)+t*.47),grit)-.5);
   disto+=vec2(detail*.52,detail*.31);
@@ -146,15 +194,16 @@ void main(){
   vec3 refl=sky(R);
   if(reflection>0&&mirrorPass==0){
    vec2 here=gl_FragCoord.xy/pixels;
-   here+=disto*amount;
+   here+=disto*amount+(sea?n.xz*.075:vec2(0));
    refl=texture(mirrorTex,here).rgb;
    if(reflection>1){
     refl=refl*.5+.25*(texture(mirrorTex,here+vec2(0,.009)).rgb+texture(mirrorTex,here-vec2(0,.009)).rgb);
    }
   }
   float fres=pow(1.-abs(n.y*V.y),3.);
-  float reflectivity=sea?.62:(.06+.48*slick)*(.4+.6*fres);
+  float reflectivity=sea?.055+.79*pow(1.-max(.0,dot(n,V)),3.8):(.06+.48*slick)*(.4+.6*fres);
   c=mix(c,refl,reflectivity);
+  if(sea)c+=daylight*vec3(1.,.75,.35)*pow(max(0.,dot(R,sun)),330.)*2.7;
   vec2 ds=P.xz-headlights.xy;
   float ahead=dot(ds,headlights.zw);
   float across=abs(dot(ds,vec2(-headlights.w,headlights.z)));
@@ -170,7 +219,7 @@ void main(){
  }else if(id==10)c*=.9+.32*detail+.18*noise(coord*2.);
  else if(id==1)gloss=.36;
  else if(id==2)gloss=.61;
- else if(id==3||id==17)gloss=.72;
+ else if(id==3||id==23||id==17)gloss=.72;
  else if(id==11)c*=.85+.35*noise(coord*4.);
  else if(id==12||id==16)c*=.93+.32*detail;
  else if(id==19){ c=mix(c,vec3(.25,.07,.36),tex.y);lit=.96;}
@@ -180,8 +229,8 @@ void main(){
  float direct=max(0.,dot(n,sun))*sunVis*daylight;
  vec3 sunColor=mix(vec3(1.,.52,.24),vec3(1.,.94,.8),smoothstep(.06,.65,sun.y));
  vec3 col=c*(base+sunColor*direct*.65);
- if(id==1||id==2||id==3||id==6||id==14||id==17){
-  vec3 env=sky(R);
+ if(id==1||id==2||id==3||id==23||id==6||id==14||id==17){
+  vec3 env=mix(sky(R),radiance(R,sun),.69*daylight);
   vec2 az=R.xz/(.2+abs(R.y))+.007*P.xz;
   float b=noise(floor(az*2.));
   if(R.y<b*.44-.06){
@@ -194,7 +243,22 @@ void main(){
    env+=lamps*vec3(.18,.113,.052)*smoothstep(-.1,.12,R.y);
   }
   col=mix(col,env,gloss*(.57+.43*pow(1.-max(0.,dot(V,n)),3.)));
-  col+=pow(max(0.,dot(R,sun)),90.)*sunColor*gloss*2.*daylight*sunVis;
+  // GGX distribution, Schlick Fresnel and separable visibility.
+  vec3 halfV=normalize(V+sun);
+  float rough=clamp(.64-gloss*.56+.12*detail,.13,.84);
+  float a2=pow(rough,4.);
+  float ndh=max(.0,dot(n,halfV)),ndv=max(.001,dot(n,V)),ndl=max(.001,dot(n,sun));
+  float D=a2/(3.14159*pow(ndh*ndh*(a2-1.)+1.,2.));
+  float k=(rough+1.)*(rough+1.)*.125;
+  vec3 f0=id==2?mix(vec3(.04),c*c,.84):vec3(.043);
+  vec3 F=f0+(1.-f0)*pow(1.-max(.0,dot(V,halfV)),5.);
+  vec3 spec=D*F/(4.*mix(ndv,1.,k)*mix(ndl,1.,k));
+  col+=min(vec3(2.1),spec)*sunColor*direct;
+ }
+ if(P.x< -11.7&&P.x> -30.&&P.y<5.45&& (abs(abs(P.z)-39.)<24.||abs(P.z-121.)<24.)){
+   float zone=mod(abs(P.z),26.)-13.;
+   float stripe=exp(-.32*abs(abs(zone)-8.));
+   col+=c*vec3(.35,.36,.41)*(.65+stripe);
  }
  if(id==14)col+=c*.21;
  if(id==5||id==4){
@@ -208,7 +272,7 @@ void main(){
  if(id==20)fog*=.48;
  if(id==9||id==10)fog*=.56;
  col=mix(col,horizon(),clamp(fog,0.,1.));
- frag=vec4(col,1.);
+ frag=vec4(col,id==23?.64:1.);
 })";
 const char *postFS = R"(
 in vec2 uv; out vec4 frag;

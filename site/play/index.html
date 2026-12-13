@@ -25,11 +25,11 @@ addEventListener('error',e=>fail('Falha no carregamento. '+e.message))
 var Module={canvas,onAbort:r=>fail(String(r)),printErr:console.error}
 async function start(){
  if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))return fail('Este navegador precisa de WebGL 2 e WebAssembly ativos')
- let r=await fetch('city.wasm');if(!r.ok)throw Error('HTTP '+r.status)
+ let pack=fetch('orla.bin');let r=await fetch('city.wasm');if(!r.ok)throw Error('HTTP '+r.status)
  let size=Number(r.headers.get('content-length')),stream=r.body.getReader(),all=[],n=0
- while(true){let {done,value}=await stream.read();if(done)break;all.push(value);n+=value.length;if(size)progressVC(.61*Math.min(1,n/size))}
+ while(true){let {done,value}=await stream.read();if(done)break;all.push(value);n+=value.length;if(size)progressVC(.23*Math.min(1,n/size))}
  Module.wasmBinary=new Uint8Array(await new Blob(all).arrayBuffer())
- progressVC(.65);let s=document.createElement('script');s.src='city.js';s.onerror=()=>fail('Erro ao abrir city.js');document.body.appendChild(s)
+ let data=await pack;if(!data.ok)throw Error("Falha nos modelos");window.meshPack=new Uint8Array(await data.arrayBuffer());progressVC(.65);let s=document.createElement('script');s.src='city.js';s.onerror=()=>fail('Erro ao abrir city.js');document.body.appendChild(s)
 }
 start().catch(e=>fail(e.message))
 </script></body></html>
