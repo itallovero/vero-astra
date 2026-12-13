@@ -9,6 +9,9 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -18,6 +21,11 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformMemory.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/FileHelper.h"
+#include "Misc/DateTime.h"
 #include "UnrealClient.h"
 
 AOrlaMode::AOrlaMode() {
@@ -72,16 +80,40 @@ void AViajante::BeginPlay() {
         Crowd.Add(Walker);
     }
     for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It) {
-        Sun = *It;
-        break;
+        if (It->ActorHasTag(TEXT("Moon")))
+            Moon = *It;
+        else
+            Sun = *It;
+    }
+    for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It) {
+        UStaticMeshComponent *Mesh = It->GetStaticMeshComponent();
+        if (!Mesh || !Mesh->GetStaticMesh())
+            continue;
+        const FName Id = Mesh->GetStaticMesh()->GetFName();
+        if (Id == TEXT("Coqueiro"))
+            Palms.Add(Mesh);
+        if (Id != TEXT("Avenida"))
+            continue;
+        for (FName Name : {FName("Asphalt"), FName("Concrete"), FName("Basalt"), FName("Ceramic")}) {
+            int Index = Mesh->GetMaterialIndex(Name);
+            if (Index != INDEX_NONE)
+                if (auto *Mid = Mesh->CreateDynamicMaterialInstance(Index))
+                    Pavement.Add(Mid);
+        }
     }
     for (TActorIterator<AExponentialHeightFog> It(GetWorld()); It; ++It) {
         Fog = It->GetComponent();
         break;
     }
     Record = Cast<UOrlaSave>(UGameplayStatics::LoadGameFromSlot(Slot, 0));
-    if (FParse::Param(FCommandLine::Get(), TEXT("OrlaCapture")))
+    if (FParse::Param(FCommandLine::Get(), TEXT("OrlaCapture"))) {
         Record = nullptr;
+        CapturePath = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Orla") /
+                                                        FDateTime::UtcNow().ToString(TEXT("%Y%m%d-%H%M%S")));
+        IFileManager::Get().MakeDirectory(*CapturePath, true);
+        Samples = TEXT("scene,frame_ms,km_h,width,height,preset,scale,ram_mib,limit,vsync\n");
+        Quality[13] = 0;
+    }
     if (!Record)
         Record = NewObject<UOrlaSave>(this);
     State.cash = Record->Cash;
@@ -114,6 +146,22 @@ void AViajante::BeginPlay() {
         }
         Cars.Add(VehicleActor);
     }
+    for (int i = 0; i < Record->Scuffs.Num() && Record->ScuffCar.IsValidIndex(i); ++i) {
+        int Id = Record->ScuffCar[i];
+        if (Id >= 0 && Id < 4)
+            Cars[Id]->ApplyMark(Record->Scuffs[i]);
+    }
+    // Separate, non-drivable showroom examples. Origin at the chassis centre.
+    auto DisplayCar = [this](int Model, FVector Point, float Rotation) {
+        FActorSpawnParameters Params;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        auto *Show = GetWorld()->SpawnActor<AOrlaCar>(Point, FRotator(0, Rotation, 0), Params);
+        Show->Configure(Model);
+        Show->DisplayOnly();
+    };
+    DisplayCar(3, FVector(-3151, -1825, 72), 68);
+    DisplayCar(1, FVector(-2049, -1825, 72), 112);
+    DisplayCar(0, FVector(-5753, -1810, 98), 90);
     if (State.paint)
         Cars[0]->Respray(FLinearColor::MakeFromHSV8(State.paint, 148, 234));
     Settings();
@@ -129,12 +177,18 @@ void AViajante::Save() {
     Record->Clock = Time;
     Record->Wear.Reset();
     Record->Parked.Reset();
+    Record->Scuffs.Reset();
+    Record->ScuffCar.Reset();
     for (int i = 0; i < 4; i++) {
         if (!IsValid(Cars[i]))
             return;
         for (auto Wear : Cars[i]->Damage)
             Record->Wear.Add(Wear);
         Record->Parked.Add(Cars[i]->GetActorTransform());
+        for (const FTransform &Local : Cars[i]->Marks()) {
+            Record->Scuffs.Add(Local);
+            Record->ScuffCar.Add(i);
+        }
     }
     if (!UGameplayStatics::SaveGameToSlot(Record, Slot, 0))
         Say(TEXT("Falha ao salvar progresso"));
@@ -159,7 +213,7 @@ void AViajante::People(float Dt) {
             continue;
         bool Staff = i < 2;
         float Sign = i % 2 ? 1.f : -1.f;
-        double X = FMath::Fmod(T * (101 + i * 3) + i * 1701, 15400.);
+        double X = FMath::Fmod(T * (101 + i * 3) + i * 1701, 15400.f);
         FVector At = Staff ? FVector(i == 0 ? -5200 : -2600, -2480, 12)
                            : FVector(-3500 + (X - 7700) * Sign, i % 3 == 0 ? -951 : 975 + (i % 3) * 82, 12);
         Walker->SetWorldLocationAndRotation(At, FRotator(0, Staff ? 90 : Sign > 0 ? 0 : 180, 0));
@@ -282,7 +336,7 @@ void AViajante::Interaction(APlayerController *PC) {
         State.paint = 1 + (State.paint + 42) % 254;
         Car->Respray(FLinearColor::MakeFromHSV8(State.paint, 148, 234));
     }
-    if (Shop) {
+    if (Shop && !PC->IsInputKeyDown(EKeys::Q)) {
         int Id = PC->WasInputKeyJustPressed(EKeys::One)     ? 1
                  : PC->WasInputKeyJustPressed(EKeys::Two)   ? 2
                  : PC->WasInputKeyJustPressed(EKeys::Three) ? 3
@@ -329,10 +383,17 @@ void AViajante::Climate(float Dt) {
         Sun->GetLightComponent()->SetIntensity(
             95000.f * FMath::Clamp(float(Orla::Daylight(Time)) * 3.f, 0.f, 1.f) * (1 - .71f * Weather));
     }
+    if (Moon) {
+        Moon->SetActorRotation(FRotator(180 - (Time - 6) * 15, 61, 0));
+        Moon->GetLightComponent()->SetIntensity(.38f *
+                                                FMath::Clamp(float(-Orla::Daylight(Time)) * 4.f, 0.f, 1.f));
+    }
     if (Fog)
         Fog->SetFogDensity(.014f + .093f * Weather);
     for (auto &V : Cars)
         V->Rain = Weather;
+    for (auto &Mid : Pavement)
+        Mid->SetScalarParameterValue(TEXT("Wet"), Weather);
 }
 void AViajante::Tick(float Dt) {
     Super::Tick(Dt);
@@ -404,29 +465,81 @@ void AViajante::CalcCamera(float Dt, FMinimalViewInfo &View) {
                         : Desired;
 }
 void AViajante::Capture(float Dt) {
-    if (!FParse::Param(FCommandLine::Get(), TEXT("OrlaCapture")) || Stage >= 5)
+    if (CapturePath.IsEmpty() || Stage >= 8)
         return;
+    // Do not move the camera until the screenshot request has left the viewport.
+    if (AwaitPhoto) {
+        if (FScreenshotRequest::IsScreenshotRequested())
+            return;
+        ++Stage;
+        AwaitPhoto = false;
+        ExposureTime = 0;
+        PreviousTick = 0;
+        if (Stage == 8) {
+            bool Ok = FFileHelper::SaveStringToFile(Samples, *(CapturePath / TEXT("frames.csv")),
+                                                    FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+            Say(Ok ? TEXT("Percurso salvo em Saved/Orla") : TEXT("Falha ao gravar o percurso"));
+            if (Ok)
+                UE_LOG(LogTemp, Display, TEXT("ORLA_CAPTURE_END %s"), *CapturePath);
+            return;
+        }
+        if (Stage == 1) {
+            Yaw = -134;
+            Pitch = -8;
+            SetActorLocation(FVector(-4620, 818, 120));
+        }
+        if (Stage == 2) {
+            Yaw = -96;
+            SetActorLocation(FVector(-2600, -870, 120));
+        }
+        if (Stage == 3) {
+            Yaw = 72;
+            SetActorLocation(FVector(-3800, 1160, 120));
+        }
+        if (Stage == 4) {
+            Yaw = -86;
+            SetActorLocation(FVector(-5200, -800, 120));
+        }
+        if (Stage == 5) {
+            Yaw = 0;
+            Time = 22;
+            Raining = true;
+            SetActorLocation(FVector(-6900, 905, 120));
+        }
+        if (Stage == 6) {
+            Time = 10;
+            Raining = false;
+            First = true;
+            Pitch = -3;
+            Car = Cars[0];
+            Inside = true;
+            Car->Occupied = true;
+            GetCharacterMovement()->DisableMovement();
+            SetActorEnableCollision(false);
+        }
+        if (Stage == 7) {
+            First = false;
+            Pitch = -12;
+            Time = 17.5f;
+        }
+    }
+    if (Stage == 7 && Car)
+        Car->Drive(ExposureTime < 3.2f ? .62f : 0, 0, ExposureTime >= 3.2f);
+    double Now = FPlatformTime::Seconds();
     ExposureTime += Dt;
-    if (ExposureTime < 6 || FScreenshotRequest::IsScreenshotRequested())
-        return;
-    FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Orla_%02d"), Stage), true, false);
-    Stage++;
-    ExposureTime = 0;
-    if (Stage == 1) {
-        Yaw = -134;
-        Pitch = -8;
-        SetActorLocation(FVector(-4620, 818, 120));
+    if (PreviousTick > 0 && ExposureTime >= 3.f) {
+        int32 W = 0, H = 0;
+        if (auto *PC = Cast<APlayerController>(Controller))
+            PC->GetViewportSize(W, H);
+        const double Memory = double(FPlatformMemory::GetStats().UsedPhysical) / 1048576.;
+        Samples += FString::Printf(TEXT("%d,%.6f,%.3f,%d,%d,%d,%d,%.1f,%d,%d\n"), Stage,
+                                   1000. * (Now - PreviousTick), Inside && Car ? Car->Speed() : 0.f, W, H,
+                                   Quality[0], Quality[15], Memory, Quality[13], Quality[14]);
     }
-    if (Stage == 2) {
-        Yaw = -96;
-        SetActorLocation(FVector(-2600, -870, 120));
-    }
-    if (Stage == 3) {
-        Yaw = 72;
-        SetActorLocation(FVector(-3800, 1160, 120));
-    }
-    if (Stage == 4) {
-        Yaw = -86;
-        SetActorLocation(FVector(-5200, -800, 120));
+    PreviousTick = Now;
+    if (ExposureTime >= 8.f && !FScreenshotRequest::IsScreenshotRequested()) {
+        FScreenshotRequest::RequestScreenshot(CapturePath / FString::Printf(TEXT("Orla_%02d.png"), Stage),
+                                              true, false);
+        AwaitPhoto = true;
     }
 }

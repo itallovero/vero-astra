@@ -22,15 +22,15 @@ def add(name, pos=(0, 0, 0), rot=0, scale=1, paint=None):
             print("RELOAD", name, list(o.dimensions))
             for a, b in zip(o.dimensions, book["meshes"][name]["bounds_cm"]):
                 assert abs(a * 100 - b) < 0.05, name
-        cache[name] = o
+        cache[name] = (o, o.scale.copy())
         if o.parent:
             scene.frame_set(1)
     else:
-        o = cache[name].copy()
+        o = cache[name][0].copy()
         scene.collection.objects.link(o)
     o.location = pos
     o.rotation_euler.z = radians(rot)
-    o.scale *= scale
+    o.scale = cache[name][1] * scale
     if paint:
         for slot in o.material_slots:
             if slot.name == "Enamel" or slot.link == "OBJECT":
@@ -76,7 +76,7 @@ scene.world.node_tree.links.new(
 nodes.get("Background").inputs[1].default_value = 1.3
 material("Tangerine", "f36612", 0.18, 0.44)
 material("Cobalt", "155cb9", 0.19, 0.49)
-if mode != "street":
+if mode not in ("street", "shop", "garage"):
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.004))
     bpy.context.object.data.materials.append(bpy.data.materials["Basalt"])
 if mode == "uno":
@@ -91,14 +91,27 @@ elif mode == "human":
     add("Viajante")
     eye = (2.9, 1.6, 1.45)
     focus = (0, 0, 1.0)
-elif mode == "street":
+elif mode in ("street", "shop", "garage"):
     for name, x, y, z, yaw, s in book["layout"]:
         add(name, (x * 0.01, -y * 0.01, z * 0.01), -yaw, s)
     auto(False, (-49.2, -6.04, 0))
     for x, p in zip([-33, -24, -15], ["Tangerine", "Scarlet", "Cobalt"]):
         auto(True, (x, 5.7, 0), 180, p)
+    auto(True, (-31.51, 18.25, 0.24), -68, "Cobalt")
+    auto(True, (-20.49, 18.25, 0.24), -112, "Tangerine")
+    auto(False, (-57.53, 18.1, 0.41), -90)
     eye = (-55, -9.3, 1.65)
     focus = (-37, -2.8, 4.4)
+    if mode != "street":
+        garage = mode == "garage"
+        x = -52 if garage else -26
+        eye = (x + 1, 12.1, 1.51)
+        focus = (x - 3, 18.73, 1.48)
+        for j in (-1, 1):
+            bpy.ops.object.light_add(type="AREA", location=(x + j * 4.4, 17, 5.1))
+            panel = bpy.context.object
+            panel.data.energy = 540
+            panel.data.size = 6.2
 else:
     raise ValueError(mode)
 bpy.ops.object.light_add(type="SUN", location=(0, 0, 4))
@@ -110,10 +123,12 @@ sun.data.color = (1, 0.77, 0.59)
 bpy.ops.object.camera_add(location=eye)
 cam = bpy.context.object
 cam.rotation_euler = (V(focus) - V(eye)).to_track_quat("-Z", "Y").to_euler()
-cam.data.lens = {"street": 22, "human": 36}.get(mode, 53)
+cam.data.lens = {"street": 22, "human": 36, "garage": 19, "shop": 19}.get(mode, 53)
 scene.camera = cam
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 40
+scene.cycles.samples = (
+    72 if mode in ("garage", "shop") else 20 if mode == "street" else 40
+)
 scene.cycles.use_denoising = False
 scene.render.resolution_x = 1200
 scene.render.resolution_y = 720 if mode != "human" else 1080
@@ -121,3 +136,8 @@ scene.render.image_settings.file_format = "JPEG"
 scene.render.image_settings.quality = 92
 scene.render.filepath = str(ROOT / f"build/{mode}.jpg")
 bpy.ops.render.render(write_still=True)
+# Verify the encoded result, including final colour management and alpha.
+proof = bpy.data.images.load(scene.render.filepath, check_existing=False)
+values = proof.pixels[:]
+if max(values[0::4]) - min(values[0::4]) < 0.08:
+    raise RuntimeError("Blank inspection render: " + mode)

@@ -11,7 +11,7 @@ class AOrlaCar;
 class UAnimSequence;
 class ADirectionalLight;
 class UExponentialHeightFogComponent;
-class UVolumetricCloudComponent;
+class UMaterialInstanceDynamic;
 
 UCLASS()
 class UOrlaSave : public USaveGame {
@@ -24,6 +24,8 @@ class UOrlaSave : public USaveGame {
     UPROPERTY() float Clock = 17.55f;
     UPROPERTY() TArray<float> Wear;
     UPROPERTY() TArray<FTransform> Parked;
+    UPROPERTY() TArray<FTransform> Scuffs;
+    UPROPERTY() TArray<int32> ScuffCar;
 };
 
 UCLASS()
@@ -71,10 +73,16 @@ class AViajante : public ACharacter {
     UPROPERTY() TArray<TObjectPtr<USkeletalMeshComponent>> Crowd;
     UPROPERTY() TObjectPtr<UAnimSequence> Motion;
     UPROPERTY() TObjectPtr<ADirectionalLight> Sun;
+    UPROPERTY() TObjectPtr<ADirectionalLight> Moon;
+    UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Pavement;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Palms;
     UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Fog;
     UPROPERTY() TObjectPtr<UOrlaSave> Record;
     float Phase = 0, Yaw = 0, Pitch = -10, DoorTimer = 0, Weather = 0, Autosave = 0, ExposureTime = 0;
     bool Leaving = false, Raining = false;
     int32 Quality[Count] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 90, 60, 0, 100};
     int32 Stage = 0;
+    double PreviousTick = 0;
+    bool AwaitPhoto = false;
+    FString CapturePath, Samples;
 };

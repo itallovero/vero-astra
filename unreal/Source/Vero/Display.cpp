@@ -1,6 +1,7 @@
 #include "Orla.h"
 #include "OrlaCar.h"
 #include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -58,6 +59,8 @@ void AViajante::Settings() {
     Config->ApplyNonResolutionSettings();
     if (auto *Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MotionBlurQuality")))
         Var->Set(Quality[11] ? 4 : 0, ECVF_SetByGameSetting);
+    for (auto &Tree : Palms)
+        Tree->SetCullDistance(3500.f + Quality[6] * 4400.f);
     for (int i = 0; i < Crowd.Num(); ++i)
         Crowd[i]->SetVisibility(i < 2 + Quality[9] * 4);
     for (int i = 4; i < Cars.Num(); ++i) {

@@ -156,7 +156,7 @@ void AOrlaCar::Tick(float Dt) {
         if (GetWorld()->LineTraceSingleByChannel(Hit, Mount, Mount - Up * (Radius + 48), ECC_Visibility,
                                                  Query) &&
             FVector::DotProduct(Up, Hit.ImpactNormal) > .43) {
-            Delta = FMath::Clamp(35 + Radius - Hit.Distance, -13.f, 14.f);
+            Delta = FMath::Clamp(35.f + Radius - float(Hit.Distance), -13.f, 14.f);
             FVector Forward =
                 FVector::VectorPlaneProject(GetActorForwardVector().RotateAngleAxis(Front ? Steer : 0, Up),
                                             Hit.ImpactNormal)
@@ -195,17 +195,29 @@ void AOrlaCar::Impact(UPrimitiveComponent *, AActor *Other, UPrimitiveComponent 
         SetTint(Body, TEXT("Glass"), FLinearColor(.74, .78, .8));
     if (Scuffs.Num() >= 24)
         return;
-    auto *Scar = NewObject<UStaticMeshComponent>(this);
-    Scar->SetupAttachment(Hull);
-    Scar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Scar->SetStaticMesh(CarPart(TEXT("Risco")));
     FVector Normal = GetActorTransform().InverseTransformVectorNoScale(-Hit.ImpactNormal);
     if (Zone == 2 || Zone == 3)
         P.Y = FMath::Sign(P.Y) * (Model ? 110 : 80);
     else if (Zone != 4)
         P.X = FMath::Sign(P.X) * (Model ? 216 : 182);
-    Scar->SetRelativeLocationAndRotation(P + Normal * .8, Normal.Rotation());
-    Scar->SetRelativeScale3D(FVector(1, 1 + Harm * 4, 1 + Harm * 2));
+    ApplyMark(FTransform(Normal.Rotation(), P + Normal * .8, FVector(1, 1 + Harm * 4, 1 + Harm * 2)));
+}
+TArray<FTransform> AOrlaCar::Marks() const {
+    TArray<FTransform> Out;
+    for (const auto &Panel : Scuffs)
+        Out.Add(Panel->GetRelativeTransform());
+    return Out;
+}
+void AOrlaCar::ApplyMark(const FTransform &Local) {
+    if (Local.ContainsNaN() || Scuffs.Num() >= 24)
+        return;
+    auto *Scar = NewObject<UStaticMeshComponent>(this);
+    Scar->SetupAttachment(Hull);
+    Scar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Scar->SetStaticMesh(CarPart(TEXT("Risco")));
+    Scar->SetRelativeTransform(Local);
+    if (Damage[4] > 0)
+        SetTint(Body, TEXT("Glass"), FLinearColor(.74, .78, .8));
     Scar->RegisterComponent();
     Scuffs.Add(Scar);
 }
@@ -216,4 +228,19 @@ void AOrlaCar::Repair() {
         Scar->DestroyComponent();
     Scuffs.Empty();
     SetTint(Body, TEXT("Glass"), FLinearColor(.035, .11, .14));
+}
+
+void AOrlaCar::DisplayOnly() {
+    Hull->SetSimulatePhysics(false);
+    Hull->SetCollisionProfileName(TEXT("BlockAll"));
+    for (int i = 0; i < 4; ++i) {
+        const int s = i % 2 ? 1 : -1;
+        Wheels[i]->SetRelativeLocationAndRotation(FVector(Model ? (i < 2 ? 149 : -131) : (i < 2 ? 116 : -116),
+                                                          s * (Model ? 98 : 70.1),
+                                                          (Model ? 38.4 : 29.2) - Height),
+                                                  FRotator(0, s > 0 ? 180 : 0, 0));
+    }
+    for (auto &Lamp : Lights)
+        Lamp->SetVisibility(false);
+    SetActorTickEnabled(false);
 }

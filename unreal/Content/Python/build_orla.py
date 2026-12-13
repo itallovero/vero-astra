@@ -1,4 +1,4 @@
-"""Run with UnrealEditor-Cmd -run=pythonscript on a clean generated content directory."""
+"""Run with UnrealEditor-Cmd -ExecutePythonScript on a clean generated content directory."""
 
 import hashlib, json
 from pathlib import Path
@@ -186,7 +186,6 @@ def mesh(name, info):
             fbx,
             combine_meshes=True,
             auto_generate_collision=False,
-            generate_lightmap_u_vs=False,
             build_nanite=name in ["Banco", "Poste", "Coqueiro"],
         )
     else:
@@ -232,7 +231,8 @@ def mesh(name, info):
                 body,
                 collision_trace_flag=u.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE,
             )
-        dims = obj.get_bounding_box().get_size()
+        bounds = obj.get_bounding_box()
+        dims = bounds.max - bounds.min
         for a, b in zip([dims.x, dims.y, dims.z], info["bounds_cm"]):
             if abs(a - b) > max(2, b * 0.01):
                 raise RuntimeError("Check axes and scale for " + name)
@@ -244,6 +244,8 @@ def mesh(name, info):
             setp(slot, material_interface=materials[key])
         else:
             obj.set_material(i, materials[key])
+    if not slots:
+        raise RuntimeError(name + " / no material slots")
     if sk:
         setp(obj, materials=slots)
     persist(obj)
@@ -285,6 +287,13 @@ def landscape():
     setp(sc, atmosphere_sun_light=True)
     sc.set_intensity(26000.0)
     sun.set_actor_rotation(u.Rotator(0, -12, 61), False)
+    moon = spawn(u.DirectionalLight, (0, 0, 1490))
+    setp(moon, tags=[u.Name("Moon")])
+    mc = component(moon, u.DirectionalLightComponent)
+    mc.set_mobility(u.ComponentMobility.MOVABLE)
+    setp(mc, atmosphere_sun_light=True, atmosphere_sun_light_index=1)
+    mc.set_light_color(u.LinearColor(0.62, 0.74, 1.0, 1.0))
+    mc.set_intensity(0.01)
     sky = component(spawn(u.SkyLight, (0, 0, 1530)), u.SkyLightComponent)
     sky.set_mobility(u.ComponentMobility.MOVABLE)
     setp(sky, real_time_capture=True)
@@ -303,7 +312,7 @@ def landscape():
     # WaterBodyOcean renders outside its closed island spline, east of the waterfront.
     spawn(u.WaterZone, (-3400, 5300, -100))
     sea = spawn(u.WaterBodyOcean, (-3400, -4700, -100))
-    spline = component(sea, u.WaterSplineComponent)
+    spline = component(sea, u.SplineComponent)
     points = [
         u.Vector(x, y, -100)
         for x, y in [(-38000, -40000), (-38000, 3040), (33000, 3040), (33000, -40000)]
@@ -321,7 +330,9 @@ def landscape():
 def run():
     if not u.SystemLibrary.get_engine_version().startswith("5.5."):
         raise RuntimeError("Use UE 5.5.x")
-    if ASSET.list_assets("/Game/Orla", recursive=True):
+    if ASSET.does_directory_exist("/Game/Orla") and ASSET.list_assets(
+        "/Game/Orla", recursive=True
+    ):
         raise RuntimeError(
             "Keep existing work. Use a clean checkout to generate /Game/Orla."
         )

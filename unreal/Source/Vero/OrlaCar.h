@@ -17,6 +17,9 @@ class AOrlaCar : public AActor {
     void Drive(float Throttle, float Turn, bool Brake);
     void Respray(FLinearColor Color);
     void Repair();
+    void DisplayOnly();
+    TArray<FTransform> Marks() const;
+    void ApplyMark(const FTransform &Local);
     void Restore();
     float Speed() const;
     FVector Seat() const;

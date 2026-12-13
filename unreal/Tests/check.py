@@ -17,6 +17,12 @@ for folder in ["Tools", "Tests", "Content/Python"]:
     for py in (base / folder).glob("*.py"):
         ast.parse(py.read_text(), feature_version=(3, 11))
 subprocess.run([sys.executable, str(base / "Tools/catalog.py"), "--check"], check=True)
+for entry in (base.parent / "docs/v3/ARTE.sha256").read_text().splitlines():
+    expected, filename = entry.split("  ")
+    file = base.parent / filename
+    assert (
+        file.parent == art and hashlib.sha256(file.read_bytes()).hexdigest() == expected
+    ), filename
 for model in ("Uno", "GT"):
     for part in ("", "DoorL", "DoorR", "Wheel", "Steer"):
         assert model + part in data["meshes"]
@@ -54,3 +60,17 @@ print(
     len(data["layout"]),
     "placements, audio, PNG, UE descriptor, Python AST, shared tunings",
 )
+
+# Statistics use unit inputs with known answers. No simulated benchmark files.
+sys.path.insert(0, str(base / "Tools"))
+from report import timings
+
+assert timings([10.0] * 98 + [20.0, 40.0])["slowest_one_percent_fps"] == 25.0
+assert timings([10.0, 30.0])["fps"] == 50.0
+for invalid in ([], [-1], [0], [float("nan")]):
+    try:
+        timings(invalid)
+    except ValueError:
+        continue
+    raise AssertionError("Invalid sample accepted")
+print("OK interval calculations")
