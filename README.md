@@ -1,4 +1,10 @@
-# VERO CITY · ASTRA 1.0.0
+# VERO CITY · ASTRA
+
+**Jogo disponível — V2, release 1.0.0.** O site e os pacotes Windows continuam na versão validada.
+
+**Reconstrução Desktop — V3 em desenvolvimento.** [Projeto Unreal Engine 5.5](unreal/README.md) · [Relatório e testes](docs/v3/README.md) · [Inspeções de geometria no Blender](docs/v3/VISUAL.md) · [Créditos](docs/v3/ATIVOS.md). Ainda não há build jogável da V3.
+
+## V2 · Orla do Sol
 
 Uma cidade costeira brasileira para explorar a pé, a nado, de moto ou de carro. Você começa na Orla do Sol, ao lado do Uno branco com a escada vermelha. Entre com **F**, siga a avenida, experimente o cockpit com **C** e abra **M** para escolher uma das três rotas remuneradas.
 
@@ -10,7 +16,7 @@ Projeto experimental do VERO LABS. A primeira etapa seguiu a instrução inicial
 
 ## Como jogar
 
-- **Web** · Abra a [página oficial](https://itallovero.github.io/vero-astra/) e escolha **Jogar agora**. A página e o jogo em `play/` têm caminhos relativos. O ZIP Web inclui o site completo para hospedagem estática.
+- **Web** · Abra a [página oficial](https://itallovero.github.io/vero-astra/) e escolha **JOGAR NO NAVEGADOR**. A página e o jogo em `play/` têm caminhos relativos. O ZIP Web inclui o site completo para hospedagem estática.
 - **Windows 10 e 11 x64** · Execute o instalador por usuário ou extraia o ZIP portátil e abra `VERO-CITY.exe`. Os dois contêm o mesmo jogo nativo. O instalador cria o atalho no menu Iniciar. Não há assinatura digital. Confira a soma com `Get-FileHash .\VERO-CITY-Windows-x64-Setup.exe -Algorithm SHA256` e o arquivo da mesma release.
 - **Progresso** · Salvo no navegador por origem, em `vero-city.v4`, ou em `%LOCALAPPDATA%\VeroCity-v4.sav`. Salvar acontece durante o jogo, ao pausar e nas compras. Reiniciar pelo menu exige confirmação. Contratos em andamento, pessoas, trânsito, animações e alertas são temporários. Para desinstalar, remova a pasta `%LOCALAPPDATA%\Programs\VERO CITY` e o atalho. Isso preserva a partida.
 - **Hardware estimado** · Navegador moderno com WebGL 2 e WebAssembly ou Windows x64 com driver OpenGL 3.3. Use teclado e mouse, aceleração gráfica e pelo menos 4 GB de RAM. Recomenda-se 8 GB e GPU dedicada para Web. Para o desktop a referência é Ryzen 5 5600, RTX 4060 de 8 GB e 16 GB de RAM. Não houve validação de requisitos mínimos ou de 60 FPS nessa máquina.
