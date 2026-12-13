@@ -13,6 +13,8 @@ with sync_playwright() as pl:
   p.evaluate("document.fonts.ready")
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert p.locator('h1').inner_text().upper().startswith('VERO')
+  assert p.locator('.links a').all_text_contents()==['JOGAR NO NAVEGADOR','BAIXAR PARA WINDOWS']
+  assert p.locator('.links a').first.get_attribute('href')=='play/'
   p.screenshot(path=f"site{w}.jpg",quality=86)
   p.locator('#show').click()
   p.wait_for_function('document.querySelector("video").currentTime>0.1')

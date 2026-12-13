@@ -22,7 +22,7 @@ jobs:
       - name: Conferir HTML, modelos e conteúdo do jogo
         run: |
           for retry in {1..37}; do
-            if curl --max-time 12 -fsSL "$VERO_URL" -o pagina.html; then
+            if curl --max-time 12 -fsSL "$VERO_URL" -o pagina.html && grep -q "JOGAR NO NAVEGADOR" pagina.html; then
               if [ "$DOWNLOADS" != true ] || grep -q "releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe" pagina.html; then
                 break
               fi
