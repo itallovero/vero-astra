@@ -1,0 +1,21 @@
+CXXFLAGS=-std=c++17 -O2 -I$(GLM) -Wall -Wextra
+GLM ?= /usr/include
+MINGW ?= x86_64-w64-mingw32-g++-posix
+SOURCES=src/main.cpp $(wildcard src/*.hpp) src/atlas.inc src/gl.inc
+.PHONY: web windows linux
+web: build/web/play/city.js
+windows: build/windows/VERO-CITY.exe
+linux: build/city
+src/atlas.inc: tools/font.py tools/OpenSans-Bold.ttf
+	python tools/font.py
+src/gl.inc: tools/gl.py $(wildcard src/*.hpp)
+	python tools/gl.py
+build/city: $(SOURCES)
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) src/main.cpp -o $@ $(LDFLAGS) -lglfw -l:libGL.so.1
+build/web/play/city.js: $(SOURCES)
+	mkdir -p build/web/play
+	em++ $(CXXFLAGS) src/main.cpp -sUSE_GLFW=3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864 -sSTACK_SIZE=2097152 -sENVIRONMENT=web -o $@
+build/windows/VERO-CITY.exe: $(SOURCES)
+	mkdir -p build/windows
+	$(MINGW) $(CXXFLAGS) -I$(GLFW)/include src/main.cpp -o $@ -s -static -mwindows -L$(GLFW)/lib-mingw-w64 -lglfw3 -lopengl32 -lgdi32 -lwinmm -ldxgi -lole32 -luuid

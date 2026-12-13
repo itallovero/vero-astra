@@ -1,0 +1,5 @@
+build/
+*.log
+src/atlas.inc
+__pycache__/
+src/gl.inc
