@@ -4,13 +4,13 @@ Uma cidade costeira brasileira para explorar a pé, a nado, de moto ou de carro.
 
 ![Orla do Sol renderizada pelo jogo](site/hero.webp)
 
-[Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Web.zip) · [Versão 1.0.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/ARTE.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
+[Jogar agora](https://itallovero.github.io/vero-astra/play/) · [Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Web.zip) · [Versão 1.0.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/ARTE.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
 
 Projeto experimental do VERO LABS. A primeira etapa seguiu a instrução inicial. A reconstrução gráfica foi solicitada em uma segunda intervenção e está identificada no histórico. O cenário é estilizado. O clipe percorre o jogo com entradas programadas e renderização quadro a quadro, sem áudio. Não serve de medição de desempenho.
 
 ## Como jogar
 
-- **Web** · O endereço reservado para o GitHub Pages é `https://itallovero.github.io/vero-astra/`. A página inicial e o jogo em `play/` têm caminhos relativos. Consulte a [situação da publicação](docs/ACEITE.md) antes de divulgar o endereço. O ZIP Web inclui o site completo para hospedagem estática.
+- **Web** · Abra a [página oficial](https://itallovero.github.io/vero-astra/) e escolha **Jogar agora**. A página e o jogo em `play/` têm caminhos relativos. O ZIP Web inclui o site completo para hospedagem estática.
 - **Windows 10 e 11 x64** · Execute o instalador por usuário ou extraia o ZIP portátil e abra `VERO-CITY.exe`. Os dois contêm o mesmo jogo nativo. O instalador cria o atalho no menu Iniciar. Não há assinatura digital. Confira a soma com `Get-FileHash .\VERO-CITY-Windows-x64-Setup.exe -Algorithm SHA256` e o arquivo da mesma release.
 - **Progresso** · Salvo no navegador por origem, em `vero-city.v4`, ou em `%LOCALAPPDATA%\VeroCity-v4.sav`. Salvar acontece durante o jogo, ao pausar e nas compras. Reiniciar pelo menu exige confirmação. Contratos em andamento, pessoas, trânsito, animações e alertas são temporários. Para desinstalar, remova a pasta `%LOCALAPPDATA%\Programs\VERO CITY` e o atalho. Isso preserva a partida.
 - **Hardware estimado** · Navegador moderno com WebGL 2 e WebAssembly ou Windows x64 com driver OpenGL 3.3. Use teclado e mouse, aceleração gráfica e pelo menos 4 GB de RAM. Recomenda-se 8 GB e GPU dedicada para Web. Para o desktop a referência é Ryzen 5 5600, RTX 4060 de 8 GB e 16 GB de RAM. Não houve validação de requisitos mínimos ou de 60 FPS nessa máquina.
@@ -89,6 +89,10 @@ python ../tests/benchmark_web.py
 ```
 
 O benchmark também abre com **B**. `VERO-CITY.exe --test` verifica a simulação sem janela. `--bench 0` e `--bench 2` executam Low e High em cada percurso no desktop. A versão Linux é um alvo de validação. `--replay` escreve 360 quadros RGBA em 1024 × 576 no diretório atual para codificação a 24 quadros por segundo com inversão vertical.
+
+## Publicação
+
+A [release v1.0.0](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) corresponde ao código `0596f2c`. Os commits posteriores registram os testes externos e corrigem a automação da branch de publicação. O Pages está configurado para `gh-pages`. O script `bash tools/pages.sh` confere a árvore de um ZIP já validado. A automação usa a opção `--publish` apenas no passo de distribuição. O fluxo de verificação pública é independente do build. [Resultado da navegação e dos downloads](https://github.com/itallovero/vero-astra/actions/runs/49156151396).
 
 ## Experimento
 

@@ -1,0 +1,19 @@
+GitHub Actions 49156151396 · job 151214064227
+https://github.com/itallovero/vero-astra/actions/runs/49156151396
+Trechos de saída em UTC. Registro do save abreviado.
+2026-12-13T19:57:51.7735746Z ed77d86599ad01d48523345151758091e9c7502cec5089819d700c91086f243d  public.bin
+2026-12-13T19:57:51.7739960Z 3137abd9db04dad3b0ff82df42eb6db14e1a04339c7ca2d6d358c531c2bba233  public.wasm
+2026-12-13T19:58:24.7403275Z 200 https://itallovero.github.io/vero-astra/play/
+2026-12-13T19:58:24.7404208Z 200 https://itallovero.github.io/vero-astra/play/city.wasm
+2026-12-13T19:58:24.7404741Z 200 https://itallovero.github.io/vero-astra/orla.webp
+2026-12-13T19:58:24.7405271Z 200 https://itallovero.github.io/vero-astra/play/orla.bin
+2026-12-13T19:58:24.7405835Z 200 https://itallovero.github.io/vero-astra/play/city.js
+2026-12-13T19:58:24.7406369Z log GPU WebKit WebGL / OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+2026-12-13T19:58:24.7406811Z log READY
+2026-12-13T19:58:24.7407497Z SAVE VC4 2800 100 50 1 8 1 0 0 0 6.04 -44.705509 0 0 17.797661 -1 1 68 0 0.41999999 190 0 0 0 4 8 2 0 0 1 0 0 1 0 6.04 -44.705509 0 0 0 0 0 99.779282 0.97254902
+2026-12-13T19:58:27.4395818Z OK site, resolução, galeria e vídeo
+2026-12-13T19:58:30.6547013Z VERO-CITY-Web.zip: OK
+2026-12-13T19:58:30.6566895Z VERO-CITY-Windows-x64-Portable.zip: OK
+2026-12-13T19:58:30.6617720Z VERO-CITY-Windows-x64-Setup.exe: OK
+2026-12-13T19:58:30.7953989Z No errors detected in compressed data of VERO-CITY-Web.zip.
+2026-12-13T19:58:30.8382020Z No errors detected in compressed data of VERO-CITY-Windows-x64-Portable.zip.

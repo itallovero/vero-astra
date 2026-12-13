@@ -1,0 +1,17 @@
+GPU WebKit WebGL / OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))
+BENCH Centro de dia    4.8   /   2.6   /   2.6   /   208.7   frames=16   537x302
+BENCH Orla à noite    5.6   /   4.5   /   4.5   /   179.5   frames=18   537x302
+BENCH Tráfego intenso    4.9   /   2.4   /   2.4   /   203.3   frames=16   537x302
+BENCH Alta velocidade    6.1   /   4.8   /   4.8   /   164.3   frames=20   537x302
+BENCH Impacto frontal    3.6   /   1.8   /   1.8   /   275.3   frames=13   537x302
+BENCH Calçadão    4.7   /   2.2   /   2.2   /   213.0   frames=15   537x302
+BENCH Chuva e reflexos    5.4   /   4.9   /   4.9   /   186.8   frames=17   537x302
+BENCH Astra Motors    3.4   /   3.2   /   3.2   /   296.3   frames=11   537x302
+BENCH Centro de dia    0.8   /   0.7   /   0.7   /   1239.0   frames=4   960x540
+BENCH Orla à noite    0.8   /   0.5   /   0.5   /   1221.8   frames=4   960x540
+BENCH Tráfego intenso    0.8   /   0.8   /   0.8   /   1199.7   frames=4   960x540
+BENCH Alta velocidade    1.0   /   0.8   /   0.8   /   973.7   frames=4   960x540
+BENCH Impacto frontal    0.6   /   0.3   /   0.3   /   1603.8   frames=4   960x540
+BENCH Calçadão    0.9   /   0.5   /   0.5   /   1081.8   frames=4   960x540
+BENCH Chuva e reflexos    0.9   /   0.4   /   0.4   /   1129.8   frames=4   960x540
+BENCH Astra Motors    0.6   /   0.3   /   0.3   /   1667.6   frames=4   960x540

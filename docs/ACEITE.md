@@ -4,6 +4,12 @@
 
 ## Situação da publicação
 
+**Publicado e verificado.** [Página inicial](https://itallovero.github.io/vero-astra/) · [Jogo direto](https://itallovero.github.io/vero-astra/play/) · [Teste público no GitHub Actions](https://github.com/itallovero/vero-astra/actions/runs/49156151396) · [Trechos do log](testes/publicacao.txt).
+
+O Chromium remoto abriu a URL pública, carregou os arquivos com HTTP 200, entrou no Uno, alternou a câmera, dirigiu e conferiu a gravação local. A página pública passou em galeria, comparação e reprodução do vídeo, em 1440 × 900 e 390 × 844. Essas larguras testam a página de distribuição. A jogabilidade exige teclado e mouse. A soma dos arquivos de play/ é 2.882.743 bytes antes da compressão HTTP, sem a imagem de carregamento e a galeria. O WebAssembly e o arquivo orla.bin servidos pelo Pages têm exatamente os mesmos SHA-256 dos arquivos dentro do ZIP da release.
+
+A API geral do Pages ainda retornou `errored` na última consulta. A implantação específica de f57e2df retornou `succeed`, o registro de deployment confirmou `success` e o teste independente da URL e dos quatro downloads passou às 16h58min33s. A confirmação de funcionamento é baseada nesse acesso externo. A publicação anterior da branch foi substituída enquanto aguardava na fila.
+
 [Release pública v1.0.0](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) criada em 13/12/2026 às 16h50 de Brasília a partir do [commit 0596f2c](https://github.com/itallovero/vero-astra/commit/0596f2c94993a0f557aadecfb491885cdfe61d31). Os três pacotes e o manifesto retornaram HTTP 200 em downloads sem autenticação. Os três hashes coincidiram com [SHA256SUMS.txt](testes/SHA256SUMS-v1.0.0.txt) e os dois ZIPs passaram na verificação de integridade. O binário instalado a partir da release coincidiu com o portátil e passou nas 40 verificações pelo Wine. [Cockpit da release instalada](testes/release-cockpit.webp) · [Moto no ZIP Web](testes/release-moto.jpg) · [Ações no Chromium](testes/acoes.jpg).
 
 | Arquivo publicado | Bytes |
@@ -70,7 +76,26 @@ As [instruções](../README.md) incluem compilação, benchmark e controles. A s
 A comparação de tempos entre máquinas exige repetir a mesma edição, perfil e resolução. O teste nativo saiu do executável instalado no Wine 10, Mesa 25.0.7 llvmpipe. O teste Web usou Chromium 156 e SwiftShader. A máquina tem limite de 4 CPUs e 16 GiB de RAM. Os quadros são renderizados diretamente. O FPS mostrado não mede a taxa física de apresentação do monitor. Os perfis aqui não são equivalentes entre edições.
 
 
-### FPS médios por percurso
+### FPS médios nos pacotes públicos
+
+Os seguintes números são uma segunda execução completa, após baixar o instalador e o ZIP Web da release. A edição Web rodou em HTTP local, isolando a renderização do tempo de rede. A navegação pública foi testada separadamente. Os arquivos de log identificam resolução, tempos, mínimo e 1% low por cena.
+
+| Cena | [Windows Low](testes/release-win0.txt) | [Windows High](testes/release-win2.txt) | [Web Muito baixo](testes/release-web.txt) | [Web Alto](testes/release-web.txt) |
+|---|---:|---:|---:|---:|
+| Interna, px | 716 × 403 | 1152 × 648 | 537 × 302 | 960 × 540 |
+| Centro de dia | 21,8 | 7,0 | 4,8 | 0,8 |
+| Orla à noite | 21,0 | 6,1 | 5,6 | 0,8 |
+| Tráfego intenso | 19,2 | 5,2 | 4,9 | 0,8 |
+| Alta velocidade | 25,1 | 7,8 | 6,1 | 1,0 |
+| Impacto frontal | 22,6 | 6,8 | 3,6 | 0,6 |
+| Calçadão | 16,2 | 5,1 | 4,7 | 0,9 |
+| Chuva e reflexos | 21,1 | 5,8 | 5,4 | 0,9 |
+| Astra Motors | 18,8 | 6,0 | 3,4 | 0,6 |
+| **Média da release pública** | 20,7 | 6,2 | 4,8 | 0,8 |
+
+Pico de memória residente e CPU medida pelo processo na release para Windows, respectivamente 341,8 MiB e 61,39% em Low e 437,1 MiB e 65,49% em High. As duas séries usam o mesmo ambiente de software. A variação entre elas é compatível com medições curtas em uma máquina compartilhada.
+
+### FPS médios na compilação local de desenvolvimento
 
 | Cena | Windows Low | Windows High | Web Muito baixo | Web Alto |
 |---|---:|---:|---:|---:|
@@ -83,7 +108,7 @@ A comparação de tempos entre máquinas exige repetir a mesma edição, perfil 
 | Calçadão | 16,5 | 5,1 | 4,6 | 0,7 |
 | Chuva e reflexos | 20,0 | 5,8 | 5,3 | 0,9 |
 | Astra Motors | 19,6 | 5,6 | 3,3 | 0,6 |
-| Média simples das oito cenas | 21,1 | 6,1 | 4,7 | 0,8 |
+| Compilação local otimizada, média simples das oito cenas | 21,1 | 6,1 | 4,7 | 0,8 |
 | Após reconstrução, antes da otimização | 17,0 | 5,3 | 4,2 | 0,8 |
 | Primeira versão, antes da reconstrução | 29,2 | 9,4 | 7,2 | 1,3 |
 
@@ -101,4 +126,4 @@ Em cada cena, o motor espera cerca de 0,33 s, coleta por aproximadamente 3 s e e
 
 ## Registro temporal
 
-O primeiro commit é de 14h57 de 13/12/2026, horário de Brasília. A instrução gráfica chegou por volta de 15h29. Houve uma espera de cerca de 50 minutos pela configuração de rede. Às 16h48 havia aproximadamente 1h51 de intervalo desde o primeiro commit, incluindo espera, testes e compilações. As primeiras leituras antecederam o primeiro commit. O histórico documenta a ordem das duas fases.
+Em 13/12/2026, horário de Brasília, o pacote inicial ficou disponível às 14h55min48s e o primeiro commit foi feito às 14h57min07s. A segunda instrução e o pacote de reconstrução chegaram às 15h29min18s. A extração da segunda etapa ocorreu às 16h20min03s, depois da espera pela configuração de rede. A release foi publicada às 16h50min51s e a implantação do site foi confirmada às 16h57min41s. O intervalo observado foi de **1h55min03s até a release** e **2h01min53s até o site** e **2h02min45s até o fim da verificação pública**, incluindo cerca de 50 minutos de espera, testes e filas do GitHub. Isso não mede trabalho contínuo nem tempo de GPU.
