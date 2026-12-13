@@ -13,14 +13,23 @@ jobs:
   chromium:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 14
     env:
       VERO_URL: https://itallovero.github.io/vero-astra/
+      DOWNLOADS: ${{ inputs.downloads }}
     steps:
       - uses: actions/checkout@v4
       - name: Conferir HTML, modelos e conteúdo do jogo
         run: |
-          curl -fsSL --retry 5 --retry-all-errors "$VERO_URL" -o pagina.html
+          for retry in {1..37}; do
+            if curl --max-time 12 -fsSL "$VERO_URL" -o pagina.html; then
+              if [ "$DOWNLOADS" != true ] || grep -q "releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe" pagina.html; then
+                break
+              fi
+            fi
+            if [ "$retry" -eq 37 ]; then exit 1; fi
+            sleep 15
+          done
           grep -qi 'VERO CITY' pagina.html
           python tools/assets.py
           curl -fsSL "${VERO_URL}play/orla.bin" -o public.bin

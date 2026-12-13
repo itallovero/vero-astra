@@ -4,7 +4,7 @@ Uma cidade costeira brasileira para explorar a pé, a nado, de moto ou de carro.
 
 ![Orla do Sol renderizada pelo jogo](site/hero.webp)
 
-[Distribuição para Windows e Web](https://github.com/itallovero/vero-astra/releases) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/ARTE.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
+[Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Web.zip) · [Versão 1.0.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/ARTE.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
 
 Projeto experimental do VERO LABS. A primeira etapa seguiu a instrução inicial. A reconstrução gráfica foi solicitada em uma segunda intervenção e está identificada no histórico. O cenário é estilizado. O clipe percorre o jogo com entradas programadas e renderização quadro a quadro, sem áudio. Não serve de medição de desempenho.
 
@@ -79,6 +79,7 @@ cd build
 export CHROME=/usr/bin/chromium
 python ../tests/distribution.py
 python ../tests/web.py
+python ../tests/actions.py
 python ../tests/trade.py
 python ../tests/offline.py
 python ../tests/benchmark_web.py

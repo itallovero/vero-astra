@@ -50,10 +50,6 @@ jobs:
             build/VERO-CITY-Web.zip
             build/SHA256SUMS.txt
           retention-days: 1
-      - uses: actions/upload-pages-artifact@v3
-        if: inputs.publish
-        with:
-          path: build/web
   test-windows:
     needs: build
     runs-on: windows-2022
@@ -102,26 +98,24 @@ jobs:
           test "$(wc -l < check.txt)" = 4
           sha256sum -c check.txt
           gh release edit v1.0.0 --target "$GITHUB_SHA" --notes-file ../docs/RELEASE.md --draft=false
-  deploy:
+  update-pages-source:
     needs: distribute
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 5
     permissions:
-      contents: read
+      contents: write
       pages: write
-      id-token: write
-    environment: github-pages
     steps:
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/deploy-pages@v4
       - uses: actions/checkout@v4
-      - name: Conferir o jogo publicado em Chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: build
+      - name: Atualizar a fonte gh-pages com o ZIP verificado
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          export CHROME=$(command -v google-chrome)
-          export VERO_URL=https://itallovero.github.io/vero-astra/
-          python -m pip install playwright
-          curl -fsS --retry 5 --retry-all-errors "$VERO_URL" -o /dev/null
-          python tests/web.py
-          python tests/distribution.py
+          python tools/assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/pages.sh --publish

@@ -4,7 +4,16 @@
 
 ## Situação da publicação
 
-O repositório oficial é [itallovero/vero-astra](https://github.com/itallovero/vero-astra). A Web Edition tem destino em [GitHub Pages](https://itallovero.github.io/vero-astra/) e os pacotes em [GitHub Releases](https://github.com/itallovero/vero-astra/releases). O registro pós-publicação fica na versão mais recente deste documento em main. A release só é ativada após os testes e a conferência dos quatro arquivos no servidor.
+[Release pública v1.0.0](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) criada em 13/12/2026 às 16h50 de Brasília a partir do [commit 0596f2c](https://github.com/itallovero/vero-astra/commit/0596f2c94993a0f557aadecfb491885cdfe61d31). Os três pacotes e o manifesto retornaram HTTP 200 em downloads sem autenticação. Os três hashes coincidiram com [SHA256SUMS.txt](testes/SHA256SUMS-v1.0.0.txt) e os dois ZIPs passaram na verificação de integridade. O binário instalado a partir da release coincidiu com o portátil e passou nas 40 verificações pelo Wine. [Cockpit da release instalada](testes/release-cockpit.webp) · [Moto no ZIP Web](testes/release-moto.jpg) · [Ações no Chromium](testes/acoes.jpg).
+
+| Arquivo publicado | Bytes |
+|---|---:|
+| [Instalador](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe) | 7.819.776 |
+| [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Portable.zip) | 3.212.409 |
+| [Web com site e vídeo](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Web.zip) | 17.328.469 |
+| [Manifesto](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/SHA256SUMS.txt) | 283 |
+
+A [execução de lançamento](https://github.com/itallovero/vero-astra/actions/runs/49155578335) passou em build, test-windows e distribute. O estágio de implantação pela main falhou porque a regra do ambiente permite publicar a partir de gh-pages. A regra permaneceu intacta. A branch [gh-pages em f57e2df](https://github.com/itallovero/vero-astra/tree/f57e2dfb07a443a5105b91f33ce78d759bd9a723) contém a árvore exata do ZIP publicado, conferida em modo de leitura pelo script de implantação. A automação da main foi ajustada para trabalhar com essa fonte. [Acompanhar implantação](https://github.com/itallovero/vero-astra/actions/runs/49155882656).
 
 A configuração direta do Pages pela integração do ambiente devolveu HTTP 403. O GitHub ativou o fluxo nativo de Pages ao receber a branch estática `gh-pages`. A revisão automática recusou inicialmente a liberação dos domínios de envio e de consulta pelo risco de transferência externa. O autor autorizou expressamente os dois destinos e os quatro arquivos. A nova solicitação de rede expirou. A automação pública do próprio repositório compila e testa os pacotes e faz a publicação com as permissões do GitHub. Os arquivos locais e os gerados pelo Actions são compilações independentes. Para verificar um download use sempre o SHA-256 da mesma distribuição.
 
