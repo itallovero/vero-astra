@@ -1,4 +1,4 @@
-"""Local Windows build and play using the Python distributed with the Epic editor."""
+"""Local Windows build and play with an optional standalone Python interpreter."""
 
 import argparse
 import hashlib
@@ -383,7 +383,7 @@ def main():
     p.add_argument("--reuse", action="store_true")
     args = p.parse_args()
     if sys.platform != "win32" or sys.maxsize < 2**32:
-        p.error("Execute no Windows x64 com o Python da Unreal.")
+        p.error("Use um Python 3.11+ de 64 bits no Windows ou execute INICIAR-VERO.cmd.")
     logs = ROOT / "build/logs" / STAMP
     logs.mkdir(parents=True, exist_ok=False)
     print("Registros locais:", logs)

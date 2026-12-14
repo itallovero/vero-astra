@@ -18,7 +18,9 @@ O importador usa 40 arquivos FBX. [Maré Alta](Art/Mare) fornece sete personagen
 
 ## Build em uma instalação licenciada
 
-O [iniciador](Tools/win64.py) usa o Python do Editor, lê a versão da instalação, verifica as dependências C++ e cria um projeto separado em `build\UE59`. A cópia inclui `Source`, `Config`, `Art`, `Content\Python` e o descritor. O código limita a duas ações paralelas a compilação do módulo do Editor. A primeira abertura pode gastar tempo compilando shaders.
+O [iniciador](../INICIAR-VERO.cmd) lê a versão da instalação, verifica as dependências C++ e cria um projeto separado em `build\UE59`. A cópia inclui `Source`, `Config`, `Art`, `Content\Python` e o descritor. O código limita a duas ações paralelas a compilação do módulo do Editor. A primeira abertura pode gastar tempo compilando shaders.
+
+Quando não há um executável Python auxiliar compatível, o iniciador usa o Windows PowerShell incluído no Windows. A importação sempre roda no próprio Editor pelo plugin PythonScriptPlugin. Para selecionar um interpretador auxiliar opcional, defina `VERO_PYTHON` com o caminho completo de um Python 3.11+ x64. O [fluxo Python](Tools/win64.py) e o fluxo nativo usam caches separados. O início de cada execução registra o caminho escolhido em `build\logs\inicio-*\inicio.txt`.
 
 O comando padrão executa `UnrealEditor.exe -game` com DX12, 1920 × 1080, perfil Alto, TSR de 75% e limite de 60 FPS. O limite é configurável. Para trabalhar no mapa gerado, use `ABRIR-EDITOR.cmd`. O projeto original continua sem mapa binário. O caminho exato de cada cópia é registrado em `build\logs\<data>\projeto.txt`.
 
@@ -31,7 +33,7 @@ $env:UE59_ROOT = 'D:\epicgames\UE_5.9'
 .\unreal\Tools\Build-Win64.ps1 -Mode package -Configuration Development
 ```
 
-O script verifica a marca da importação no log e os arquivos correspondentes. Se o conteúdo e a versão da engine permanecem iguais, reutiliza a cópia válida. A opção `-ReuseContent` exige uma importação concluída. Alterar as fontes ou os insumos originais gera outra cópia. Guarde backups de mapas editados e partidas. O diretório `build\Win64-Development-*` recebe a pasta Windows, o ZIP e o SHA-256 ao fim do empacotamento. O script não faz publicação externa.
+O script verifica a marca da importação no log e os arquivos correspondentes. Se o conteúdo e a versão da engine permanecem iguais, reutiliza a cópia válida. A opção `-ReuseContent` exige uma importação concluída. Alterar as fontes ou os insumos originais gera outra cópia. Guarde backups de mapas editados e partidas. O diretório `build\Win64-Development-*` ou, no modo nativo, `build\logs\inicio-*\Pacote` recebe a pasta Windows, o ZIP e o SHA-256 ao fim do empacotamento. O script não faz publicação externa.
 
 ## Controles previstos no código
 
@@ -50,7 +52,7 @@ O script verifica a marca da importação no log e os arquivos correspondentes. 
 
 ## Verificação da versão jogável
 
-Na raiz, `MEDIR-DESEMPENHO.cmd` solicita a rota em modo de jogo no Editor e gera `relatorio.json` após o encerramento. As capturas ficam em `Saved/Orla` no projeto gerado. Se o programa for fechado cedo, o iniciador recusa medições de execuções anteriores.
+Na raiz, `MEDIR-DESEMPENHO.cmd` solicita a rota em modo de jogo no Editor. Com o interpretador auxiliar, o iniciador gera `relatorio.json` após o encerramento. No modo nativo, use `python unreal/Tools/report.py CAMINHO_DA_ROTA --save` para produzir o mesmo relatório a partir das imagens e dos tempos coletados. As capturas ficam em `Saved/Orla` no projeto gerado. Se o programa for fechado cedo, o iniciador recusa medições de execuções anteriores.
 
 Na pasta Windows de uma build Development, execute `.\VeroCity.exe -OrlaCapture -windowed -ResX=1920 -ResY=1080 -log`. O modo usa um estado separado e desativa a gravação da partida. A rota pede oito PNG com HUD e um CSV sob `Saved/Orla/<data-UTC>`. Verifique a pasta indicada pela linha `ORLA_CAPTURE_END` no log. A rota limita a interação do operador por convenção e não injeta medições. Evite entradas manuais durante o percurso.
 

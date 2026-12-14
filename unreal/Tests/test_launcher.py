@@ -152,9 +152,9 @@ class LocalBuild(unittest.TestCase):
         )
         result = (run.stdout + run.stderr).decode("utf-8", "replace")
         print(result, flush=True)
-        if run.returncode != code and os.getenv("GITHUB_ACTIONS"):
+        if os.getenv("GITHUB_ACTIONS"):
             print(
-                "::error::"
+                ("::error::" if run.returncode != code else "::notice::")
                 + result.replace("%", "%25")
                 .replace("\r", "%0D")
                 .replace("\n", "%0A")[:2800]

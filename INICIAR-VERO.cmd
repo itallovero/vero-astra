@@ -14,9 +14,11 @@ set "CONFIG=Development"
 if /i "%~3"=="Shipping" set "CONFIG=Shipping"
 set "REUSE="
 if /i "%~4"=="reuse" set "REUSE=--reuse"
+:startlog
 set "LOGDIR=%CD%\build\logs\inicio-%RANDOM%-%RANDOM%"
-mkdir "%LOGDIR%" 2>nul
-if errorlevel 1 (
+if exist "%LOGDIR%\" goto :startlog
+mkdir "%LOGDIR%"
+if not exist "%LOGDIR%\" (
   echo Extraia todos os arquivos em uma pasta gravavel, por exemplo D:\VeroCity.
   goto :erro
 )
