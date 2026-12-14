@@ -81,12 +81,13 @@ if not exist "%PS%" (
   "  $sdk=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots' -ErrorAction SilentlyContinue).KitsRoot10;" ^
   "  if(!$sdk -or !(Test-Path (Join-Path $sdk 'Include\10.*\um\Windows.h')) -or !(Test-Path (Join-Path $sdk 'Lib\10.*\um\x64\kernel32.lib'))){throw 'Adicione o SDK do Windows no Visual Studio Installer.'};" ^
   "  Write-Host ('Visual Studio: '+$vs) ('SDK: '+$sdk);" ^
+  "  function Get-VeroDigest([string]$filePath){$digest=[Security.Cryptography.SHA256]::Create(); $stream=[IO.File]::OpenRead($filePath); try{[BitConverter]::ToString($digest.ComputeHash($stream)).Replace('-','')}finally{$stream.Dispose();$digest.Dispose()}};" ^
   "  $art=Join-Path $env:SRC 'Art'; $count=0;" ^
   "  foreach($name in 'orla.json','Mare\mare.json','Mare\porto.json','Sol\sol.json'){" ^
   "    $path=Join-Path $art $name; $spec=Get-Content -Raw -Encoding UTF8 -LiteralPath $path | ConvertFrom-Json;" ^
   "    foreach($model in $spec.meshes.PSObject.Properties){" ^
   "      $file=Join-Path (Split-Path $path) ($model.Name+'.fbx');" ^
-  "      if((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $model.Value.sha256){throw ('FBX danificado: '+$file)}; $count++" ^
+  "      if((Get-VeroDigest $file) -ne $model.Value.sha256){throw ('FBX danificado: '+$file)}; $count++" ^
   "    }" ^
   "  };" ^
   "  if($count -ne 40){throw 'Manifestos incompletos. Extraia o ZIP inteiro.'}; Write-Host 'OK: 40 FBX';" ^
@@ -95,8 +96,8 @@ if not exist "%PS%" (
   "  foreach($folder in 'Art','Config','Source','Content\Python'){" ^
   "    $files+=@(Get-ChildItem -LiteralPath (Join-Path $env:SRC $folder) -Recurse -File | Where-Object {$_.Extension -ne '.pyc'})" ^
   "  };" ^
-  "  $inputs=@((Get-FileHash -LiteralPath (Join-Path $env:UE 'Build\Build.version')).Hash);" ^
-  "  foreach($file in $files){$inputs+=($file.FullName.Substring($env:SRC.Length)+(Get-FileHash -LiteralPath $file.FullName).Hash)};" ^
+  "  $inputs=@((Get-VeroDigest (Join-Path $env:UE 'Build\Build.version')));" ^
+  "  foreach($file in $files){$inputs+=($file.FullName.Substring($env:SRC.Length)+(Get-VeroDigest $file.FullName))};" ^
   "  $sha=[Security.Cryptography.SHA256]::Create(); $key=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($inputs -join '|')))).Replace('-','');" ^
   "  $key | Set-Content -Encoding ASCII -LiteralPath (Join-Path $env:LOGDIR 'chave.txt');" ^
   "}catch{ $msg=$_.Exception.Message; Write-Host $msg; $msg | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $env:LOGDIR 'erro.txt'); exit 1 }"
@@ -177,7 +178,7 @@ if errorlevel 1 goto :erro
 if not exist "%LOGDIR%\Pacote\Windows\VeroCity.exe" goto :erro
 copy /y "licenses\ART.txt" "%LOGDIR%\Pacote\Windows\CREDITOS.txt" >nul || goto :erro
 copy /y "unreal\Tools\LEIA-ME.txt" "%LOGDIR%\Pacote\Windows\LEIA-ME.txt" >nul || goto :erro
-"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $dir=Join-Path $env:LOGDIR 'Pacote'; $zip=Join-Path $dir 'VERO-CITY-UE59-Win64.zip'; [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $dir 'Windows'),$zip,[IO.Compression.CompressionLevel]::Optimal,$true); ((Get-FileHash -LiteralPath $zip).Hash+'  VERO-CITY-UE59-Win64.zip') | Set-Content -Encoding ASCII -LiteralPath (Join-Path $dir 'SHA256SUMS.txt'); Write-Host $zip"
+"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $dir=Join-Path $env:LOGDIR 'Pacote'; $zip=Join-Path $dir 'VERO-CITY-UE59-Win64.zip'; [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $dir 'Windows'),$zip,[IO.Compression.CompressionLevel]::Optimal,$true); $stream=[IO.File]::OpenRead($zip); try{$hash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($stream)).Replace('-','')}finally{$stream.Dispose()}; ($hash+'  VERO-CITY-UE59-Win64.zip') | Set-Content -Encoding ASCII -LiteralPath (Join-Path $dir 'SHA256SUMS.txt'); Write-Host $zip"
 if errorlevel 1 goto :erro
 goto :ok
 

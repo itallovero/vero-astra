@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -116,6 +117,18 @@ class LocalBuild(unittest.TestCase):
 
     def install_fixture(self):
         # Files for testing the Windows preflight only. No engine code is run.
+        self.checkout = self.root / "Projeto de teste"
+        self.checkout.mkdir()
+        shutil.copy2(launcher.ROOT / "INICIAR-VERO.cmd", self.checkout)
+        for f in launcher.input_files():
+            dest = self.checkout / f.relative_to(launcher.ROOT)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dest)
+        for folder in ["unreal/Tests", "unreal/Tools"]:
+            shutil.copytree(launcher.ROOT / folder, self.checkout / folder)
+        for path in ["src/vehicles.hpp", "docs/v3/ARTE.sha256"]:
+            (self.checkout / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(launcher.ROOT / path, self.checkout / path)
         base = self.root / "Engine"
         for rel in (
             "Binaries/Win64/UnrealEditor.exe",
@@ -145,7 +158,7 @@ class LocalBuild(unittest.TestCase):
                 "batch",
                 *extra,
             ],
-            cwd=launcher.ROOT,
+            cwd=self.checkout,
             env=dict(os.environ, UE59_ROOT=str(self.root), VERO_PYTHON=python),
             capture_output=True,
             timeout=90,
@@ -184,7 +197,7 @@ class LocalBuild(unittest.TestCase):
         )
         output = self.launch("play", 1)
         self.assertIn("TEST_UBT_STOP VeroCityEditor Win64 Development", output)
-        projects = list((launcher.ROOT / "build/UE59").glob("*-*-*/VeroCity.uproject"))
+        projects = list((self.checkout / "build/UE59").glob("*-*-*/VeroCity.uproject"))
         self.assertTrue(projects)
         stage = max(projects, key=lambda f: f.stat().st_ctime).parent
         self.assertTrue((stage / "Content/Python/build_orla.py").is_file())
