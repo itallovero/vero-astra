@@ -2,6 +2,8 @@
 
 [Como iniciar no Windows](../../LEIA-ME-UE59.txt) · [Projeto C++ e controles](../../unreal/README.md) · [Créditos da arte](../../licenses/ART.txt)
 
+> **Atualização de 14/12/2026** — A [3.1.0-dev](3.1.0-dev.md) passou pelo teste local de oito cenas na Unreal. Esta página registra a inspeção anterior no Blender e as pendências daquela revisão.
+
 ## Inspeção visual
 
 As duas imagens abaixo são renderizações de inspeção do **Blender 4.3.2 com Cycles**. O script reimporta os modelos FBX de produção e posiciona o cenário pelas coordenadas dos manifestos. A câmera, os materiais de inspeção, o plano d’água, o sol e o panorama HDR pertencem ao Blender. As imagens não mostram o resultado da iluminação Lumen, do oceano da Unreal ou do jogo em execução.

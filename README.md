@@ -1,8 +1,12 @@
 # VERO CITY · ASTRA
 
-**Maré Alta 1.2.0** · Web e Windows de compatibilidade compartilham a versão jogável em C++. [O que mudou e como testar](docs/mare/README.md)
+## Orla do Sol · 3.1.0-dev
 
-**Reconstrução Desktop — V3 em desenvolvimento.** [Projeto Unreal Engine 5.9](unreal/README.md) · [Relatório e testes](docs/v3/README.md) · [Inspeções de geometria no Blender](docs/v3/VISUAL.md) · [Créditos](docs/v3/ATIVOS.md). [Iniciar no Windows](LEIA-ME-UE59.txt) · [Orla do Sol no Blender](docs/ue59/README.md). A compilação do projeto e o teste de jogo na UE 5.9 dependem da instalação local.
+**A edição Unreal Engine 5.9 já rodou no Windows x64.** Em 14 de dezembro de 2026, a equipe compilou a versão Shipping, instalou o jogo e testou oito cenas em Full HD. O teste automático confirmou o movimento do carro.
+
+[Resultados, mudanças e integridade do backup](docs/ue59/3.1.0-dev.md) · [Projeto Unreal disponível no GitHub](unreal/README.md) · [Estudos visuais no Blender](docs/ue59/README.md) · [Créditos](docs/v3/ATIVOS.md)
+
+O código atualizado, as oito capturas e o instalador 3.1.0-dev permanecem no backup local. A pasta `unreal/` deste repositório contém a revisão anterior. **Os downloads abaixo são da edição Maré Alta 1.2.0.**
 
 ## V2 · Maré Alta
 

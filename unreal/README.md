@@ -1,6 +1,6 @@
 # VERO CITY · projeto Desktop da Orla
 
-**Projeto C++ para UE 5.9.x no Windows x64.** Extraia o conteúdo completo e execute `INICIAR-VERO.cmd` na raiz. Veja [os pré-requisitos e atalhos](../LEIA-ME-UE59.txt) e a [inspeção da arte no Blender](../docs/ue59/README.md). A compilação com a engine e a execução na RTX 4060 aguardam validação local.
+**Projeto C++ para UE 5.9.x no Windows x64.** Extraia o conteúdo completo e execute `INICIAR-VERO.cmd` na raiz. Veja [os pré-requisitos e atalhos](../LEIA-ME-UE59.txt) e a [inspeção da arte no Blender](../docs/ue59/README.md). As instruções desta página descrevem a revisão anterior ao [teste local da 3.1.0-dev](../docs/ue59/3.1.0-dev.md). O instalador e as alterações dessa compilação ainda estão no backup local.
 
 A [versão de compatibilidade 1.2.0](https://github.com/itallovero/vero-astra/releases/tag/v1.2.0) usa OpenGL e continua independente. O [relatório](../docs/v3/README.md) e a [auditoria](../docs/v3/AUDITORIA.md) registram a primeira revisão do projeto. [Licenças](../docs/v3/ATIVOS.md).
 
