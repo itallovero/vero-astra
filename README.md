@@ -2,7 +2,7 @@
 
 **Maré Alta 1.2.0** · Web e Windows de compatibilidade compartilham a versão jogável em C++. [O que mudou e como testar](docs/mare/README.md)
 
-**Reconstrução Desktop — V3 em desenvolvimento.** [Projeto Unreal Engine 5.5](unreal/README.md) · [Relatório e testes](docs/v3/README.md) · [Inspeções de geometria no Blender](docs/v3/VISUAL.md) · [Créditos](docs/v3/ATIVOS.md). Ainda não há build jogável da V3.
+**Reconstrução Desktop — V3 em desenvolvimento.** [Projeto Unreal Engine 5.9](unreal/README.md) · [Relatório e testes](docs/v3/README.md) · [Inspeções de geometria no Blender](docs/v3/VISUAL.md) · [Créditos](docs/v3/ATIVOS.md). [Iniciar no Windows](LEIA-ME-UE59.txt) · [Orla do Sol no Blender](docs/ue59/README.md). A compilação do projeto e o teste de jogo na UE 5.9 dependem da instalação local.
 
 ## V2 · Maré Alta
 
@@ -42,7 +42,7 @@ No navegador clique na cena para capturar o ponteiro. Na avenida, procure as fac
 
 ## Arquitetura
 
-O mesmo motor C++17 alimenta a Web e o executável de compatibilidade. A Desktop Edition V3 usa o projeto separado em Unreal Engine 5.5. A [simulação](src/game.hpp) separa estado, persistência e colisores das [malhas](src/vehicles.hpp). A [renderização](src/render.hpp) usa OpenGL 3.3 ou WebGL 2 com [GLSL](src/shaders.hpp), [quadras](src/world.hpp), [personagens](src/people.hpp), [tráfego costeiro](src/coast.hpp), [interface](src/ui.hpp) e [benchmark](src/play.hpp). GLFW cria a janela nativa. GLM fornece a matemática. Emscripten produz WebAssembly e JS. O Windows usa WinMM para áudio e DXGI para consultar memória de vídeo. As licenças de terceiros estão em [licenses](licenses/).
+O mesmo motor C++17 alimenta a Web e o executável de compatibilidade. A Desktop Edition V3 usa o projeto separado em Unreal Engine 5.9. A [simulação](src/game.hpp) separa estado, persistência e colisores das [malhas](src/vehicles.hpp). A [renderização](src/render.hpp) usa OpenGL 3.3 ou WebGL 2 com [GLSL](src/shaders.hpp), [quadras](src/world.hpp), [personagens](src/people.hpp), [tráfego costeiro](src/coast.hpp), [interface](src/ui.hpp) e [benchmark](src/play.hpp). GLFW cria a janela nativa. GLM fornece a matemática. Emscripten produz WebAssembly e JS. O Windows usa WinMM para áudio e DXGI para consultar memória de vídeo. As licenças de terceiros estão em [licenses](licenses/).
 
 | Diferença | Web Edition | Windows de compatibilidade |
 |---|---|---|

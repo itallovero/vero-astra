@@ -1,4 +1,4 @@
-VERO CITY • Orla do Sol • V3
+VERO CITY • Orla do Sol • V3.1
 Candidato de teste Win64. Extraia a pasta Windows inteira e abra VeroCity.exe.
 O jogo requer DirectX 12 e driver com Shader Model 6. Consulte CREDITOS.txt.
 Não há requisitos mínimos aferidos. Este pacote é independente da Web Edition e da V2.
@@ -6,6 +6,8 @@ Não há requisitos mínimos aferidos. Este pacote é independente da Web Editio
 WASD e mouse para mover, Shift para correr, Espaço para saltar ou frear.
 F para entrar e sair com o carro parado, C para alternar a câmera, R para recuperar.
 G e setas controlam a qualidade. E interage, Q e 1 a 3 escolhem um item.
-Use F5 para salvar. O progresso local da V3 é separado do VC4.
+Use H para ocultar a interface e F5 para salvar. O progresso local da V3 é separado do VC4.
 
 M inicia ou cancela Última barca. Use E a pé nos dois quiosques e no píer em até 85 segundos.
+No fim do píer, a pé, V alterna a vista panorâmica. Use o mouse para olhar.
+B avança o relógio em três horas. N muda a neblina e a umidade do asfalto.

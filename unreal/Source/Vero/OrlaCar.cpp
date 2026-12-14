@@ -45,7 +45,8 @@ AOrlaCar::AOrlaCar() {
         Doors.Add(Panel(*FString::Printf(TEXT("Door%d"), i)));
         auto *Lamp = CreateDefaultSubobject<USpotLightComponent>(*FString::Printf(TEXT("Lamp%d"), i));
         Lamp->SetupAttachment(Hull);
-        Lamp->SetIntensity(26000);
+        Lamp->SetIntensity(0.f);
+        Lamp->SetLightColor(FLinearColor(1.f, .89f, .73f));
         Lamp->SetOuterConeAngle(28);
         Lamp->SetAttenuationRadius(3150);
         Lamp->SetCastShadows(false);
@@ -172,6 +173,22 @@ void AOrlaCar::Tick(float Dt) {
         Hub.Z += Delta;
         Wheels[i]->SetRelativeLocationAndRotation(
             Hub, FRotator(s > 0 ? -Spin : Spin, (Front ? Steer : 0) + (s > 0 ? 180 : 0), 0));
+    }
+    const bool Running = Occupied || Auto;
+    const float Beam = Running ? FMath::Max(Dusk, Rain * .72f) : 0.f;
+    if (FMath::Abs(Beam - LastLight) > .005f || (!Beam && LastLight > 0)) {
+        for (const auto &Light : Lights)
+            Light->SetIntensity(Beam * 17600.f);
+        SetTint(Body, TEXT("Lens"), FLinearColor(1.f, .87f, .65f) * (.3f + 3.4f * Beam));
+        LastLight = Beam;
+    }
+    const bool Slowing =
+        Handbrake ||
+        FVector::DotProduct(Hull->GetPhysicsLinearVelocity(), GetActorForwardVector()) * Gas < -20.;
+    const float BrakeGlow = Running && Slowing ? 7.f : .4f + Beam * 1.24f;
+    if (FMath::Abs(BrakeGlow - LastBrake) > .01f) {
+        SetTint(Body, TEXT("Brake"), FLinearColor(1.f, .013f, .006f) * BrakeGlow);
+        LastBrake = BrakeGlow;
     }
     if (Occupied && !EngineAudio->IsPlaying())
         EngineAudio->Play();

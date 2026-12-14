@@ -28,7 +28,7 @@ class AOrlaCar : public AActor {
     bool Occupied = false;
     float DoorTarget = 0;
     float Damage[5] = {};
-    float Rain = 0;
+    float Rain = 0, Dusk = 0;
     UPROPERTY() TObjectPtr<UBoxComponent> Hull;
 
   private:
@@ -39,6 +39,7 @@ class AOrlaCar : public AActor {
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Scuffs;
     UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Lights;
     UPROPERTY() TObjectPtr<UAudioComponent> EngineAudio;
+    float LastLight = -1, LastBrake = -1;
     float Gas = 0, TurnInput = 0, Steer = 0, Spin = 0, Door = 0;
     float Height = 57, Cooldown = 0;
     bool Handbrake = true;

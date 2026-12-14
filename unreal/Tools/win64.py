@@ -128,6 +128,14 @@ def fingerprint(descriptor, files):
 def validate(directory, models):
     base = directory / "Content/Orla"
     wanted = ["Orla.umap", "Audio/Motor.uasset"]
+    for manifest in ["orla.json", "Sol/sol.json"]:
+        specs = json.loads((PROJECT / "Art" / manifest).read_text(encoding="utf-8"))[
+            "materials"
+        ]
+        wanted += [f"Surface/M_{name}.uasset" for name in specs]
+    wanted += [f"Surface/M_L{i:02d}.uasset" for i in range(26)]
+    for folder in [PROJECT / "Art", PROJECT / "Art/Mare"]:
+        wanted += [f"Detail/{texture.stem}.uasset" for texture in folder.glob("*.png")]
     wanted += ["Mesh/" + model + ".uasset" for model in models]
     wanted += ["Mesh/Movimento" + id + ".uasset" for id in [""] + list("0123456")]
     for name in wanted:
@@ -343,8 +351,8 @@ def execute(args, logs):
         command.extend(["-game", "-windowed", "-ResX=1920", "-ResY=1080", "-d3d12"])
     if args.mode == "capture":
         previous = captures(stage)
-        command.append("-OrlaCapture")
-        print("Feche o jogo após a gravação das oito cenas para gerar o relatório.")
+        command.extend(["-OrlaCapture", "-OrlaCaptureExit"])
+        print("Não toque nos controles. O jogo sairá após gravar as oito cenas.")
     print("Abrindo a orla. Na primeira execução a compilação de shaders pode demorar.")
     run("Unreal Editor", command)
     if args.mode == "capture":

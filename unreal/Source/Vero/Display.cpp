@@ -75,7 +75,7 @@ void AViajante::Settings() {
 void AOrlaHUD::DrawHUD() {
     Super::DrawHUD();
     AViajante *Player = Cast<AViajante>(GetOwningPawn());
-    if (!Player || !Canvas)
+    if (!Player || !Canvas || (Player->CleanView && !Player->Options && !Player->Radial))
         return;
     const float S = FMath::Max(.45f, FMath::Min(Canvas->SizeX / 1600.f, Canvas->SizeY / 900.f));
     const float W = Canvas->SizeX / S, H = Canvas->SizeY / S;
@@ -117,6 +117,46 @@ void AOrlaHUD::DrawHUD() {
                               Player->State.job == 1 ? TEXT("VERO MOTORS") : TEXT("GARAGEM SOL"),
                               Player->State.remaining),
               47, 171, 1.25, Snow);
+    // Fixed north-up plan of the two avenues. World and HUD share the road centreline.
+    if (Player->Inside || Player->State.job) {
+        const float X0 = 199.f, Y0 = H - 105.f;
+        constexpr float Scale = .0107f;
+        auto Map = [&](double x, double y) { return FVector2D(X0 + Scale * (x + 3500.), Y0 + Scale * y); };
+        auto Line = [&](FVector2D A, FVector2D B, FLinearColor Color, float Thickness) {
+            DrawLine(float(A.X) * S, float(A.Y) * S, float(B.X) * S, float(B.Y) * S, Color, Thickness * S);
+        };
+        const FLinearColor Road(.27f, .32f, .4f), Sea(.03f, .19f, .245f), Gold(1.f, .52f, .14f);
+        Box(47, Y0 - 95, 304, 156, Ink);
+        Box(47, Y0 + 28, 304, 33, Sea);
+        Line(Map(-12000, 0), Map(5000, 0), Road, 11);
+        Line(Map(-12000, -6200), Map(5000, -6200), Road, 11);
+        Line(Map(2000, 0), Map(2000, 4580), Snow, 3);
+        for (int Side : {-1, 1}) {
+            const double X = Side > 0 ? 5000. : -12000.;
+            FVector2D Prev = Map(X, 0.);
+            for (int i = 1; i <= 20; ++i) {
+                const double Angle = UE_DOUBLE_PI * i / 20.;
+                auto Next = Map(X + Side * 3100. * FMath::Sin(Angle), -3100. + 3100. * FMath::Cos(Angle));
+                Line(Prev, Next, Road, 11);
+                Prev = Next;
+            }
+        }
+        auto Dot = [&](double X, double Y, bool Selected) {
+            const auto Pt = Map(X, Y);
+            const float Radius = Selected ? 6.f : 3.f;
+            Box(float(Pt.X) - Radius, float(Pt.Y) - Radius, 2 * Radius, 2 * Radius, Selected ? Gold : Snow);
+        };
+        Dot(-5200, -1650, Player->State.job == 2);
+        Dot(-2600, -1650, Player->State.job == 1);
+        for (int j = 0; j < 3; ++j)
+            Dot(Orla::FerryRoute[j].x, Orla::FerryRoute[j].y, Player->State.job == j + 3);
+        const auto Here = Player->GetActorLocation();
+        const auto P = Map(Here.X, Here.Y);
+        const auto Ahead = Player->GetActorForwardVector();
+        const FVector2D F(Ahead.X, Ahead.Y), R(-Ahead.Y, Ahead.X);
+        for (double Sign : {-1., 1.})
+            Line(P - F * 6. + R * (Sign * 6.), P + F * 8., Lime, 4);
+    }
     if (Player->Inside && Player->Car) {
         Box(W - 292, H - 150, 244, 107, Ink);
         Write(FString::Printf(TEXT("%03d"), FMath::RoundToInt(Player->Car->Speed())), W - 275, H - 145, 4.1,

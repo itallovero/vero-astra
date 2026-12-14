@@ -26,6 +26,7 @@
 #include "HAL/FileManager.h"
 #include "HAL/PlatformMemory.h"
 #include "HAL/PlatformTime.h"
+#include "HAL/PlatformMisc.h"
 #include "Misc/FileHelper.h"
 #include "Misc/DateTime.h"
 #include "UnrealClient.h"
@@ -338,9 +339,9 @@ void AViajante::Vehicle(float Dt, APlayerController *PC) {
                        Options ? 0 : Axis(EKeys::D, EKeys::A),
                        Options || Leaving || PC->IsInputKeyDown(EKeys::SpaceBar));
             if (!PC->IsInputKeyDown(EKeys::RightMouseButton))
-                Yaw = FRotator::NormalizeAxis(Yaw +
-                                              FMath::FindDeltaAngleDegrees(Yaw, Car->GetActorRotation().Yaw) *
-                                                  FMath::Min(1.f, Dt * 5));
+                Yaw = FRotator::NormalizeAxis(
+                    Yaw + FMath::FindDeltaAngleDegrees(Yaw, float(Car->GetActorRotation().Yaw)) *
+                              FMath::Min(1.f, Dt * 5));
             if (Car->Speed() < 5)
                 Prompt = TEXT("[F]  Sair");
         }
@@ -472,8 +473,10 @@ void AViajante::Climate(float Dt) {
     }
     if (Fog)
         Fog->SetFogDensity(.014f + .093f * Weather);
-    for (auto &V : Cars)
+    for (auto &V : Cars) {
         V->Rain = Weather;
+        V->Dusk = Night;
+    }
     for (auto &Mid : Pavement)
         Mid->SetScalarParameterValue(TEXT("Wet"), Weather);
 }
@@ -486,6 +489,8 @@ void AViajante::Tick(float Dt) {
     NoticeTime -= Dt;
     float X = 0, Y = 0;
     PC->GetInputMouseDelta(X, Y);
+    if (PC->WasInputKeyJustPressed(EKeys::H) && CapturePath.IsEmpty())
+        CleanView = !CleanView;
     if (PC->WasInputKeyJustPressed(EKeys::G))
         Options = !Options;
     if (Options) {
@@ -502,6 +507,7 @@ void AViajante::Tick(float Dt) {
                             FVector::Dist2D(GetActorLocation(), FVector(2000, 4270, 36)) < 355.;
         if (PC->WasInputKeyJustPressed(EKeys::V) && (Lookout || AtPier)) {
             Lookout = !Lookout;
+            Radial = false;
             LookYaw = -138.f;
             LookPitch = -18.f;
             GetCharacterMovement()->StopMovementImmediately();
@@ -519,7 +525,7 @@ void AViajante::Tick(float Dt) {
                 Prompt = TEXT("[V]  Vista da roda-gigante");
         }
         if (PC->WasInputKeyJustPressed(EKeys::B))
-            Time = FMath::Fmod(Time + 3, 24.f);
+            Time = FMath::Fmod(Time + 3.f, 24.f);
         if (PC->WasInputKeyJustPressed(EKeys::N))
             Raining = !Raining;
         if (PC->WasInputKeyJustPressed(EKeys::F5)) {
@@ -590,6 +596,8 @@ void AViajante::Capture(float Dt) {
             Say(Ok ? TEXT("Percurso salvo em Saved/Orla") : TEXT("Falha ao gravar o percurso"));
             if (Ok)
                 UE_LOG(LogTemp, Display, TEXT("ORLA_CAPTURE_END %s"), *CapturePath);
+            if (FParse::Param(FCommandLine::Get(), TEXT("OrlaCaptureExit")) && !GIsEditor)
+                FPlatformMisc::RequestExit(false);
             return;
         }
         if (Stage == 1) {
@@ -602,11 +610,13 @@ void AViajante::Capture(float Dt) {
             SetActorLocation(FVector(-2600, -870, 120));
         }
         if (Stage == 3) {
-            Yaw = 72;
-            SetActorLocation(FVector(-3800, 1160, 120));
+            Yaw = 47;
+            Pitch = 13;
+            SetActorLocation(FVector(-270, 2390, 108));
         }
         if (Stage == 4) {
             Yaw = -86;
+            Pitch = -8;
             SetActorLocation(FVector(-5200, -800, 120));
         }
         if (Stage == 5) {

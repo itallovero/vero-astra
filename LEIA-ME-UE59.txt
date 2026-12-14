@@ -1,0 +1,48 @@
+VERO CITY  /  ORLA DO SOL  /  PROJETO UE 5.9 PARA WINDOWS x64
+
+Primeira abertura
+
+1. Extraia o ZIP inteiro para uma pasta curta e gravável, por exemplo D:\VeroCity.
+   A pasta correta contém INICIAR-VERO.cmd, unreal, src e docs.
+2. Feche o Editor. Dê dois cliques em INICIAR-VERO.cmd.
+3. Aguarde a verificação, a compilação do C++, a importação dos modelos e os
+   shaders. Na primeira execução essas etapas podem demorar. Se tudo passar,
+   o iniciador abre a Orla em modo de jogo na própria Unreal.
+
+O caminho padrão da engine é D:\epicgames\UE_5.9. O iniciador lê o Build.version
+para conferir a versão 5.9.x. UE59_ROOT permite apontar para outra pasta de
+instalação da mesma versão. O Editor e o conteúdo gerado ficam no seu PC.
+
+O projeto precisa da Unreal com o Python da Epic e os plugins Water,
+PythonScriptPlugin e EditorScriptingUtilities, do Visual Studio com a carga
+Desenvolvimento de jogos com C++, do MSVC x64 e do SDK do Windows. O UnrealBuildTool
+verifica a compatibilidade das versões. Para jogar, use uma GPU DX12 com SM6.
+O código solicita 1080p em janela, perfil Alto, TSR a 75% e limite de 60 FPS.
+Em 16 GB de RAM, feche programas pesados antes da primeira compilação.
+
+Atalhos
+
+VERIFICAR-PC.cmd          Verifica a instalação, o compilador, o SDK e a arte.
+ABRIR-EDITOR.cmd          Abre a cópia da cidade para edição depois da importação.
+MEDIR-DESEMPENHO.cmd      Grava oito cenas e gera relatorio.json. Aguarde sem
+                          movimentar o personagem durante o teste.
+GERAR-PACOTE.cmd          Solicita um executável e um ZIP Win64 à Unreal.
+
+Se houver falha, veja a mensagem da janela. Depois que o Python inicia, os
+registros ficam em build\logs\<data>. O arquivo projeto.txt indica a cópia
+usada em build\UE59. Uma importação interrompida é preservada. O iniciador
+só reutiliza uma importação após verificar o mapa e os arquivos esperados.
+Guarde cópias das suas alterações no Editor e dos saves antes de limpar build.
+
+Controles
+
+WASD move, mouse olha, Shift corre e Espaço pula ou freia. F entra e sai de um
+veículo parado. C alterna a câmera e R recupera o veículo. M inicia Última barca.
+Passe a pé nos dois quiosques e no píer, usando E. No fim do píer, V alterna a
+vista da roda-gigante. H oculta ou mostra a interface. B muda a hora, N alterna
+umidade e neblina, G abre os ajustes de imagem e F5 salva o progresso.
+
+Esta entrega contém o projeto e o iniciador. A compilação da Unreal, os gráficos
+e o desempenho ainda exigem validação local. As imagens em docs\ue59 foram
+renderizadas no Blender. A edição Web e o executável 1.2.0 continuam independentes.
+Mais detalhes em unreal\README.md. Créditos em licenses\ART.txt.

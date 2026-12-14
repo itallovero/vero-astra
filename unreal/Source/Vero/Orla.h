@@ -53,6 +53,7 @@ class AViajante : public ACharacter {
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     Orla::Progress State;
     UPROPERTY() TObjectPtr<AOrlaCar> Car;
+    bool CleanView = false;
     bool Inside = false, Options = false, Radial = false, First = false;
     int32 Row = 0, Item = 0;
     float Time = 17.55f, NoticeTime = 0;

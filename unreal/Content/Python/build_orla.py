@@ -364,7 +364,7 @@ def landscape():
     sc.set_mobility(u.ComponentMobility.MOVABLE)
     setp(sc, atmosphere_sun_light=True)
     sc.set_intensity(26000.0)
-    sun.set_actor_rotation(u.Rotator(0, -12, 61), False)
+    sun.set_actor_rotation(u.Rotator(0, -173, 23), False)
     moon = spawn(u.DirectionalLight, (0, 0, 1490))
     setp(moon, tags=[u.Name("Moon")])
     mc = component(moon, u.DirectionalLightComponent)
@@ -388,14 +388,18 @@ def landscape():
         lamp.set_intensity(5600.0)
         lamp.set_attenuation_radius(1200.0)
     # Unshadowed practical lights, faded in after sunset by the pawn.
-    for x, y, z, tint in [
-        (x, 1010, 596, (1.0, 0.58, 0.29)) for x in range(-10500, 4600, 1500)
-    ] + [
-        (-3900, 1840, 301, (1.0, 0.56, 0.22)),
-        (3900, 1840, 301, (0.34, 0.79, 1.0)),
-        (2000, 4310, 295, (1.0, 0.52, 0.22)),
-        (-1840, -1025, 871, (0.32, 0.9, 1.0)),
-    ]:
+    for x, y, z, tint in (
+        [(x, 1010, 596, (1.0, 0.58, 0.29)) for x in range(-10500, 4600, 1500)]
+        + [(x, -5780, 574, (0.98, 0.75, 0.42)) for x in range(-11300, 5000, 2000)]
+        + [
+            (-15100, -3100, 579, (0.5, 0.77, 1.0)),
+            (8100, -3100, 579, (0.5, 0.77, 1.0)),
+            (-3900, 1840, 301, (1.0, 0.56, 0.22)),
+            (3900, 1840, 301, (0.34, 0.79, 1.0)),
+            (2000, 4310, 295, (1.0, 0.52, 0.22)),
+            (-1840, -1025, 871, (0.32, 0.9, 1.0)),
+        ]
+    ):
         ob = spawn(u.PointLight, (x, y, z))
         setp(ob, tags=[u.Name("OrlaNight")])
         lamp = component(ob, u.PointLightComponent)
@@ -425,6 +429,16 @@ def landscape():
 def run():
     if not u.SystemLibrary.get_engine_version().startswith("5.9."):
         raise RuntimeError("Use UE 5.9.x")
+    for symbol in [
+        "FbxImportUI",
+        "WaterZone",
+        "WaterBodyOcean",
+        "MaterialEditingLibrary",
+    ]:
+        if not hasattr(u, symbol):
+            raise RuntimeError(
+                f"Missing Editor API {symbol}. Check UE version, Water and scripting plugins."
+            )
     if ASSET.does_directory_exist("/Game/Orla") and ASSET.list_assets(
         "/Game/Orla", recursive=True
     ):
@@ -466,7 +480,7 @@ def run():
     for name, info in PORT["meshes"].items():
         mesh(name, info)
     landscape()
-    if not ASSET.does_asset_exist(WORLD):
+    if not (BASE / "Content/Orla/Orla.umap").is_file():
         raise RuntimeError(WORLD)
     u.log("ORLA_IMPORT_OK " + str(len(meshes)))
 

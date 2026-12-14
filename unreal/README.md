@@ -1,10 +1,12 @@
 # VERO CITY · projeto Desktop da Orla
 
-**Fonte de desenvolvimento para UE 5.5.x. Ainda sem build verificada.** O alvo escolhido é 5.5.4 para Windows x64. A [versão de compatibilidade 1.2.0](https://github.com/itallovero/vero-astra/releases/tag/v1.2.0) usa OpenGL. Consulte o [relatório da etapa](../docs/v3/README.md), a [auditoria](../docs/v3/AUDITORIA.md) e as [licenças](../docs/v3/ATIVOS.md).
+**Projeto C++ para UE 5.9.x no Windows x64.** Extraia o conteúdo completo e execute `INICIAR-VERO.cmd` na raiz. Veja [os pré-requisitos e atalhos](../LEIA-ME-UE59.txt) e a [inspeção da arte no Blender](../docs/ue59/README.md). A compilação com a engine e a execução na RTX 4060 aguardam validação local.
 
-## Maré Alta
+A [versão de compatibilidade 1.2.0](https://github.com/itallovero/vero-astra/releases/tag/v1.2.0) usa OpenGL e continua independente. O [relatório](../docs/v3/README.md) e a [auditoria](../docs/v3/AUDITORIA.md) registram a primeira revisão do projeto. [Licenças](../docs/v3/ATIVOS.md).
 
-O importador agora espera 31 FBX. Os [arquivos adicionais](Art/Mare) incluem moradores com esqueletos individuais, 41 texturas, dois quiosques e um trapiche. Use uma cópia limpa na primeira importação desta revisão. O nível gerado anteriormente não inclui esses objetos. **M** inicia ou cancela a missão Última barca. **E** retira o pedido e o gelo e entrega no píer. O mapa da Unreal tem uma geometria própria e o trapiche fica entre os dois quiosques. As instruções de [regeneração e validação](../docs/mare/README.md) incluem Blender e os limites do teste fora da engine.
+## Orla do Sol
+
+O importador usa 40 arquivos FBX. [Maré Alta](Art/Mare) fornece sete personagens, quiosques e o píer. [Sol](Art/Sol) adiciona a rua de retorno, a orla de pedra portuguesa, o hotel, a roda-gigante, a praia mobiliada e o horizonte. **M** inicia ou cancela Última barca. **E** retira o pedido e o gelo e entrega no píer. Confira o ponto laranja no minimapa durante os contratos.
 
 ## Estrutura
 
@@ -16,17 +18,20 @@ O importador agora espera 31 FBX. Os [arquivos adicionais](Art/Mare) incluem mor
 
 ## Build em uma instalação licenciada
 
-Ferramentas previstas para o desenvolvedor incluem UE 5.5.4, Visual Studio 2022 com compilador MSVC x64, ferramentas de desenvolvimento de jogos em C++, SDK do Windows, PowerShell e uma GPU com driver DX12 SM6. A versão final distribuível deverá incluir os pré-requisitos de execução. O jogador não precisará do Editor. O projeto utiliza recursos da instalação local e se mantém separado de VC4.
+O [iniciador](Tools/win64.py) usa o Python do Editor, lê a versão da instalação, verifica as dependências C++ e cria um projeto separado em `build\UE59`. A cópia inclui `Source`, `Config`, `Art`, `Content\Python` e o descritor. O código limita a duas ações paralelas a compilação do módulo do Editor. A primeira abertura pode gastar tempo compilando shaders.
 
-Na raiz de uma cópia limpa do repositório, com o Editor fechado, o primeiro comando verifica as dependências. O segundo chama UBT, Editor e UAT. Substitua a raiz da instalação quando necessário.
+O comando padrão executa `UnrealEditor.exe -game` com DX12, 1920 × 1080, perfil Alto, TSR de 75% e limite de 60 FPS. O limite é configurável. Para trabalhar no mapa gerado, use `ABRIR-EDITOR.cmd`. O projeto original continua sem mapa binário. O caminho exato de cada cópia é registrado em `build\logs\<data>\projeto.txt`.
+
+Também é possível usar PowerShell na raiz do projeto.
 
 ```powershell
-$env:UE55_ROOT = 'C:\Program Files\Epic Games\UE_5.5'
+$env:UE59_ROOT = 'D:\epicgames\UE_5.9'
 .\unreal\Tools\Build-Win64.ps1 -Probe
-.\unreal\Tools\Build-Win64.ps1 -Configuration Development
+.\unreal\Tools\Build-Win64.ps1 -Mode play
+.\unreal\Tools\Build-Win64.ps1 -Mode package -Configuration Development
 ```
 
-O [script](Tools/Build-Win64.ps1) conclui a importação apenas se encontrar a marca de sucesso no log e o mapa salvo. Preserva conteúdo preexistente. Para empacotar novamente um nível já validado na mesma instalação, use `-ReuseContent`. Para uma nova importação utilize uma cópia limpa, pois alterações manuais sob Content/Orla ficam fora do Git. O diretório `build/Win64-Development-*` deve conter o log da importação, a pasta Windows, o ZIP e o SHA-256. A opção `Shipping` gera um candidato local. O script não publica na internet.
+O script verifica a marca da importação no log e os arquivos correspondentes. Se o conteúdo e a versão da engine permanecem iguais, reutiliza a cópia válida. A opção `-ReuseContent` exige uma importação concluída. Alterar as fontes ou os insumos originais gera outra cópia. Guarde backups de mapas editados e partidas. O diretório `build\Win64-Development-*` recebe a pasta Windows, o ZIP e o SHA-256 ao fim do empacotamento. O script não faz publicação externa.
 
 ## Controles previstos no código
 
@@ -38,10 +43,14 @@ O [script](Tools/Build-Win64.ps1) conclui a importação apenas se encontrar a m
 | E, 1–3 | Iniciar ou avançar uma entrega entre oficina e loja, falar com pedestre próximo ou adquirir um GT na loja |
 | P, T | Pintura do Uno e reparos na oficina |
 | Q com 1–3, depois clique | Escolher e acionar kit, orientação ou salvamento |
+| V no fim do píer, H | Alternar a vista panorâmica e a interface, respectivamente |
+| M, E | Aceitar ou cancelar Última barca e interagir a pé com cada ponto |
 | G e setas | Abrir, navegar e fechar as opções de vídeo |
 | B, N, F5 | Avançar três horas, alternar umidade e neblina, salvar |
 
 ## Verificação da versão jogável
+
+Na raiz, `MEDIR-DESEMPENHO.cmd` solicita a rota em modo de jogo no Editor e gera `relatorio.json` após o encerramento. As capturas ficam em `Saved/Orla` no projeto gerado. Se o programa for fechado cedo, o iniciador recusa medições de execuções anteriores.
 
 Na pasta Windows de uma build Development, execute `.\VeroCity.exe -OrlaCapture -windowed -ResX=1920 -ResY=1080 -log`. O modo usa um estado separado e desativa a gravação da partida. A rota pede oito PNG com HUD e um CSV sob `Saved/Orla/<data-UTC>`. Verifique a pasta indicada pela linha `ORLA_CAPTURE_END` no log. A rota limita a interação do operador por convenção e não injeta medições. Evite entradas manuais durante o percurso.
 
@@ -52,7 +61,8 @@ O comando `python unreal/Tools/report.py CAMINHO_DA_ROTA` lê os oito PNG e o CS
 A partir da raiz, com Python 3.11+, Blender 4.3.2 e um compilador C++20, execute os seguintes testes.
 
 ```sh
-python unreal/Tests/check.py
+python -X utf8 unreal/Tests/check.py
+python -X utf8 unreal/Tests/test_launcher.py
 sha256sum -c docs/v3/ARTE.sha256
 blender -b -t 4 --python-exit-code 1 -P unreal/Tests/reimport.py
 mkdir -p build
