@@ -114,6 +114,90 @@ class LocalBuild(unittest.TestCase):
             self.assertIn(b"Missing Engine", output.stdout)
             self.assertIn(b"UE59_ROOT", output.stdout)
 
+    def install_fixture(self):
+        # Files for testing the Windows preflight only. No engine code is run.
+        base = self.root / "Engine"
+        for rel in (
+            "Binaries/Win64/UnrealEditor.exe",
+            "Binaries/Win64/UnrealEditor-Cmd.exe",
+            "Plugins/Experimental/PythonScriptPlugin/PythonScriptPlugin.uplugin",
+        ):
+            f = base / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.touch()
+        build = base / "Build/BatchFiles/Build.bat"
+        build.parent.mkdir(parents=True)
+        build.write_text(
+            "@echo off\necho TEST_UBT_STOP %1 %2 %3\nexit /b 27\n", encoding="ascii"
+        )
+        self.assertFalse(
+            (base / "Binaries/ThirdParty/Python3/Win64/python.exe").exists()
+        )
+
+    def launch(self, mode, code=0, python="", extra=()):
+        run = subprocess.run(
+            [
+                os.environ["COMSPEC"],
+                "/d",
+                "/c",
+                "INICIAR-VERO.cmd",
+                mode,
+                "batch",
+                *extra,
+            ],
+            cwd=launcher.ROOT,
+            env=dict(os.environ, UE59_ROOT=str(self.root), VERO_PYTHON=python),
+            capture_output=True,
+            timeout=90,
+        )
+        result = (run.stdout + run.stderr).decode("utf-8", "replace")
+        print(result, flush=True)
+        if run.returncode != code and os.getenv("GITHUB_ACTIONS"):
+            print(
+                "::error::"
+                + result.replace("%", "%25")
+                .replace("\r", "%0D")
+                .replace("\n", "%0A")[:2800]
+            )
+        self.assertEqual(run.returncode, code, result)
+        return result
+
+    @unittest.skipUnless(os.name == "nt", "cmd needs Windows")
+    def test_no_python_exe(self):
+        self.install_fixture()
+        output = self.launch("diagnostico")
+        self.assertIn("Modo nativo do Windows", output)
+        self.assertIn("OK: 40 FBX", output)
+        self.assertIn("PythonScriptPlugin.uplugin", output)
+        self.version(5, 8, 0)
+        self.assertIn("5.8.0", self.launch("diagnostico", 1))
+        self.version(5, 9, 1)
+        plugin = next(self.root.rglob("PythonScriptPlugin.uplugin"))
+        plugin.unlink()
+        self.assertIn(
+            "Nao encontrei PythonScriptPlugin.uplugin", self.launch("diagnostico", 1)
+        )
+        plugin.touch()
+        self.assertIn(
+            "Nao ha importacao completa",
+            self.launch("editor", 1, extra=("Development", "reuse")),
+        )
+        output = self.launch("play", 1)
+        self.assertIn("TEST_UBT_STOP VeroCityEditor Win64 Development", output)
+        projects = list((launcher.ROOT / "build/UE59").glob("*-*-*/VeroCity.uproject"))
+        self.assertTrue(projects)
+        stage = max(projects, key=lambda f: f.stat().st_ctime).parent
+        self.assertTrue((stage / "Content/Python/build_orla.py").is_file())
+        self.assertEqual(len(list((stage / "Art").rglob("*.fbx"))), 40)
+        self.assertFalse((stage / "import-ok.txt").exists())
+
+    @unittest.skipUnless(os.name == "nt", "cmd needs Windows")
+    def test_explicit_interpreter(self):
+        self.install_fixture()
+        output = self.launch("diagnostico", python=sys.executable)
+        self.assertIn("Python auxiliar:", output)
+        self.assertIn("Unreal 5.9.1", output)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
