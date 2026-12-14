@@ -176,6 +176,10 @@ def actor():
         p.box((-0.284, s * 0.157, 1.36), (0.014, 0.012, 0.047), "Aluminium")
     bind("spine02")
     o = p.mesh("Viajante")
+    bind_motion(o, weights, defs, pivot, "Viajante")
+
+
+def bind_motion(o, weights, defs, pivot, label):
     data = bpy.data.armatures.new("Orla")
     rig = bpy.data.objects.new("Armature", data)
     scene.collection.objects.link(rig)
@@ -253,5 +257,5 @@ def actor():
         )
         bone.keyframe_insert("location", frame=f)
     scene.frame_set(0)
-    export(o, "Viajante", rig, True)
-    meshes["Viajante"]["bones"] = len(data.bones)
+    export(o, label, rig, True)
+    meshes[label]["bones"] = len(data.bones)

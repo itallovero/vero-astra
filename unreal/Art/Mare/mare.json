@@ -1,0 +1,182 @@
+{
+ "meshes": {
+  "Morador0": {
+   "vertices": 21410,
+   "triangles": 32946,
+   "slots": [
+    "L00",
+    "L07",
+    "L09",
+    "L13",
+    "L16",
+    "L20",
+    "L25"
+   ],
+   "bounds_cm": [
+    37.2,
+    63.55,
+    178.8
+   ],
+   "sha256": "2cb1c70ca75d97c245f3b751114617eaad229041a13d86a23609b2d0a4d5724c",
+   "bones": 163
+  },
+  "Morador1": {
+   "vertices": 16548,
+   "triangles": 27654,
+   "slots": [
+    "L01",
+    "L09",
+    "L13",
+    "L15",
+    "L21",
+    "L22"
+   ],
+   "bounds_cm": [
+    40.48,
+    64.74,
+    179.34
+   ],
+   "sha256": "accbae6dd45302ffbf9c4febaba623d24f782a870bcff3d11f44f19ffc59605f",
+   "bones": 163
+  },
+  "Morador2": {
+   "vertices": 19306,
+   "triangles": 32800,
+   "slots": [
+    "L02",
+    "L09",
+    "L11",
+    "L13",
+    "L18",
+    "L20"
+   ],
+   "bounds_cm": [
+    37.1,
+    56.33,
+    177.72
+   ],
+   "sha256": "f03f9b1c41a99519497227e7c70550c79e3d9a28542a8d1b8f9586f11c9a409e",
+   "bones": 163
+  },
+  "Morador3": {
+   "vertices": 20562,
+   "triangles": 31714,
+   "slots": [
+    "L00",
+    "L07",
+    "L09",
+    "L13",
+    "L14",
+    "L19",
+    "L23"
+   ],
+   "bounds_cm": [
+    39.26,
+    63.93,
+    179.04
+   ],
+   "sha256": "e2b6f23c55a1bb3a3715953f77d9a9911717e13f91ee9a85196bb7595169fb6b",
+   "bones": 163
+  },
+  "Morador4": {
+   "vertices": 16098,
+   "triangles": 27178,
+   "slots": [
+    "L03",
+    "L06",
+    "L09",
+    "L12",
+    "L13",
+    "L20"
+   ],
+   "bounds_cm": [
+    34.42,
+    56.56,
+    180.35
+   ],
+   "sha256": "95c5af487b080d169d001b9ee83c619c0ce0070cba80ca0bde6c7797a23ed97f",
+   "bones": 163
+  },
+  "Morador5": {
+   "vertices": 16398,
+   "triangles": 29196,
+   "slots": [
+    "L04",
+    "L09",
+    "L13",
+    "L17",
+    "L21",
+    "L24"
+   ],
+   "bounds_cm": [
+    37.95,
+    63.93,
+    177.77
+   ],
+   "sha256": "59282d63cdd8ac6b2fe51d3eece00027ffc8823c6377d60f23b00b6d97d0037d",
+   "bones": 163
+  },
+  "Morador6": {
+   "vertices": 15453,
+   "triangles": 27016,
+   "slots": [
+    "L05",
+    "L08",
+    "L09",
+    "L10",
+    "L13",
+    "L19"
+   ],
+   "bounds_cm": [
+    33.59,
+    56.59,
+    177.14
+   ],
+   "sha256": "23f946cce6e2d57eaa0c47bd7acfa17fe9d347aaebedb71541ae8230c0d4f3c8",
+   "bones": 163
+  }
+ },
+ "textures": {
+  "Cement_D.png": "35aecad73ed52e94b29d5ab7caf09c08f752bc9cda7df3942e4772db47df0105",
+  "Cement_M.png": "3c018e036ae02e0562b2dfa5f5c1f7325cda3ffaeed45cec786cddbfd0277dfc",
+  "Cement_N.png": "3e3f89393ba95f32801674e420e22ac3d9e8cb1a4433e96b8aeba2d06332e84e",
+  "L00_D.png": "13d094bddafa39616d07f7af4748f656f136e6ee127742b5b7afcf0f6db8dca8",
+  "L01_D.png": "9106bd49071395e5ed2536aa40a90f8df7e6eae354b1e7f616b8943f9102444b",
+  "L02_D.png": "b8cea9e58ec13c75be8f492f447d0d31c4f562b8527bf2e08a6cde4202b0c6fd",
+  "L03_D.png": "0abaa1fbcf050906808b605253734d995adff883006f74dc09cf196414a5bba7",
+  "L04_D.png": "8bbdce7110439016cf945d5a7673c5adb59ebed8aedf72c08d84a4f38cd53791",
+  "L05_D.png": "3438748fdc584c0867d4b98225a39dbeba02f9513252d921c0fa10b717bad9b8",
+  "L06_D.png": "f37e78d6791961d97929bbbee2ba8b53789b611b40c9c1556ba422dff1552e7d",
+  "L07_D.png": "2d3d4f7cffab8828e113f9b5f2e94e592915d0dc9405356b3ba229d0b66174b0",
+  "L08_D.png": "a1fd033d4bcf2d6c6860f8681def71e0f026da447bdf5ea1810bfdb55cbbeea4",
+  "L09_D.png": "e9cc5e6aa0a96f3242cd4b6056205b790cedc40a78816f667e264848763f9011",
+  "L10_D.png": "8817e36211f1fa8477ce394931ab6ab13bb33b60878cad44411939c3d3da0884",
+  "L11_D.png": "356503a2718632d96b3bcb91e2e8eaa8d5b1d91aa17c6f5f76e10f18b57be3ea",
+  "L12_D.png": "579c2524c5bf692a54a64c01ea3b4038d1c6c2d185703e963c0ee30628935534",
+  "L13_D.png": "6ad3ec85adbbae45f3911077e845a01a7ba288afb8d6803795d36ad4aab97854",
+  "L14_D.png": "1d2553fc5113cb6f0091488214ca66716e61dfdafa5192e8ff45275a1ae55625",
+  "L15_D.png": "2ab8df866d316ca7172d3c36bbf3f299fc9a621d259c524fc10b011b06c5c5bc",
+  "L16_D.png": "87b748891ede1d8cfc6100402fb6b01d96b649edaaa34e69bcab8eec6c6f5e0c",
+  "L17_D.png": "06cdfcaba8799548eb947753f64fdf4c86ea71fe61e760034bd9efa59cff2046",
+  "L18_D.png": "92e3cc10b82dbd34516c66ed5777f8ffbfdc89aa5d9619b611c95563d8fe47d3",
+  "L19_D.png": "8ff17e3eb3d7faebcf4c43f8db6ee1165cd6b2748bb518f406b83eb9c5aaa47c",
+  "L20_D.png": "08c16dd3a7ebd747d091a4ac8c6a02f03d9d5fe1fab26c1fb287375486e1f118",
+  "L21_D.png": "0ac31b3ad2c1635243a06dbd567fd49b4c5511d0403f14a4a603c42b77a0bc1d",
+  "L22_D.png": "e1a6f3d2bdb9c4939eb2746044a35265a1478b4e07726256b7f35050fc81d6f2",
+  "L23_D.png": "673bdefdf20c91a86e2d50dab5598bb6401a98e31bf983679d35b78d6ddbb354",
+  "L24_D.png": "ac9bcd9aa6aeac952bdf76e9c9ff61a3217589df1562f48fb3578e673b4c627b",
+  "L25_D.png": "ce769fd45052dd26b174cc5ea2ac627e95d742da846bb10ca83a711afbcde0b9",
+  "Pavers_D.png": "662c2fa0c0d99ffa0be8c0cbb560d9cd1b8f4c2e5bbf0df428cf1c9158b6de1b",
+  "Pavers_M.png": "74ecb1ca27c8b1ced89bdc3f9f6682f6aeaf6ff207f1c310ef2af29e659c5df6",
+  "Pavers_N.png": "a903c7e567026ec069f819204c1e058d4f532092949c111e300b96a5c2c92bd1",
+  "Plaster_D.png": "b6147b76dae153a41ce756dbf99782ee2a0560b161089b20c0e806123f67dbc7",
+  "Plaster_M.png": "9aafd65350d573c3f6566a377f27927b7399c00bc6955364d4fc53e7dd9557b7",
+  "Plaster_N.png": "ae5637e439fb53242283584ac449809b30ba6c750b978590f5ef4a0cb2b1c77d",
+  "Road_D.png": "e5240e4dd370b287f4e21430f34940c26f9eef79c38e7a4c7b7eef56235a4c52",
+  "Road_M.png": "c55ab5917d6e666acba5887e03b3dacaea21127aff6aff89a6a440ebbcdeb04c",
+  "Road_N.png": "0c6e290d4f3a6acfe851ad44e6b28c562464a4b4b6928910cbbefc9c8318b6de",
+  "Wood_D.png": "bb179f3af0412f6108e9a79ddc9a6642c2a67931355b230bb38447e53995d2ac",
+  "Wood_M.png": "bb0e12bf2829410f607581c8df60bc67bd5783c89727c38ab45b77feb15345d7",
+  "Wood_N.png": "cf79e6f1359f82cf7c785019661f770bf58d9fc9c393f5a106824572f0902973"
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "meshes": {
+  "Trapiche": {
+   "vertices": 16256,
+   "triangles": 31404,
+   "slots": [
+    "Oak",
+    "Graphite",
+    "Bronze",
+    "Aluminium",
+    "Warm",
+    "Rubber",
+    "Plate",
+    "Basalt",
+    "Ceramic",
+    "Stripe"
+   ],
+   "bounds_cm": [
+    568.9,
+    3257.9,
+    885.6
+   ],
+   "sha256": "936366ab44c289a0e13d8d3ac7e23c89bf7caad171b37ad7cca570ef723a7522"
+  },
+  "Coco": {
+   "vertices": 16056,
+   "triangles": 30232,
+   "slots": [
+    "Oak",
+    "Concrete",
+    "Ceramic",
+    "Basalt",
+    "Shoot",
+    "Plate",
+    "Bronze",
+    "Glass",
+    "Scarlet",
+    "Blue",
+    "Warm",
+    "Stripe",
+    "Graphite"
+   ],
+   "bounds_cm": [
+    678.4,
+    490.5,
+    456.1
+   ],
+   "sha256": "77831d88e6dfaa0b389753d8ee292b13d99c14a8b1cf2fca4512f38103418462"
+  },
+  "Gelo": {
+   "vertices": 15752,
+   "triangles": 29924,
+   "slots": [
+    "Oak",
+    "Concrete",
+    "Ceramic",
+    "Basalt",
+    "Shoot",
+    "Plate",
+    "Bronze",
+    "Glass",
+    "Scarlet",
+    "Warm",
+    "Stripe",
+    "Graphite"
+   ],
+   "bounds_cm": [
+    678.4,
+    490.5,
+    456.1
+   ],
+   "sha256": "630f2f848d8b09b28d75461e63977556a47fa493f4e938869d4e76e67d34f6b1"
+  }
+ },
+ "layout": [
+  [
+   "Trapiche",
+   2000,
+   1494.0,
+   0,
+   0,
+   1
+  ],
+  [
+   "Coco",
+   -3900,
+   2015.0,
+   -6.4,
+   0,
+   1
+  ],
+  [
+   "Gelo",
+   3900,
+   2015.0,
+   -6.4,
+   0,
+   1
+  ]
+ ]
+}
