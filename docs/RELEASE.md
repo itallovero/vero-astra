@@ -1,8 +1,11 @@
-# VERO CITY • Orla Tropical 1.1.0
+# VERO CITY • Maré Alta 1.2.0
 
-Experimento independente do VERO LABS. Explore a cidade costeira, dirija o Uno de escada vermelha, aceite quatro contratos e visite seis lojas. Há trânsito, pedestres, patrulhas fictícias, danos por contato e economia local. A direção é arcade e a arte é 3D estilizada. Novos modelos do Uno e do protagonista, fachadas com varandas, piso de ondas, quiosques e radar circular. No menu M, escolha Sprint da Ponte e cruze a largada ao volante. Você tem 38 segundos para passar por sete arcos. O melhor tempo é salvo junto com o progresso anterior. [Créditos dos modelos](https://github.com/itallovero/vero-astra/blob/v1.1.0/licenses/ART.txt).
+A última barca parte em 85 segundos. Abra **M**, selecione **Última barca** e use **E** a pé no balcão de Água de Coco, no quiosque ao norte e no píer. A entrega vale $1.200.
 
-- **Windows x64** — Extraia o ZIP portátil e execute `VERO-CITY.exe`, ou abra o instalador para copiar o jogo para a pasta de programas do usuário e criar o atalho no menu Iniciar. Requer OpenGL 3.3 e driver compatível. O executável e o instalador não têm assinatura digital. Verifique os hashes em `SHA256SUMS.txt`.
-- **Web** — Sirva a pasta extraída por HTTP, com `.wasm` em `application/wasm`. A página `play/` carrega o mesmo jogo em WebGL 2 com WebAssembly. Use um navegador moderno com aceleração gráfica e teclado e mouse.
-- **Controles** — F entra e sai. E interage. M abre contratos. P pausa. H mostra os controles. B inicia o benchmark. A gravação é local, sem sincronização.
-- **Limitações** — Mapa delimitado, simulação simplificada e cenários procedurais. Instalação e simulação verificadas em Windows Server 2022. Gráficos avaliados por software com Mesa e Chromium. A configuração automática para RTX 4060 de 8 GB e 16 GB de RAM prioriza Ultra com escala adaptativa. Não há validação de jogabilidade no Windows 10 ou 11, em GPU física ou de 60 FPS na RTX 4060. Veja [a comparação e os testes](https://github.com/itallovero/vero-astra/blob/v1.1.0/docs/tropical/README.md).
+- [Jogar no navegador](https://itallovero.github.io/vero-astra/play/) · [Vídeo de gameplay, 18 s](https://itallovero.github.io/vero-astra/demo.mp4) · [Comparar com 1.1.0](https://itallovero.github.io/vero-astra/#evolucao)
+- **Windows x64** · Para jogar sem instalar, extraia o ZIP portátil e abra `VERO-CITY.exe`. O instalador é por usuário. Os dois pacotes usam a versão de compatibilidade C++ com OpenGL 3.3 e não têm assinatura digital.
+- **Web** · O ZIP contém a página e o jogo WebGL 2. Extraia e abra `VERO-CITY-Jogar.html` para jogar offline em navegador com aceleração gráfica.
+- **Controles** · WASD para andar, Shift para correr, F para dirigir, C para trocar a câmera, H para ajuda, P para pausar.
+- **Novidades** · Sete moradores com roupas e rostos texturizados, movimentos ajustados às proporções do corpo, desvio entre pedestres, materiais de superfície com mapas de relevo, melhorias no Uno, no calçadão e no radar. O progresso local VC4 continua compatível.
+
+O [projeto em Unreal Engine 5.5](https://github.com/itallovero/vero-astra/tree/v1.2.0/unreal) segue em desenvolvimento. Os executáveis desta release são da linha de compatibilidade. A validação dos modelos no Blender e das regras em C++ não substitui a compilação e o teste no Unreal Editor. [Detalhes técnicos e limitações](https://github.com/itallovero/vero-astra/blob/v1.2.0/docs/mare/README.md).

@@ -1,22 +1,26 @@
 # VERO CITY · ASTRA
 
-**Orla Tropical 1.1.0** · Web e Windows compartilham a versão jogável. [O que mudou e como testar](docs/tropical/README.md)
+**Maré Alta 1.2.0** · Web e Windows de compatibilidade compartilham a versão jogável em C++. [O que mudou e como testar](docs/mare/README.md)
 
 **Reconstrução Desktop — V3 em desenvolvimento.** [Projeto Unreal Engine 5.5](unreal/README.md) · [Relatório e testes](docs/v3/README.md) · [Inspeções de geometria no Blender](docs/v3/VISUAL.md) · [Créditos](docs/v3/ATIVOS.md). Ainda não há build jogável da V3.
 
-## V2 · Orla Tropical
+## V2 · Maré Alta
+
+**Contrato novo** · M → Última barca. Use E a pé no balcão de Água de Coco, depois no quiosque ao norte e no píer. Você tem 85 s para receber $1.200. O mapa aponta a próxima parada.
+
+A versão [Orla Tropical 1.1.0](https://github.com/itallovero/vero-astra/releases/tag/v1.1.0) continua disponível.
 
 Uma cidade costeira brasileira para explorar a pé, a nado, de moto ou de carro. Você começa na Orla do Sol, ao lado do Uno branco com a escada vermelha. Entre com **F**, siga a avenida, experimente o cockpit com **C** e abra **M** para escolher uma das quatro rotas remuneradas. O Sprint da Ponte começa no arco próximo à Astra Motors. Passe por ele ao volante para iniciar a contagem de 38 segundos.
 
 ![Orla do Sol renderizada pelo jogo](site/hero.webp)
 
-[Jogar agora](https://itallovero.github.io/vero-astra/play/) · [Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Web.zip) · [Versão 1.1.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.1.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/tropical/README.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
+[Jogar agora](https://itallovero.github.io/vero-astra/play/) · [Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.2.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.2.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.2.0/VERO-CITY-Web.zip) · [Versão 1.2.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.2.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/mare/README.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
 
 Projeto experimental do VERO LABS. A primeira etapa seguiu a instrução inicial. A reconstrução gráfica foi solicitada em uma segunda intervenção e está identificada no histórico. O cenário é estilizado. O clipe percorre o jogo com entradas programadas e renderização quadro a quadro, sem áudio. Não serve de medição de desempenho.
 
 ## Como jogar
 
-- **Web** · Abra a [página oficial](https://itallovero.github.io/vero-astra/) e escolha **JOGAR NO NAVEGADOR**. A página e o jogo em `play/` têm caminhos relativos. O ZIP Web inclui o site completo para hospedagem estática.
+- **Web** · Abra a [página oficial](https://itallovero.github.io/vero-astra/) e escolha **JOGAR NO NAVEGADOR**. A página e o jogo em `play/` têm caminhos relativos. O ZIP Web inclui o site completo para hospedagem estática e o arquivo autônomo `VERO-CITY-Jogar.html` para uso offline.
 - **Windows 10 e 11 x64** · Execute o instalador por usuário ou extraia o ZIP portátil e abra `VERO-CITY.exe`. Os dois contêm o mesmo jogo nativo. O instalador cria o atalho no menu Iniciar. Não há assinatura digital. Confira a soma com `Get-FileHash .\VERO-CITY-Windows-x64-Setup.exe -Algorithm SHA256` e o arquivo da mesma release.
 - **Progresso** · Salvo no navegador por origem, em `vero-city.v4`, ou em `%LOCALAPPDATA%\VeroCity-v4.sav`. Salvar acontece durante o jogo, ao pausar e nas compras. Reiniciar pelo menu exige confirmação. Contratos em andamento, pessoas, trânsito, animações e alertas são temporários. Para desinstalar, remova a pasta `%LOCALAPPDATA%\Programs\VERO CITY` e o atalho. Isso preserva a partida.
 - **Hardware estimado** · Navegador moderno com WebGL 2 e WebAssembly ou Windows x64 com driver OpenGL 3.3. Use teclado e mouse, aceleração gráfica e pelo menos 4 GB de RAM. Recomenda-se 8 GB e GPU dedicada para Web. Para o desktop a referência é Ryzen 5 5600, RTX 4060 de 8 GB e 16 GB de RAM. Não houve validação de requisitos mínimos ou de 60 FPS nessa máquina.
@@ -38,9 +42,9 @@ No navegador clique na cena para capturar o ponteiro. Na avenida, procure as fac
 
 ## Arquitetura
 
-O mesmo motor C++17 alimenta as duas edições. A [simulação](src/game.hpp) separa estado, persistência e colisores das [malhas](src/vehicles.hpp). A [renderização](src/render.hpp) usa OpenGL 3.3 ou WebGL 2 com [GLSL](src/shaders.hpp), [quadras](src/world.hpp), [personagens](src/people.hpp), [tráfego costeiro](src/coast.hpp), [interface](src/ui.hpp) e [benchmark](src/play.hpp). GLFW cria a janela nativa. GLM fornece a matemática. Emscripten produz WebAssembly e JS. O Windows usa WinMM para áudio e DXGI para consultar memória de vídeo. As licenças de terceiros estão em [licenses](licenses/).
+O mesmo motor C++17 alimenta a Web e o executável de compatibilidade. A Desktop Edition V3 usa o projeto separado em Unreal Engine 5.5. A [simulação](src/game.hpp) separa estado, persistência e colisores das [malhas](src/vehicles.hpp). A [renderização](src/render.hpp) usa OpenGL 3.3 ou WebGL 2 com [GLSL](src/shaders.hpp), [quadras](src/world.hpp), [personagens](src/people.hpp), [tráfego costeiro](src/coast.hpp), [interface](src/ui.hpp) e [benchmark](src/play.hpp). GLFW cria a janela nativa. GLM fornece a matemática. Emscripten produz WebAssembly e JS. O Windows usa WinMM para áudio e DXGI para consultar memória de vídeo. As licenças de terceiros estão em [licenses](licenses/).
 
-| Diferença | Web Edition | Desktop Edition |
+| Diferença | Web Edition | Windows de compatibilidade |
 |---|---|---|
 | Execução | WebAssembly, WebGL 2 e Web Audio | PE x64, OpenGL, WinMM |
 | Perfis | Muito baixo, Baixo, Médio, Alto, Ultra | Low, Medium, High, Ultra, Extreme, Cinematic |

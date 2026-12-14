@@ -23,7 +23,7 @@ jobs:
         run: |
           for retry in {1..37}; do
             if curl --max-time 12 -fsSL "$VERO_URL" -o pagina.html && grep -q "JOGAR NO NAVEGADOR" pagina.html; then
-              if [ "$DOWNLOADS" != true ] || grep -q "releases/download/v1.1.0/VERO-CITY-Windows-x64-Setup.exe" pagina.html; then
+              if [ "$DOWNLOADS" != true ] || grep -q "releases/download/v1.2.0/VERO-CITY-Windows-x64-Setup.exe" pagina.html; then
                 break
               fi
             fi
@@ -45,7 +45,7 @@ jobs:
       - name: Conferir links, ZIPs e hashes dos downloads públicos
         if: inputs.downloads
         run: |
-          root=https://github.com/itallovero/vero-astra/releases/download/v1.1.0
+          root=https://github.com/itallovero/vero-astra/releases/download/v1.2.0
           grep -F "$root/VERO-CITY-Windows-x64-Setup.exe" pagina.html
           grep -F "$root/VERO-CITY-Windows-x64-Portable.zip" pagina.html
           for name in VERO-CITY-Web.zip VERO-CITY-Windows-x64-Portable.zip VERO-CITY-Windows-x64-Setup.exe SHA256SUMS.txt; do
