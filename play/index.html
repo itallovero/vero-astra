@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#090e17;color:#fff;font:16px system-ui;overflow:hidden}canvas{width:100vw;height:100vh;outline:0;display:block}aside{position:fixed;inset:0;display:grid;place-content:center;background:linear-gradient(#17172bb0,#080e1bea),url(../orla.webp) 50% / cover}aside[hidden]{display:none}b{font-size:clamp(45px,8vw,120px);font-style:italic;letter-spacing:-.07em;line-height:1}progress{display:block;width:100%;height:8px;accent-color:#c9fa60;margin:22px 0 8px}span{color:#c9fa60;font-size:12px;letter-spacing:.12em}p{max-width:560px}a{color:white}
 </style></head>
 <body><canvas id="canvas" tabindex="0" oncontextmenu="return false" aria-label="VERO CITY • jogo 3D"></canvas>
-<aside id="loading"><span>VERO LABS  /  WEB EDITION</span><b>VERO CITY</b><progress max="1" value="0"></progress><p>Carregando a cidade…</p></aside>
+<aside id="loading"><span>ORLA TROPICAL  /  1.1.0</span><b>VERO CITY</b><progress max="1" value="0"></progress><p>Carregando a cidade…</p></aside>
 <script>
 const canvas=document.querySelector('canvas'),load=document.querySelector('aside'),msg=load.querySelector('p')
 function progressVC(p){load.querySelector('progress').value=p;msg.textContent=(p<.66?'Baixando motor':p<.9?'Preparando bairros':'Renderizando a orla')+'   /   '+Math.round(100*p)+'%'}
@@ -16,20 +16,34 @@ function unlock(){
  const ctx=new AudioContext(),osc=ctx.createOscillator(),amp=ctx.createGain(),click=ctx.createOscillator(),fx=ctx.createGain()
  osc.type='triangle';click.type='sawtooth';click.frequency.value=73;amp.gain.value=fx.gain.value=0
  osc.connect(amp).connect(ctx.destination);click.connect(fx).connect(ctx.destination);osc.start();click.start()
- sound={ctx,osc,amp,fx}
+ const noise=ctx.createBufferSource(),wave=ctx.createBiquadFilter(),surf=ctx.createGain(),rain=ctx.createGain()
+ noise.buffer=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate)
+ const samples=noise.buffer.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ noise.loop=true
+ wave.type='lowpass'
+ wave.frequency.value=720
+ rain.gain.value=surf.gain.value=0
+ noise.connect(wave).connect(surf).connect(ctx.destination)
+ noise.connect(rain).connect(ctx.destination)
+ noise.start()
+ sound={ctx,osc,amp,fx,surf,rain}
 }
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
-window.citySound=(tone,v,e)=>{if(!sound)return;let {ctx,osc,amp,fx}=sound;osc.frequency.setTargetAtTime(tone,ctx.currentTime,.06);amp.gain.setTargetAtTime(v,ctx.currentTime,.08);fx.gain.setTargetAtTime(.045*e,ctx.currentTime,.02)}
+window.citySound=(tone,v,e,s,r)=>{if(!sound)return;let {ctx,osc,amp,fx,surf,rain}=sound;
+ surf.gain.setTargetAtTime(s,ctx.currentTime,.18)
+ rain.gain.setTargetAtTime(r,ctx.currentTime,.08)
+ osc.frequency.setTargetAtTime(tone,ctx.currentTime,.06);amp.gain.setTargetAtTime(v,ctx.currentTime,.08);fx.gain.setTargetAtTime(.045*e,ctx.currentTime,.02)}
 document.addEventListener("visibilitychange",()=>{if(sound)document.hidden?sound.ctx.suspend():sound.ctx.resume()})
 addEventListener('error',e=>fail('Falha no carregamento. '+e.message))
 var Module={canvas,onAbort:r=>fail(String(r)),printErr:console.error}
 async function start(){
  if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))return fail('Este navegador precisa de WebGL 2 e WebAssembly ativos')
- let pack=fetch('orla.bin');let r=await fetch('city.wasm');if(!r.ok)throw Error('HTTP '+r.status)
+ let pack=fetch('orla.bin?v=110');let r=await fetch('city.wasm?v=110');if(!r.ok)throw Error('HTTP '+r.status)
  let size=Number(r.headers.get('content-length')),stream=r.body.getReader(),all=[],n=0
  while(true){let {done,value}=await stream.read();if(done)break;all.push(value);n+=value.length;if(size)progressVC(.23*Math.min(1,n/size))}
  Module.wasmBinary=new Uint8Array(await new Blob(all).arrayBuffer())
- let data=await pack;if(!data.ok)throw Error("Falha nos modelos");window.meshPack=new Uint8Array(await data.arrayBuffer());progressVC(.65);let s=document.createElement('script');s.src='city.js';s.onerror=()=>fail('Erro ao abrir city.js');document.body.appendChild(s)
+ let data=await pack;if(!data.ok)throw Error("Falha nos modelos");window.meshPack=new Uint8Array(await data.arrayBuffer());progressVC(.65);let s=document.createElement('script');s.src='city.js?v=110';s.onerror=()=>fail('Erro ao abrir city.js');document.body.appendChild(s)
 }
 start().catch(e=>fail(e.message))
 </script></body></html>

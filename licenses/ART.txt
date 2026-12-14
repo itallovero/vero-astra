@@ -27,3 +27,10 @@ https://creativecommons.org/publicdomain/zero/1.0/
 As demais formas, animações procedurais e sons sintetizados são do
 projeto. Marcas mencionadas pertencem a seus titulares. Os créditos
 das bibliotecas e fontes ficam nos demais arquivos desta pasta.
+
+Orla Tropical 1.1.0
+O protagonista Viajante usa a base MakeHuman CC0 creditada acima, com
+roupas, cabelo e mochila do projeto. Os FBX de unreal/Art foram convertidos
+para a malha do jogo com dois pesos por vértice e 15 juntas. O Uno e suas
+peças móveis foram modelados para VERO CITY, sem CAD oficial, vínculo ou
+endosso do fabricante. As versões Web usam malhas reduzidas.
