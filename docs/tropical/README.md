@@ -48,3 +48,22 @@ As seis fachadas comerciais receberam andares com varandas e letreiros. Os andar
 O ambiente de desenvolvimento usou renderização por software no Linux. A suíte de simulação tem 50 verificações, inclusive um trajeto contínuo com direção e acelerador, em pista sem tráfego. O [log nativo](simulacao.txt) e o [log Windows via Wine](windows-wine.txt) registram o resultado. O teste de navegador cobre início, entrada no carro, câmera, movimento e persistência. O teste de distribuição confere o layout da página em duas larguras, o vídeo e a comparação.
 
 A configuração automática escolhe Ultra e resolução adaptativa para uma RTX 4060 identificada pelo driver, com pelo menos 7.500 MiB de vídeo e 14.200 MiB de RAM detectados. O jogo inicia em 1920 × 1080 sem bordas em monitores dessa resolução e em janela 1080p em monitores maiores nas duas dimensões. Um perfil manual salvo tem prioridade. Essa combinação é um alvo para o PC informado, sem medição em uma RTX 4060 física ou garantia de 60 FPS. A verificação de instalação em Windows Server pelo fluxo de publicação não mede desempenho gráfico no Windows 10 ou 11.
+
+## Distribuição verificada
+
+Em 13 de dezembro de 2026, às 21h49 de Brasília, o [fluxo de entrega](https://github.com/itallovero/vero-astra/actions/runs/49187259634) publicou a [v1.1.0](https://github.com/itallovero/vero-astra/releases/tag/v1.1.0), a partir de `5d5a275`. O Windows Server 2022 instalou o pacote, conferiu o atalho, comparou o executável com o ZIP e executou a simulação. A [implantação do Pages](https://github.com/itallovero/vero-astra/actions/runs/49187551135) usou `02a3914`.
+
+O acesso direto ao Pages pelo terminal de desenvolvimento retornou HTTP 403. A [verificação pública independente](https://github.com/itallovero/vero-astra/actions/runs/49187543064) passou às 21h50. O Chromium abriu a versão publicada, entrou no veículo, trocou a câmera, dirigiu e conferiu o progresso salvo. A página de distribuição passou nas duas larguras testadas, inclusive vídeo e comparação. O fluxo baixou os quatro arquivos, validou SHA-256 e testou a integridade dos dois ZIPs.
+
+| Arquivo oficial | Bytes |
+|---|---:|
+| [Instalador Windows x64](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Windows-x64-Setup.exe) | 9.655.808 |
+| [Portátil Windows x64](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Windows-x64-Portable.zip) | 3.975.877 |
+| [ZIP Web](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Web.zip) | 24.977.236 |
+| [SHA-256](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/SHA256SUMS.txt) | 283 |
+
+### Testes adicionais na nuvem
+
+- A instalação pelo Wine usou uma pasta de testes isolada. Após corrigir a falta de zlib1.dll no próprio Wine, o instalador criou o atalho, os executáveis coincidiram e o jogo produziu [esta captura](windows.webp). Não havia saída física de áudio para avaliar o som.
+- O [teste adicional do Chromium](../../tests/tropical.py) foi executado em uma cópia local da árvore publicada. Conferimos o [menu de contratos](mapa-sprint.jpg) e a [largada no Uno](sprint.jpg). Para testar o [quiosque](quiosque.jpg), o script posicionou o jogador no balcão por um save de teste. A vida passou de 60 para 85 e o saldo de 2800 para 2780. Os testes locais de seis lojas, natação, moto, clima, menu radial e reabertura offline também passaram.
+- O [benchmark](benchmark.txt) completou oito cenas em dois perfis de cada edição. As linhas trazem média, mínimo, média do 1% mais lento em FPS e tempo médio do quadro em milissegundos. Os testes usaram renderização por CPU, com execuções parcialmente simultâneas e poucas amostras nos perfis pesados. Os números documentam o teste do recurso. Eles não permitem comparar GPUs ou prever a taxa de quadros no computador do jogador.

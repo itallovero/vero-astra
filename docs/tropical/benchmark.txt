@@ -1,0 +1,43 @@
+Web • Chromium SwiftShader • Muito baixo e Alto
+BENCH Centro de dia    4.1   /   3.4   /   3.4   /   243.6   frames=13   537x302
+BENCH Orla à noite    3.6   /   1.9   /   1.9   /   278.0   frames=12   537x302
+BENCH Tráfego intenso    3.3   /   1.8   /   1.8   /   307.0   frames=10   537x302
+BENCH Alta velocidade    4.8   /   3.9   /   3.9   /   210.0   frames=15   537x302
+BENCH Impacto frontal    3.0   /   2.8   /   2.8   /   331.8   frames=10   537x302
+BENCH Calçadão    3.4   /   1.7   /   1.7   /   297.6   frames=11   537x302
+BENCH Chuva e reflexos    3.7   /   3.4   /   3.4   /   268.5   frames=12   537x302
+BENCH Astra Motors    3.0   /   2.4   /   2.4   /   334.2   frames=10   537x302
+BENCH Centro de dia    0.6   /   0.6   /   0.6   /   1609.6   frames=4   960x540
+BENCH Orla à noite    0.3   /   0.2   /   0.2   /   3521.9   frames=4   960x540
+BENCH Tráfego intenso    0.3   /   0.3   /   0.3   /   3424.7   frames=4   960x540
+BENCH Alta velocidade    0.3   /   0.2   /   0.2   /   2905.9   frames=4   960x540
+BENCH Impacto frontal    0.3   /   0.3   /   0.3   /   3081.7   frames=4   960x540
+BENCH Calçadão    0.6   /   0.3   /   0.3   /   1641.6   frames=4   960x540
+BENCH Chuva e reflexos    0.7   /   0.3   /   0.3   /   1519.6   frames=4   960x540
+BENCH Astra Motors    0.4   /   0.2   /   0.2   /   2548.5   frames=4   960x540
+
+Windows x64 • Wine e llvmpipe • Perfil 3
+GPU llvmpipe (LLVM 19.1.7, 256 bits) / 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1
+READY
+BENCH Centro de dia    1.6   /   0.6   /   0.6   /   614.8   frames=6   1280x720
+BENCH Orla à noite    1.7   /   1.4   /   1.4   /   600.0   frames=6   1280x720
+BENCH Tráfego intenso    1.5   /   1.3   /   1.3   /   665.2   frames=6   1280x720
+BENCH Alta velocidade    2.0   /   1.5   /   1.5   /   499.0   frames=7   1280x720
+BENCH Impacto frontal    2.4   /   1.9   /   1.9   /   424.0   frames=8   1280x720
+BENCH Calçadão    1.8   /   1.6   /   1.6   /   568.5   frames=6   1280x720
+BENCH Chuva e reflexos    1.9   /   1.5   /   1.5   /   537.5   frames=7   1280x720
+BENCH Astra Motors    2.5   /   1.9   /   1.9   /   402.7   frames=9   1280x720
+Working set peak 655.2 MiB, CPU 37.67%
+
+Windows x64 • Wine e llvmpipe • Perfil 0
+GPU llvmpipe (LLVM 19.1.7, 256 bits) / 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1
+READY
+BENCH Centro de dia    8.3   /   0.9   /   0.9   /   120.0   frames=28   716x403
+BENCH Orla à noite    8.3   /   2.6   /   2.6   /   120.0   frames=27   716x403
+BENCH Tráfego intenso    7.8   /   5.4   /   5.4   /   127.5   frames=25   716x403
+BENCH Alta velocidade    9.5   /   6.5   /   6.5   /   105.6   frames=30   716x403
+BENCH Impacto frontal    8.5   /   6.1   /   6.1   /   117.1   frames=27   716x403
+BENCH Calçadão    6.4   /   4.6   /   4.6   /   157.0   frames=20   716x403
+BENCH Chuva e reflexos    8.7   /   5.9   /   5.9   /   114.3   frames=27   716x403
+BENCH Astra Motors    8.7   /   5.3   /   5.3   /   115.2   frames=27   716x403
+Working set peak 373.4 MiB, CPU 29.12%
