@@ -7,6 +7,16 @@ import unreal as u
 BASE = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
 ART = BASE / "Art"
 DATA = json.loads((ART / "orla.json").read_text())
+MARE = ART / "Mare"
+EXTRA = json.loads((MARE / "mare.json").read_text())
+PORT = json.loads((MARE / "porto.json").read_text())
+SURFACES = {
+    "Asphalt": "Road",
+    "Basalt": "Pavers",
+    "Concrete": "Cement",
+    "Oak": "Wood",
+    "Ceramic": "Plaster",
+}
 ASSET = u.EditorAssetLibrary
 TOOLS = u.AssetToolsHelpers.get_asset_tools()
 GRAPH = u.MaterialEditingLibrary
@@ -51,6 +61,13 @@ def persist(obj):
 
 def texture(path):
     tex = task(path, "Detail")[0]
+    if path.stem.endswith("_D"):
+        setp(
+            tex, srgb=True, compression_settings=u.TextureCompressionSettings.TC_DEFAULT
+        )
+        persist(tex)
+        textures[path.stem] = tex
+        return
     kind = (
         u.TextureCompressionSettings.TC_NORMALMAP
         if path.stem.endswith("_N")
@@ -106,7 +123,36 @@ def make_material(name, spec):
     )
     rough = scalar(spec["roughness"])
     base = tint
-    if spec["tile"]:
+    layer = name in {"L" + str(i).zfill(2) for i in range(26)}
+    if layer or name in SURFACES:
+        tile = SURFACES.get(name, name)
+
+        def sample(suffix, kind):
+            return expr(
+                u.MaterialExpressionTextureSample,
+                texture=textures[tile + "_" + suffix],
+                sampler_type=getattr(u.MaterialSamplerType, "SAMPLERTYPE_" + kind),
+            )
+
+        albedo = sample("D", "COLOR")
+        base = multiply(tint, albedo, "RGB")
+        if layer:
+            setp(m, two_sided=True)
+            if name in ["L06", "L07", "L08", "L09", "L18", "L22", "L23", "L24", "L25"]:
+                setp(
+                    m, blend_mode=u.BlendMode.BLEND_MASKED, opacity_mask_clip_value=0.32
+                )
+                out(albedo, "OPACITY_MASK", "A")
+        else:
+            mask = sample("M", "MASKS")
+            normal = sample("N", "NORMAL")
+            out(mask, "AMBIENT_OCCLUSION", "R")
+            out(normal, "NORMAL", "RGB")
+            rough = multiply(scalar(1.0), mask, "G")
+            base = multiply(
+                albedo, scalar(0.52 if name in ("Asphalt", "Basalt") else 1.0)
+            )
+    elif spec["tile"]:
         tile = spec["tile"]
         uv = expr(
             u.MaterialExpressionTextureCoordinate,
@@ -152,10 +198,11 @@ def make_material(name, spec):
 
 
 def mesh(name, info):
-    file = ART / (name + ".fbx")
+    extra = name in EXTRA["meshes"]
+    file = (MARE if extra or name in PORT["meshes"] else ART) / (name + ".fbx")
     if hashlib.sha256(file.read_bytes()).hexdigest() != info["sha256"]:
         raise RuntimeError(file.name)
-    sk = name == "Viajante"
+    sk = name == "Viajante" or extra
     kind = (
         u.FBXImportType.FBXIT_SKELETAL_MESH if sk else u.FBXImportType.FBXIT_STATIC_MESH
     )
@@ -207,11 +254,13 @@ def mesh(name, info):
             animations = [
                 u.load_asset(p)
                 for p in ASSET.list_assets(ROOT + "Mesh")
-                if "Viajante" in p and isinstance(u.load_asset(p), u.AnimSequence)
+                if name in p and isinstance(u.load_asset(p), u.AnimSequence)
             ]
         if len(animations) != 1 or animations[0].get_play_length() < 4.98:
             raise RuntimeError("Incomplete motion")
-        if not ASSET.rename_loaded_asset(animations[0], ROOT + "Mesh/Movimento"):
+        if not ASSET.rename_loaded_asset(
+            animations[0], ROOT + "Mesh/Movimento" + (name[-1] if extra else "")
+        ):
             raise RuntimeError("Movimento")
         slots = obj.get_editor_property("materials")
     else:
@@ -225,6 +274,9 @@ def mesh(name, info):
             "Mirante",
             "Solar",
             "Coqueiro",
+            "Coco",
+            "Gelo",
+            "Trapiche",
         ]:
             body = obj.get_editor_property("body_setup")
             setp(
@@ -270,7 +322,7 @@ def landscape():
     if not LEVEL.new_level(WORLD):
         raise RuntimeError("Cannot create Orla map")
     spawn(u.PlayerStart, (-5115, 832, 110))
-    for name, x, y, z, yaw, scale in DATA["layout"]:
+    for name, x, y, z, yaw, scale in DATA["layout"] + PORT["layout"]:
         ob = spawn(u.StaticMeshActor, (x, y, z), yaw)
         ob.set_actor_label(name)
         ob.set_folder_path("Avenida/" + name)
@@ -336,6 +388,23 @@ def run():
         raise RuntimeError(
             "Keep existing work. Use a clean checkout to generate /Game/Orla."
         )
+    for filename, digest in EXTRA["textures"].items():
+        path = MARE / filename
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise RuntimeError(filename)
+        texture(path)
+    for i in range(26):
+        make_material(
+            f"L{i:02d}",
+            dict(
+                color=[1.0, 1.0, 1.0],
+                roughness=0.52 if i < 6 else 0.74,
+                metallic=0,
+                emission=0,
+                opacity=1,
+                tile="",
+            ),
+        )
     for path in sorted(ART.glob("*.png")):
         texture(path)
     audio = task(ART / "Motor.wav", "Audio")[0]
@@ -344,6 +413,10 @@ def run():
     for name, spec in DATA["materials"].items():
         make_material(name, spec)
     for name, info in DATA["meshes"].items():
+        mesh(name, info)
+    for name, info in EXTRA["meshes"].items():
+        mesh(name, info)
+    for name, info in PORT["meshes"].items():
         mesh(name, info)
     landscape()
     if not ASSET.does_asset_exist(WORLD):

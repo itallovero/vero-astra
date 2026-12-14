@@ -276,6 +276,24 @@ void touringHatch(Mesh &b, const Car &car, float door, bool inside) {
         }
     }
     part(0, base);
+    // Enamel registration plate with a blue header, fasteners and a rubber surround.
+    for (float edge : {-1.f, 1.f}) {
+        V pos(0, .35, 1.9f * edge);
+        b.box(pos, {.467, .151, .013}, ink, TIRE);
+        b.box(pos + Z * (.008f * edge), {.453, .14, .011}, white);
+        b.box(pos + Z * (.016f * edge) + Y * .051f, {.454, .035, .007}, rgb(0x1451a4), PAINT);
+        b.label("VERO", pos + Z * (.021f * edge) + Y * .05f, .026, white, INK, X * edge);
+        b.label("AST 7M42", pos + Z * (.016f * edge) - Y * .015f, .078, ink, INK, X * edge);
+        for (float side : {-1.f, 1.f})
+            b.ball(pos + Z * (.017f * edge) + X * (.206f * side), V(.008f), silver, METAL, 6, 4);
+    }
+    b.box({0, .908, 1.782}, {.255, .027, .015}, red, PAINT);
+    b.label("V E R O", {0, .798, 1.816}, .042, white, INK);
+    // Moulded side stripe and lock.
+    for (float s : {-1.f, 1.f}) {
+        b.box({s * .787f, .551f, .897f}, {.016, .052, 1.44}, ink, TIRE);
+        b.ball({s * .773f, .717f, .71f}, {.023, .021, .036}, silver, METAL, 8, 4);
+    }
     b.box({0, .798, 1.792}, {.855, .053, .028}, ink);
     b.label("UNO", {-.41, .756, 1.806}, .082, silver, INK);
     b.label("1.5 R", {.414, .756, 1.806}, .057, silver, INK);

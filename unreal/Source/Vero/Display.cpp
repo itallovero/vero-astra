@@ -62,7 +62,7 @@ void AViajante::Settings() {
     for (auto &Tree : Palms)
         Tree->SetCullDistance(3500.f + Quality[6] * 4400.f);
     for (int i = 0; i < Crowd.Num(); ++i)
-        Crowd[i]->SetVisibility(i < 2 + Quality[9] * 4);
+        Crowd[i]->SetVisibility(i >= 18 || i < 2 + Quality[9] * 4);
     for (int i = 4; i < Cars.Num(); ++i) {
         bool Active = i - 4 < (Quality[10] * 6 + 3) / 4;
         auto *VehicleActor = Cars[i].Get();
@@ -94,7 +94,25 @@ void AOrlaHUD::DrawHUD() {
           68, 81, 1.12, Snow);
     if (Player->State.heat > 0)
         Write(TEXT("VEÍCULO NÃO REGISTRADO"), 47, 125, 1.1, FLinearColor(1, .24, .13));
-    if (Player->State.job)
+    if (Player->State.FerryActive()) {
+        int StopIndex = Player->State.job - 3;
+        const TCHAR *Labels[] = {TEXT("ÁGUA DE COCO"), TEXT("GELO"), TEXT("PÍER")};
+        const auto &Target = Orla::FerryRoute[StopIndex];
+        FVector Location = Player->GetActorLocation();
+        FVector Screen = Project(FVector(Target.x, Target.y, Target.z + 247));
+        float MarkerX = static_cast<float>(Screen.X / S);
+        float MarkerY = static_cast<float>(Screen.Y / S);
+        if (Screen.Z > 0 && MarkerX > 24 && MarkerX < W - 24 && MarkerY > 24 && MarkerY < H - 24) {
+            Box(MarkerX - 5, MarkerY - 5, 10, 10, Lime);
+        }
+        Box(47, 159, 370, 61, Ink);
+        Write(FString::Printf(TEXT("%d/3    %s    %.0f m    %.0f s"), StopIndex + 1, Labels[StopIndex],
+                              Player->State.Range(Location.X, Location.Y) / 100., Player->State.remaining),
+              59, 165, 1.08, Snow);
+        Write(TEXT("M    Cancelar contrato"), 59, 190, 1.f, Lime);
+    } else if (!Player->State.job) {
+        Write(TEXT("M    Última barca   + $1200"), 47, 159, 1.05, Lime);
+    } else
         Write(FString::Printf(TEXT("%s    %.0f s"),
                               Player->State.job == 1 ? TEXT("VERO MOTORS") : TEXT("GARAGEM SOL"),
                               Player->State.remaining),

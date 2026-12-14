@@ -7,3 +7,5 @@ WASD e mouse para mover, Shift para correr, Espaço para saltar ou frear.
 F para entrar e sair com o carro parado, C para alternar a câmera, R para recuperar.
 G e setas controlam a qualidade. E interage, Q e 1 a 3 escolhem um item.
 Use F5 para salvar. O progresso local da V3 é separado do VC4.
+
+M inicia ou cancela Última barca. Use E a pé nos dois quiosques e no píer em até 85 segundos.

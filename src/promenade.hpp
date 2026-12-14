@@ -115,15 +115,15 @@ void barraca(Mesh &b, float z, int i) {
     V wood = rgb(0x87412b), cream = rgb(0xffefd6), p(20.23, .045, z);
     b.box(p + Y * .56f, {3.1, 1.12, 5.66}, color);
     wall(p.x, z, 3.33, 5.9);
-    b.box(p + Y * 1.17f, {3.67, .16, 6.12}, wood);
+    b.box(p + Y * 1.17f, {3.67, .16, 6.12}, wood,TIMBER);
     b.box(p + Y * 1.26f, {3.69, .05, 6.15}, cream);
-    b.box(p + X * 1.48f + Y * 1.88f, {.27, 2.84, 5.62}, wood);
+    b.box(p + X * 1.48f + Y * 1.88f, {.27, 2.84, 5.62}, wood,TIMBER);
     for (int k = -11; k <= 11; k++) {
         b.box(p + V(-1.55, .57, k * .235f), {.08, 1.11, .18}, color * 1.22f);
         b.box(p + V(1.3, 2.22, k * .235f), {.11, 1.91, .19}, rgb(0xd7964e));
     }
     for (float s : {-1.f, 1.f}) {
-        b.rod(p + V(-1.46, 0, s * 2.76f), p + V(-1.46, 3.29, s * 2.76f), .126, wood);
+        b.rod(p + V(-1.46, 0, s * 2.76f), p + V(-1.46, 3.29, s * 2.76f), .126, wood,TIMBER);
         b.box(p + V(1.06, 2.2, s * 1.46f), {.1, 1.49, 2.3}, ink);
         b.box(p + V(1.11, 1.44, s * 1.46f), {.42, .1, 2.39}, cream);
         for (int j = 0; j < 8; j++)

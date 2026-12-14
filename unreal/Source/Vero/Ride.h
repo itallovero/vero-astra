@@ -33,6 +33,11 @@ inline int Region(double x, double y, double z) {
 inline double Severity(double normalImpulse, double speed, double mass) {
     return std::clamp((normalImpulse / mass - .8) * .027 + std::max(0., speed - 3.) * .0006, 0., .55);
 }
+// Positions in centimetres in the cooked UE level. The web city has a longer shoreline.
+struct Stop {
+    double x, y, z;
+};
+inline constexpr Stop FerryRoute[3] = {{-3900, 1740, 0}, {3900, 1740, 0}, {2000, 3830, 36}};
 struct Progress {
     int cash = 2800;
     int owned = 1;
@@ -60,6 +65,30 @@ struct Progress {
         remaining = std::max(0., remaining - dt);
         if (!remaining)
             job = 0;
+    }
+    bool FerryActive() const { return job >= 3 && job <= 5; }
+    bool StartFerry() {
+        if (job != 0)
+            return false;
+        job = 3;
+        remaining = 85;
+        return true;
+    }
+    double Range(double x, double y) const {
+        if (!FerryActive())
+            return -1.;
+        const auto &spot = FerryRoute[job - 3];
+        return std::hypot(spot.x - x, spot.y - y);
+    }
+    bool Exchange(double x, double y, bool aboard) {
+        if (aboard || !FerryActive() || remaining <= 0 || Range(x, y) > 265.)
+            return false;
+        if (++job == 6) {
+            cash += 1200;
+            job = 0;
+            remaining = 0;
+        }
+        return true;
     }
     bool Delivery(bool atShop, bool atGarage, bool aboard) {
         if (job == 0 && atGarage) {

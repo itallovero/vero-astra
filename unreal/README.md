@@ -1,6 +1,10 @@
 # VERO CITY · projeto Desktop da Orla
 
-**Fonte de desenvolvimento para UE 5.5.x. Ainda sem build verificada.** O alvo escolhido é 5.5.4 para Windows x64. A última versão jogável permanece na [release 1.0.0 da V2](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0). Consulte o [relatório da etapa](../docs/v3/README.md), a [auditoria](../docs/v3/AUDITORIA.md) e as [licenças](../docs/v3/ATIVOS.md).
+**Fonte de desenvolvimento para UE 5.5.x. Ainda sem build verificada.** O alvo escolhido é 5.5.4 para Windows x64. A [versão de compatibilidade 1.2.0](https://github.com/itallovero/vero-astra/releases/tag/v1.2.0) usa OpenGL. Consulte o [relatório da etapa](../docs/v3/README.md), a [auditoria](../docs/v3/AUDITORIA.md) e as [licenças](../docs/v3/ATIVOS.md).
+
+## Maré Alta
+
+O importador agora espera 31 FBX. Os [arquivos adicionais](Art/Mare) incluem moradores com esqueletos individuais, 41 texturas, dois quiosques e um trapiche. Use uma cópia limpa na primeira importação desta revisão. O nível gerado anteriormente não inclui esses objetos. **M** inicia ou cancela a missão Última barca. **E** retira o pedido e o gelo e entrega no píer. O mapa da Unreal tem uma geometria própria e o trapiche fica entre os dois quiosques. As instruções de [regeneração e validação](../docs/mare/README.md) incluem Blender e os limites do teste fora da engine.
 
 ## Estrutura
 

@@ -23,8 +23,11 @@ const Job jobs[] = {
     {"Sprint da Ponte",
      1300,
      38,
-     {{3, 23}, {3, -61}, {-3, -147}, {3, -216}, {-3, -316}, {3, -425}, {3, -502}, {3, -570}}}};
-constexpr int sprint = 3;
+     {{3, 23}, {3, -61}, {-3, -147}, {3, -216}, {-3, -316}, {3, -425}, {3, -502}, {3, -570}}},
+    {"Última barca", 1200, 85, {{17.14, 39}, {17.14, -39}, {38.5, -109}}}};
+constexpr int sprint = 3, ferry = 4;
+const char *delivery[] = {"Retirar o pedido", "Buscar o gelo", "Entregar à tripulação"};
+const char *stops[] = {"Água de Coco", "Quiosque ao norte", "Píer da roda-gigante"};
 const vector<string> equipment = {"Pulso", "Escudo", "Kit médico", "Turbo"};
 struct Game {
     P p{8.32, 51.15}, start = p;
@@ -135,10 +138,16 @@ struct Game {
                 return true;
         return false;
     }
+    bool handoff() const {
+        return job == ferry && stage >= 0 && stage < 3 && driving < 0 && !transition && jump < .1f &&
+               length(p - jobs[ferry].route[stage]) < 2.7f;
+    }
     string prompt() {
         int i = nearby(), c = nearCar();
         if (transition)
             return "";
+        if (handoff())
+            return string("[E]   ") + delivery[stage];
         if (besideKiosk())
             return hp < 100 ? "[E]   Lanche   $20   +25 de vida" : "[E]   Quiosque";
         if (i >= 0)
@@ -231,8 +240,9 @@ struct Game {
         stage = 0;
         timer = jobs[i].time;
         panel(Play);
-        say(i == sprint ? "Passe pelo primeiro arco de carro ou moto para largar"
-                        : jobs[i].name + "   /   siga os arcos amarelos");
+        say(i == ferry    ? "Lia   /   A barca sai em breve! Busque o pedido na Água de Coco."
+            : i == sprint ? "Passe pelo primeiro arco de carro ou moto para largar"
+                          : jobs[i].name + "   /   siga os arcos amarelos");
     }
     vector<pair<string, int>> goods() {
         switch (shop) {
@@ -503,6 +513,22 @@ struct Game {
             }
         }
         if (hit('E')) {
+            if (handoff()) {
+                action = .52f;
+                spark(pos(p, 1), 17, aqua);
+                if (++stage == 1)
+                    say("Lia   /   Pegue gelo no próximo quiosque, ao norte.", 3.35f);
+                else if (stage == 2)
+                    say("Lia   /   O Davi está no píer. Procure a roda-gigante!", 3.35f);
+                else {
+                    job = -1;
+                    money += jobs[ferry].prize;
+                    completed++;
+                    say("Davi   /   Chegou a tempo! Valeu!      +$1200", 4);
+                    save();
+                }
+                return;
+            }
             shop = nearby();
             if (besideKiosk()) {
                 if (hp >= 100)
@@ -736,11 +762,29 @@ struct Game {
                 speed *= .48f;
                 w.p.x += copysignf(.94f, w.p.x - p.x) * dt;
             }
+            if (w.panic <= 0 && !pause && d < 42.f) {
+                // Look one stride ahead, pass on the right and match a slower walker.
+                float avoid = 0;
+                for (int k = 0; k < people; k++) {
+                    if (i == k)
+                        continue;
+                    auto &other = crowd[k];
+                    P gap = other.p - w.p;
+                    float ahead = dot(gap, dir(w.a)), side = dot(gap, rightOf(w.a));
+                    if (ahead <= 0 || ahead > 2.4f || abs(side) > .84f)
+                        continue;
+                    float urgency = (1 - ahead / 2.4f) * (1 - abs(side) / .84f);
+                    avoid += (side > .06 ? -1 : 1) * urgency * 1.9f;
+                    if (ahead < 1.15f && abs(side) < .56f)
+                        speed *= .64f;
+                }
+                w.a += clamp(avoid, -.72f, .72f);
+            }
             w.gait = stepTo(w.gait, min(1.f, speed * .397f), dt * 3.4f);
             if (pause && w.panic <= 0)
                 w.a += .53f * sinf(time * 1.31f + i);
             w.p += dir(w.a) * (speed * dt);
-            w.phase += speed * dt * 4.1f;
+            w.phase += dt * speed / max(.12f, w.gait * (w.gait > .75f ? .58f : .5f));
             constrain(w.p, .24);
             w.p.x = min(29.f, w.p.x);
             if (d < 1.53f && driving >= 0 && ride().kmh() > 24) {
@@ -814,7 +858,7 @@ struct Game {
                           : crouch > .2             ? 1.45f
                           : run                     ? 6.9f
                           : down(GLFW_KEY_LEFT_ALT) ? 1.74f
-                                                    : 3.58f;
+                                                    : 2.47f;
             if (length(move) > .1 || down(' '))
                 restOnBench = false;
             if (inWater)
@@ -822,9 +866,9 @@ struct Game {
             if (length(move) > .1) {
                 p += normalize(move) * dt * speed;
                 face += wrap(heading(move) - face) * min(1.f, dt * 14);
-                phase += dt * (inWater ? 1.9f : run ? 12 : speed > 2 ? 8 : 4.35f);
+                phase += dt * (inWater ? 1.9f : run ? 12.32f : speed > 2 ? 8.03f : 6.02f);
             }
-            stride = stepTo(stride, length(move) > .1 ? (run ? 1 : .71f) : 0.f, dt * 6);
+            stride = stepTo(stride, length(move) > .1 ? (run ? 1 : .62f) : 0.f, dt * 6);
             if (down(' ') && !inWater && crouch < .5f && jump <= 0)
                 vy = 5.3;
             vy -= 14.5f * dt;
@@ -882,9 +926,10 @@ struct Game {
             if (timer < 0) {
                 job = -1;
                 say("Tempo esgotado. Use M para tentar de novo.");
-            } else if (job == sprint ? (driving >= 0 && abs(p.x - task.route[stage].x) < 2.94f &&
-                                        abs(p.y - task.route[stage].y) < 2.25f)
-                                     : length(p - task.route[stage]) < 7) {
+            } else if (job != ferry &&
+                       (job == sprint ? (driving >= 0 && abs(p.x - task.route[stage].x) < 2.94f &&
+                                         abs(p.y - task.route[stage].y) < 2.25f)
+                                      : length(p - task.route[stage]) < 7)) {
                 if (job == sprint && stage == 0)
                     say("Valendo! Alterne as faixas até a ponte.", 1.7);
                 spark(pos(p, 1), 38, gold);

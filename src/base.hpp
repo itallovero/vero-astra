@@ -143,7 +143,10 @@ enum Mat {
     JEANS,
     WINDOW,
     MARK,
-    SUNSET
+    SUNSET,
+    TIMBER = 24,
+    CONCRETE,
+    BRICK
 };
 struct Vertex {
     V p, n, c;

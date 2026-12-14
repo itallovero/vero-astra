@@ -127,7 +127,7 @@ void drawGame() {
                w.stun > 0    ? 0
                : w.panic > 0 ? 1
                              : w.gait,
-               w.id, 0, 0, w.stun > 0 ? 1 : 0, d < 13, w.fall);
+               w.id, 0, 0, w.stun > 0 && w.stun < 3 ? 1 : 0, d < 13, w.fall);
     }
     for (int i = 0; i < 6; i++)
         if (length(g.p - P(-26, shops[i].z)) < 40)
@@ -139,7 +139,26 @@ void drawGame() {
     }
     for (auto &a : g.particles)
         b.rod(a.p, a.p + a.v * .044f, .018, a.c, LIT, 4);
-    if (g.job >= 0) {
+    if (g.job == ferry) {
+        P target = jobs[ferry].route[g.stage];
+        V pivot = pos(target, surface(target));
+        V beacon = pivot + Y * (2.53f + .096f * sinf(g.time * 3.f));
+        for (float axis : {-1.f, 1.f})
+            b.rod(beacon, beacon + Y * .26f + pos(rightOf(g.yaw)) * axis * .228f, .043,
+                  g.handoff() ? aqua : gold, LIT);
+        P crew = jobs[ferry].route[2] + P(1.29, 0);
+        if (length(g.p - crew) < 61) {
+            person(b, crew, heading(g.p - crew), 0, 0, 5, 0, 0, .21f + .13f * sinf(g.time));
+            V dock = pos(crew, surface(crew));
+            b.plane(dock + Y * .028f, X * .49f, -Z * .48f, ink, 21);
+            for (int k = 0; k < 3; k++) {
+                V crate = dock + V(k % 2 * .63f, .191f + .382f * (k / 2), -1.04);
+                b.box(crate, {.586, .38, .372}, rgb(0x246579));
+                b.box(crate + Y * .16f, {.611, .091, .394}, white);
+                b.label("MARÉ", crate + Z * .19f, .098, white, INK);
+            }
+        }
+    } else if (g.job >= 0) {
         V p = pos(jobs[g.job].route[g.stage]);
         float span = g.job == sprint ? 3.05f : 4.f;
         if (g.job == sprint) {

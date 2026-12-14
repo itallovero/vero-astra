@@ -45,8 +45,9 @@ if ($LASTEXITCODE) { throw 'UBT Editor failed.' }
 if (!$ReuseContent) {
     $Log = Join-Path $Out 'Import.log'
     & $Editor $Project "-ExecutePythonScript=$Automation" -unattended -NoP4 -nosplash -NoSound "-abslog=$Log"
-    if ($LASTEXITCODE -or !(Select-String -Path $Log -SimpleMatch 'ORLA_IMPORT_OK 21')) { throw 'Import failed.' }
+    if ($LASTEXITCODE -or !(Select-String -Path $Log -SimpleMatch 'ORLA_IMPORT_OK 31')) { throw 'Import failed.' }
 }
+if (!(Test-Path "$Here\Content\Orla\Mesh\Morador6.uasset") -or !(Test-Path "$Here\Content\Orla\Mesh\Trapiche.uasset")) { throw 'Missing Maré Alta cast. Use a clean checkout without -ReuseContent.' }
 if (!(Test-Path $GameMap)) { throw 'Orla map missing.' }
 & $Uat BuildCookRun "-project=$Project" -NoP4 -unattended -platform=Win64 "-clientconfig=$Configuration" -build -cook -map=/Game/Orla/Orla -stage -pak -iostore -compressed -archive "-archivedirectory=$Out" -prereqs -utf8output
 if ($LASTEXITCODE) { throw 'UAT failed.' }

@@ -93,6 +93,7 @@ in vec2 tex;
 flat in int id;
 out vec4 frag;
 uniform sampler2D mirrorTex,font,depthTex;
+uniform sampler2DArray wardrobe,materials;
 uniform vec3 eye;
 uniform vec2 pixels;
 uniform mat4 lightVP;
@@ -135,8 +136,43 @@ void main(){
    n=normalize(n-clamp(bump,vec3(-20.),vec3(20.))*(id==4?.009:.004));
    R=reflect(-V,n);
  }
+ // Orthogonal projections in metres. NormalGL's second axis points up the image.
+ vec2 ux=dFdx(coord),uy=dFdy(coord);
+ bool topPlane=abs(N.y)>.65;
+ bool sidePlane=!topPlane && abs(N.x)>.65;
+ float roughness=.78;
+ vec3 albedoFactor=vec3(1.);
+ int layer=id==4?0:(id==0 && P.x< -8. && P.y>.15)?3:
+           (id==25||id==5)?6:id==24?9:id==26?12:-1;
+ if(layer>=0 && dis<91.){
+    float scale=layer==0?.257:layer==3?.37:layer==9?.585:.46;
+    vec2 st=coord*scale;
+    vec2 gx=ux*scale,gy=uy*scale;
+    vec3 tint=textureGrad(materials,vec3(st,float(layer)),gx,gy).rgb;
+    vec3 normal=textureGrad(materials,vec3(st,float(layer+1)),gx,gy).rgb*2.-1.;
+    vec3 arm=textureGrad(materials,vec3(st,float(layer+2)),gx,gy).rgb;
+    float ao=layer==0?1.:arm.r;
+    float fade=1.-smoothstep(47.,90.,dis);
+    roughness=mix(.78,arm.g,fade);
+    vec3 bump=topPlane?vec3(normal.x,0.,-normal.y):
+               sidePlane?vec3(0.,-normal.y,normal.x):vec3(normal.x,-normal.y,0.);
+    n=normalize(n+fade*bump*(layer==0?(.29-.22*wet):.73));
+    R=reflect(-V,n);
+    albedoFactor=mix(vec3(1.),(layer==0?2.15:layer==3?1.92:2.61)*tint*(.46+.54*ao),fade);
+    c*=albedoFactor;
+ }
  if(id==21){
    float a=1.-smoothstep(.18,.5,length(tex-.5));frag=vec4(.025,.025,.04,a*.72);return;
+ }
+ else if(id>=30){
+    vec4 sampleC=texture(wardrobe,vec3(tex,float(id-30)));
+    if(sampleC.a<.32)discard;
+    c*=sampleC.rgb;
+    if(id<36){
+       bool dark=(id==31||id==33);
+       c*=dark?vec3(1.17,1.123,1.11):vec3(.91,.841,.79);
+    }
+    if(id==46 && C.b<.98 && sampleC.b>sampleC.r*1.12)c=sampleC.rgb*.9;
  }
  else if(id==22){lit=1.;c=mod(floor(clockT/8.),2.)==1.?vec3(.1,1.,.66):vec3(1.,.08,.07);}
  else if(id==8||id==13){
@@ -167,7 +203,7 @@ void main(){
   vec2 a=P.xz;
   float t=sea?clockT:0.;
   float pools=noise(a*.58);
-  float slick=sea?.85:wet*smoothstep(.21,.72,pools+.12*detail);
+  float slick=sea?.85:wet*smoothstep(.29,.77,pools+.1*detail+.21*(.75-roughness));
   float grit=texture(grain,a*.042).g;
   if(!sea){
    c*=.77+grit*.22+detail*.38+pools*.25;
@@ -202,7 +238,7 @@ void main(){
    }
   }
   float fres=pow(1.-abs(n.y*V.y),3.);
-  float reflectivity=sea?.055+.79*pow(1.-max(.0,dot(n,V)),3.8):(.06+.48*slick)*(.4+.6*fres);
+  float reflectivity=sea?.055+.79*pow(1.-max(.0,dot(n,V)),3.8):(.027+.51*slick)*(.4+.6*fres);
   c=mix(c,refl,reflectivity);
   if(sea)c+=daylight*vec3(1.,.75,.35)*pow(max(0.,dot(R,sun)),330.)*2.7;
   vec2 ds=P.xz-headlights.xy;
@@ -227,8 +263,9 @@ void main(){
     float stripe=smoothstep(-.03,.14,cos(phase));
     if(P.x<8.51 || P.x>14.94)stripe=0.;
     if(abs(P.x-8.36)<.073||abs(P.x-15.07)<.08)stripe=1.;
-    vec3 rock=mix(vec3(.93,.85,.71),vec3(.119,.153,.202),stripe);
-    rock*=.85+.3*stone+.18*detail;
+    vec3 rock=mix(vec3(.832,.829,.789),vec3(.188,.205,.22),stripe);
+    rock*=.815+.29*stone+.12*detail;
+    rock*=mix(vec3(1.),albedoFactor,.63);
     rock*=mix(.73+.27*line,1.,smoothstep(3.,10.,dis));
     if(P.x>16.2&&P.x<17.91) {
       rock=vec3(.76,.254,.186)*(.95+.28*detail);
@@ -259,6 +296,18 @@ void main(){
    env+=step(.91,noise(floor(az*31.)))*vec3(.7,.51,.29);
   }
   env*=smoothstep(-.48,.06,R.y)*.87+.13;
+  if((id==1||id==2||id==3||id==23)&&abs(P.x)<13.&&R.x<-.025){
+    // Project a reflected view ray onto the hotel frontage across the avenue.
+    vec2 hit=P.zy+R.zy*((-12.-P.x)/R.x);
+    float bay=floor(hit.x/18.);
+    float floors=4.+floor(noise(vec2(bay,3.))*11.);
+    vec2 pane=fract(hit/vec2(2.73,3.06));
+    float windows=smoothstep(.22,.27,pane.x)*smoothstep(.28,.33,pane.y);
+    vec3 wall=mix(vec3(.38,.294,.26),vec3(.135,.161,.21),windows);
+    wall+=vec3(.112,.094,.06)*smoothstep(.88,.93,pane.y);
+    wall+=windows*vec3(.52,.335,.195)*step(.79,noise(floor(hit/vec2(2.73,3.06))));
+    env=mix(env,wall,(1.-smoothstep(floors-1.,floors,hit.y/3.06))*smoothstep(.0,3.,hit.y)*.84);
+  }
   if(id==3) {
    float lamps=step(.93,noise(floor(az*21.)));
    env+=lamps*vec3(.18,.113,.052)*smoothstep(-.1,.12,R.y);
@@ -276,6 +325,13 @@ void main(){
   vec3 spec=D*F/(4.*mix(ndv,1.,k)*mix(ndl,1.,k));
   col+=min(vec3(2.1),spec)*sunColor*direct;
  }
+ if(layer>=0){
+   float a=clamp(roughness-((id==4||id==5)?.31*wet:.0),.17,1.);
+   vec3 h=normalize(sun+V);
+   float ndh=clamp(dot(n,h),0.,1.);
+   float gleam=pow(ndh,4./(a*a))*(1.-a)*direct;
+   col+=sunColor*(gleam*.38+.033*daylight*pow(1.-max(dot(n,V),0.),4.));
+ }
  if(P.x< -11.7&&P.x> -30.&&P.y<5.45&& (abs(abs(P.z)-39.)<24.||abs(P.z-121.)<24.)){
    float zone=mod(abs(P.z),26.)-13.;
    float stripe=exp(-.32*abs(abs(zone)-8.));
@@ -287,6 +343,14 @@ void main(){
     float d=length(vec2(P.x+10.5, max(0.,abs(k-(k<39.?26.:52.))-7.)));
     vec3 lamp=P.z>0.?(k<39.?vec3(.07,.86,1.):vec3(1.,.57,.065)):(k<39.?vec3(.32,.32,1.):vec3(1.,.09,.46));
     col+=lamp*exp(-.35*d)*(.12+.21*(1.-daylight)+.05*wet)*smoothstep(12.,19.,k)*(1.-smoothstep(60.,66.,k));
+ }
+ if(id>=30) {
+   float rim=pow(1.-max(dot(n,V),0.),3.);
+   vec3 key=sunColor*max(0.,(dot(n,sun)+.24)/1.24)*daylight*(.25+.75*sunVis);
+   vec3 hemi=mix(vec3(.64,.524,.46),vec3(.77,.85,1.),.5+.5*n.y);
+   if(id<36)hemi+=vec3(.09,.052,.025);
+   col=c*(hemi*(.53+.43*daylight)+key*.49+.096*max(dot(n,V),0.))+.122*sunColor*rim*daylight;
+   col-=.58*max(col-.78,vec3(.0));
  }
  if(id==15||id==16||id==1) col+=sunColor*.24*daylight*pow(1.-max(dot(n,V),0.),3.)*max(0.,dot(-V,sun));
 

@@ -203,11 +203,93 @@ Batch water, ocean, palmMesh, palmFar, streetlamp, wheelRide, backdrop;
 vector<V> palms, lamps;
 const char *signs[] = {"LITORAL",   "AZUL",     "MIRANTE", "VERO CITY", "HOTEL  27", "SOLAR",
                        "ATLÂNTICO", "CLUB  77", "OCEANO",  "MARINA",    "CAFÉ",      "BOA VIDA"};
+// Furnish the busy blocks, including the service lane, in their streamed batches.
+void orlaGarden(Mesh &b, float z) {
+    Rand rr{unsigned(1988 + int(z))};
+    V sand = rgb(0xe5d4ae), green = rgb(0x184d40), iron = rgb(0x243038);
+    auto bloom = [&](V p, float h, float hue) {
+        for (int j = 0; j < 16; j++) {
+            float a = j * 2.4f + rr.f(-.2, .2);
+            V u(cosf(a), 0, sinf(a)), v = cross(Y, u);
+            float s = rr.f(.32, .85) * h;
+            V mid = p + u * s * .54f + Y * h * rr.f(.4, .78);
+            V end = p + u * s + Y * h * rr.f(.24, .77);
+            V pigment = mix(green, rgb(0x91b645), rr.f(.04, .85));
+            V fold = mid + Y * h * .089f;
+            b.quad(p, mid - v * h * .089f, end, fold, pigment, LEAF);
+            b.quad(p, fold, end, mid + v * h * .089f, pigment * 1.22f, LEAF);
+            if (j % 5)
+                continue;
+            V bud = p + u * s * .54f + Y * h * rr.f(.68, 1.02);
+            b.rod(mid, bud, .008f, green, LEAF, 4);
+            V petal = mix(rgb(0xf62951), rgb(0xffbc16), hue);
+            for (int k = 0; k < 4; k++) {
+                V tip = bud + u * rr.f(-.09, .11) + Y * rr.f(.045, .17) + v * rr.f(-.07, .093);
+                V half = mix(bud, tip, .68f);
+                b.quad(bud, half - v * .028f, tip, half + v * .027f, petal, k < 1 ? LIT : LEAF);
+            }
+        }
+    };
+    for (int k = 0; k < 40; k++) {
+        float a = z - 39.f + 2 * k;
+        b.box({8.065, .068, a}, {.272, .13, 1.985}, sand * rr.f(.8, .99), CONCRETE);
+        if (k % 8)
+            continue;
+        b.box({7.786, .007, a}, {.287, .012, .74}, iron, METAL);
+        for (int j = -6; j <= 6; j++)
+            b.box({7.786, .016, a + j * .049f}, {.239, .012, .016}, silver, METAL);
+    }
+    for (int k = 0; k < 4; k++) {
+        float a = z - 31 + 20 * k;
+        if (abs(a + 109) < 10 || abs(abs(a) - 39) < 5 || abs(a - 127) < 5)
+            continue;
+        V bed(15.46, .117, a);
+        b.box(bed + Y * .176f, {.79, .357, 3.67}, sand, CONCRETE);
+        b.box(bed + Y * .34f, {.833, .124, 3.71}, rgb(0xb76e48), BRICK);
+        b.box(bed + Y * .401f, {.739, .029, 3.54}, rgb(0x382321));
+        for (int j = -3; j <= 3; j++)
+            bloom(bed + V(rr.f(-.13, .13), .42, j * .48), rr.f(.68, 1.17), rr.f(.12, .94));
+        for (float s : {-1.f, 1.f}) {
+            V bollard = bed + Z * s * 2.21f;
+            b.tube(bollard, bollard + Y * .74f, .101, .073, iron, METAL, 10);
+            b.rod(bollard + Y * .71f, bollard + Y * .817f, .074, sand, LIT, 10);
+            b.rod(bollard + Y * .813f, bollard + Y * .843f, .079, iron, METAL, 10);
+        }
+    }
+    // Sliding shutters, bronze balcony rails and flower boxes.
+    for (int i = 0; i < 6; i++) {
+        float a = shops[i].z;
+        if (a <= z - 40 || a > z + 40)
+            continue;
+        for (int j = -2; j <= 2; j++) {
+            float y = 7.27f, p = a + j * 2.78f;
+            V post(-10.98, y, p);
+            b.box(post + Y * .186f, {.043, .391, 2.74}, blueGlass, 23);
+            b.box(post + Y * .393f, {.073, .051, 2.79}, rgb(0xbe9561), METAL);
+            for (int k = -2; k <= 2; k++)
+                b.box(post + V(0, .21, .55 * k), {.065, .45, .043}, silver, METAL);
+            if ((i + j) % 2)
+                continue;
+            b.box(post + V(.21, -.225, 0), {.52, .301, 2.34}, rgb(0x924734), TIMBER);
+            for (int h = -2; h <= 2; h++)
+                bloom(post + V(.276, -.09, h * .45), rr.f(.39, .74), .1f);
+        }
+    }
+}
+
 void chunk(Block &g, bool detail) {
     Mesh b;
     float x = g.x, z = g.z;
     Rand r{unsigned((x + 843) * 2123 + z + 929)};
     bool seaside = x == -40, industrial = z >= 200, residential = x < -200;
+    if (detail && seaside && abs(z) < 201)
+        orlaGarden(b, z);
+    if (!detail && seaside && abs(z) < 201)
+        for (int k = 0; k < 4; k++) {
+            float a = z - 31 + 20 * k;
+            if (abs(a + 109) >= 10 && abs(abs(a) - 39) >= 5 && abs(a - 127) >= 5)
+                wall(15.46f, a, .76f, 3.65f);
+        }
     auto c = rgb(0xbab6b0);
     if (x == -280 && z >= 280 && z <= 520) {
         if (detail) {
@@ -356,7 +438,7 @@ void chunk(Block &g, bool detail) {
             for (int n = 0; n < 4; n++) {
                 V table(-10.14, .11, z + 7 + n * 3.48f);
                 b.rod(table, table + Y * .79f, .059, coal, METAL);
-                b.rod(table + Y * .79f, table + Y * .84f, .627, rgb(0xb57344), STONE, 20);
+                b.rod(table + Y * .79f, table + Y * .84f, .627, rgb(0xb57344), TIMBER, 20);
                 for (float j : {-1.f, 1.f}) {
                     V seat = table + Z * j * .984f;
                     b.box(seat + Y * .456f, {.6, .07, .56}, rgb(0xc18046));
@@ -517,9 +599,9 @@ void buildWorld() {
         for (float j : {-1.f, 1.f})
             b.box({14.5f, .41f, z + j * .86f}, {.58, .49, .13}, coal, METAL);
         for (int j = 0; j < 4; j++) {
-            b.box({14.21f + .144f * j, .68f, float(z)}, {.135, .078, 2.3}, rgb(0xb96a39));
+            b.box({14.21f + .144f * j, .68f, float(z)}, {.135, .078, 2.3}, rgb(0xb96a39), TIMBER);
             if (j < 3)
-                b.box({14.72f, .87f + j * .14f, float(z)}, {.08, .103, 2.3}, rgb(0xb96a39));
+                b.box({14.72f, .87f + j * .14f, float(z)}, {.08, .103, 2.3}, rgb(0xb96a39), TIMBER);
         }
         b.rod({15.8, .1, z + 2.f}, {15.8, 1, z + 2.f}, .31, coal, METAL);
         b.tube({15.8, .94, z + 2.f}, {15.8, 1.04, z + 2.f}, .36, .33, silver, METAL);
@@ -529,11 +611,11 @@ void buildWorld() {
         for (int x = -329; x < 30; x += 5)
             b.box({float(x), .51, z}, {2.3, .98, .6}, gold);
     }
-    b.box({53.5, .33, -109}, {69, .65, 15}, rgb(0x885d45));
+    b.box({53.5, .33, -109}, {69, .65, 15}, rgb(0x885d45), TIMBER);
     for (int i = 0; i < 6; i++)
         b.box({16.25f + i * .5f, .062f + i * .054f, -109}, {.5, .122f + i * .108f, 15}, rgb(0xb97a55));
     for (float x = 19.5; x < 88; x += .36)
-        b.box({x, .657, -109}, {.341, .029, 15}, rgb(0xb47a54) * (.90f + .1f * sinf(x * 131)));
+        b.box({x, .657, -109}, {.341, .029, 15}, rgb(0xb47a54) * (.90f + .1f * sinf(x * 131)), TIMBER);
     for (float z : {-116.f, -102.f})
         b.rod({22, 1, z}, {85, 1, z}, .06, silver, METAL);
     for (float x = 22; x < 86; x += 6)
@@ -549,10 +631,10 @@ void buildWorld() {
     for (int i = 0; i < 3; i++)
         barraca(b, kiosks[i], i);
     // Pontoon, cleats and mooring posts.
-    b.box({31.4, .22, -80.5}, {2.8, .54, 43}, rgb(0x916044));
+    b.box({31.4, .22, -80.5}, {2.8, .54, 43}, rgb(0x916044), TIMBER);
     for (int j = 0; j < 3; j++) {
         float z = -100 + j * 14;
-        b.box({52, .22, z}, {41.2, .54, 2.12}, rgb(0x80523b));
+        b.box({52, .22, z}, {41.2, .54, 2.12}, rgb(0x80523b), TIMBER);
         for (int k = 0; k < 82; k++) {
             b.box({32.f + k * .49f, .49, z}, {.471, .034, 2.09}, rgb(0xc38a63) * (.9f + .1f * sinf(k * 45)));
             if (k % 9 == 0) {

@@ -44,5 +44,17 @@ int main() {
     assert(!p.job && p.cash == 600);
     assert(p.Delivery(false, true, true) && p.Delivery(true, false, true) && p.Delivery(false, true, true));
     assert(p.cash == 1450 && p.job == 0);
+    assert(p.StartFerry() && !p.StartFerry() && !p.Delivery(false, true, true));
+    assert(!p.Exchange(3900, 1740, false) && !p.Exchange(-3900, 1740, true));
+    for (const auto &s : FerryRoute) {
+        p.Update(22.);
+        assert(p.Range(s.x, s.y) == 0);
+        assert(p.Exchange(s.x, s.y, false));
+        assert(!p.Exchange(s.x, s.y, false));
+    }
+    assert(p.cash == 2650 && !p.job);
+    assert(p.StartFerry());
+    p.Update(85.);
+    assert(!p.Exchange(-3900., 1740., false) && p.cash == 2650 && p.job == 0);
     puts("OK • isolated C++ rules, no Chaos, renderer or UE");
 }

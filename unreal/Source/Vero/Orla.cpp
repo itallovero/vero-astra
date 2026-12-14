@@ -52,21 +52,39 @@ void AViajante::BeginPlay() {
         PC->SetInputMode(FInputModeGameOnly());
         PC->bShowMouseCursor = false;
     }
-    auto *Skin = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Orla/Mesh/Viajante.Viajante"));
-    Motion = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Orla/Mesh/Movimento.Movimento"));
+    // Each figure uses its own skeleton and animation imported together from one FBX.
+    USkeletalMesh *CastMeshes[7] = {};
+    UAnimSequence *Clips[7] = {};
+    for (int32 Role = 0; Role < 7; Role++) {
+        CastMeshes[Role] = LoadObject<USkeletalMesh>(
+            nullptr, *FString::Printf(TEXT("/Game/Orla/Mesh/Morador%d.Morador%d"), Role, Role));
+        Clips[Role] = LoadObject<UAnimSequence>(
+            nullptr, *FString::Printf(TEXT("/Game/Orla/Mesh/Movimento%d.Movimento%d"), Role, Role));
+        ensureAlwaysMsgf(CastMeshes[Role] && Clips[Role], TEXT("Falta o morador %d"), Role);
+    }
+    auto *Skin = CastMeshes[0];
+    Motion = Clips[0];
+    if (!Skin || !Motion) {
+        Skin = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Orla/Mesh/Viajante.Viajante"));
+        Motion = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Orla/Mesh/Movimento.Movimento"));
+    }
     ensureAlwaysMsgf(Skin && Motion, TEXT("Falta o conjunto de animação da Orla"));
     GetMesh()->SetSkeletalMesh(Skin);
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
     if (Motion)
         GetMesh()->SetAnimation(Motion);
-    for (int i = 0; i < 18; ++i) {
+    for (int i = 0; i < 21; ++i) {
         auto *Walker = NewObject<USkeletalMeshComponent>(this);
         Walker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Walker->SetAbsolute(true, true, true);
-        Walker->SetSkeletalMesh(Skin);
+        const int32 Role = 1 + i % 6;
+        const bool Fitted = CastMeshes[Role] && Clips[Role];
+        Walker->SetSkeletalMesh(Fitted ? CastMeshes[Role] : Skin);
         Walker->RegisterComponent();
         Walker->SetAnimationMode(EAnimationMode::AnimationSingleNode);
-        if (Motion)
+        if (Fitted)
+            Walker->SetAnimation(Clips[Role]);
+        else if (Motion)
             Walker->SetAnimation(Motion);
         Walker->SetWorldScale3D(FVector(.92 + (i % 6) * .028));
         auto Dye = [Walker](FName Material, FLinearColor Color) {
@@ -75,8 +93,11 @@ void AViajante::BeginPlay() {
                 if (auto *MID = Walker->CreateDynamicMaterialInstance(Index))
                     MID->SetVectorParameterValue(TEXT("Tint"), Color);
         };
-        Dye(TEXT("Cotton"), FLinearColor::MakeFromHSV8(uint8(i * 37), 163, 95 + i * 8));
-        Dye(TEXT("Skin"), FLinearColor(.44, .163, .082) * (.54f + (i % 5) * .29f));
+        if (i >= 6) {
+            const FName Shirts[] = {TEXT("L15"), TEXT("L11"), TEXT("L14"),
+                                    TEXT("L12"), TEXT("L17"), TEXT("L10")};
+            Dye(Shirts[Role - 1], FLinearColor::MakeFromHSV8(uint8(i * 37), 95, 247));
+        }
         Crowd.Add(Walker);
     }
     for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It) {
@@ -211,6 +232,16 @@ void AViajante::People(float Dt) {
         auto *Walker = Crowd[i].Get();
         if (!Walker->IsVisible())
             continue;
+        if (i >= 18) {
+            const auto &Spot = Orla::FerryRoute[i - 18];
+            FVector StaffPoint(Spot.x + (i == 20 ? 78. : 0.), Spot.y + (i == 20 ? 115. : 245.),
+                               i == 20 ? 36. : 8.);
+            FVector Toward = GetActorLocation() - StaffPoint;
+            float Facing = Toward.Size2D() < 450. ? Toward.Rotation().Yaw : -90.f;
+            Walker->SetWorldLocationAndRotation(StaffPoint, FRotator(0, Facing, 0));
+            Pose(Walker, 0, FMath::Fmod(.55f * T + i * .2f, 1.f));
+            continue;
+        }
         bool Staff = i < 2;
         float Sign = i % 2 ? 1.f : -1.f;
         double X = FMath::Fmod(T * (101 + i * 3) + i * 1701, 15400.f);
@@ -320,6 +351,30 @@ void AViajante::Interaction(APlayerController *PC) {
     FVector Here = Inside ? Car->GetActorLocation() : GetActorLocation();
     bool Garage = FVector::Dist2D(Here, FVector(-5200, -1650, 0)) < 865;
     bool Shop = FVector::Dist2D(Here, FVector(-2600, -1650, 0)) < 865;
+    if (PC->WasInputKeyJustPressed(EKeys::M)) {
+        if (State.FerryActive()) {
+            State.job = 0;
+            State.remaining = 0;
+            Say(TEXT("Última barca cancelada"));
+        } else if (State.StartFerry()) {
+            Say(TEXT("Lia   /   Passe nos dois quiosques e encontre Davi no píer."));
+        } else
+            Say(TEXT("Conclua a entrega da oficina antes de começar."));
+    }
+    bool FerryStop = State.FerryActive() && State.Range(Here.X, Here.Y) <= 265.;
+    if (FerryStop) {
+        Prompt = Inside           ? TEXT("Desça do carro")
+                 : State.job == 3 ? TEXT("[E]  Retirar o pedido")
+                 : State.job == 4 ? TEXT("[E]  Buscar o gelo")
+                                  : TEXT("[E]  Entregar à tripulação");
+        if (PC->WasInputKeyJustPressed(EKeys::E) && State.Exchange(Here.X, Here.Y, Inside)) {
+            if (!State.job)
+                Save();
+            Say(State.job == 4   ? TEXT("Lia   /   O gelo fica no segundo quiosque.")
+                : State.job == 5 ? TEXT("Lia   /   Davi espera no píer.")
+                                 : TEXT("Davi   /   Chegou a tempo!  + $1200"));
+        }
+    }
     if (Garage)
         Prompt = TEXT("[E]  Entrega    [T]  Reparar $180    [P]  Cor $90");
     if (Shop)
@@ -344,7 +399,7 @@ void AViajante::Interaction(APlayerController *PC) {
         if (Id)
             Say(State.Buy(Id) ? TEXT("GT adquirido") : TEXT("Saldo insuficiente ou já adquirido"));
     }
-    if (!Inside && PC->WasInputKeyJustPressed(EKeys::E) && !Garage && !Shop) {
+    if (!Inside && PC->WasInputKeyJustPressed(EKeys::E) && !Garage && !Shop && !FerryStop) {
         for (auto &Person : Crowd)
             if (Person->IsVisible() && FVector::Dist(Person->GetComponentLocation(), Here) < 225) {
                 Say(TEXT("A garagem fica ao sul da Vero Motors. Tem serviço por lá."));
@@ -433,7 +488,10 @@ void AViajante::Tick(float Dt) {
     Vehicle(Dt, PC);
     People(Dt);
     Climate(Dt);
+    const bool Delivering = State.FerryActive();
     State.Update(Dt);
+    if (Delivering && !State.job)
+        Say(TEXT("A barca já saiu. M para tentar de novo."));
     if (!Car && (GetActorLocation().Z < -147 || GetActorLocation().X < -11800 ||
                  GetActorLocation().X > 4800 || GetActorLocation().Y < -4620))
         SetActorLocation(FVector(-5115, 832, 114));

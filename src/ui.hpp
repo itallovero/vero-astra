@@ -333,7 +333,7 @@ void mainKeys() {
 }
 void mapView(P center, float w, float h, P focus, float zoom, bool roundMap = false) {
     auto start = ui.v.size();
-    V sea = rgb(0x127689), base = rgb(0x202b42);
+    V sea = rgb(0x126879), base = rgb(0x172334);
     float l = center.x - w, r = center.x + w, t = center.y - h, b = center.y + h;
     auto project = [&](P p) { return center + (p - focus) * zoom; };
     auto rect = [&](P a, P size, V col) {
@@ -343,7 +343,7 @@ void mapView(P center, float w, float h, P focus, float zoom, bool roundMap = fa
     };
     ui.box(l - 3, t - 3, w * 2 + 6, h * 2 + 6, dark, .89);
     ui.box(l, t, w * 2, h * 2, base);
-    rect({-330, -650}, {347, 1300}, rgb(0x727e99));
+    rect({-330, -650}, {347, 1300}, rgb(0x536677));
     rect({17, -650}, {16, 1300}, rgb(0xd1af89));
     rect({33, -820}, {980, 1700}, sea);
     for (auto &k : blocks)
@@ -354,6 +354,29 @@ void mapView(P center, float w, float h, P focus, float zoom, bool roundMap = fa
     rect({30, -102}, {3, 43}, rgb(0xa58970));
     for (int i = 0; i < 3; i++)
         rect({32, -101.f + 14 * i}, {41, 2}, rgb(0xa58970));
+    if (roundMap) {
+        for (int i = -4; i <= 0; i++)
+            for (int j = -8; j <= 8; j++) {
+                float x = 80.f * i, z = 80.f * j;
+                if (abs(x - focus.x) > 140 || abs(z - focus.y) > 140)
+                    continue;
+                rect({x - .62f, z - 33}, {1.24, 66}, rgb(0x95a1ae));
+                if (i < 0) {
+                    rect({x + 7, z - .62f}, {66, 1.24}, rgb(0x95a1ae));
+                    for (int k = 0; k < 4; k++)
+                        rect({x + 12 + 29.f * (k % 2), z + 12 + 29.f * (k / 2)}, {26, 26}, rgb(0x263749));
+                }
+            }
+        rect({15, -652}, {2, 1304}, rgb(0xc7674c));
+        for (float z : kiosks)
+            rect({18, z - 3}, {5, 6}, rgb(0x8f5738));
+        for (auto &car : g.cars)
+            if (!car.stored && car.owned && length(car.p - g.p) > 5) {
+                P point = project(car.p);
+                if (length(point - center) < w - 5)
+                    ui.disk(point, 2.8f, white);
+            }
+    }
     for (auto &s : shops) {
         P p = project({-13, s.z});
         if (p.x > l && p.x < r && p.y > t && p.y < b)
@@ -383,76 +406,84 @@ void mapView(P center, float w, float h, P focus, float zoom, bool roundMap = fa
 }
 void hud() {
     float w = ui.w, h = ui.h, m = w * .5f;
-    float ribbon = max(231.f, 100.f + widthOf(district(g.p), 21));
-    ui.pill(27, 26, ribbon, 62, dark, .86);
-    P sun(60, 57);
-    ui.disk(sun, 21, rgb(0xfa697b));
-    ui.disk(sun - P(0, 3), 13, rgb(0xffc062));
-    for (int k = 0; k < 4; k++) {
-        float half = sqrtf(21 * 21 - (3 + k * 4) * (3 + k * 4));
-        ui.line(sun + P(-half, 3 + k * 4), sun + P(half, 3 + k * 4), 1.9f + k * .32f, dark);
-    }
-    ui.text(district(g.p), 94, 33, 21);
-    int minute = int(60 * g.hour) % 60;
-    ui.text(num(int(g.hour)) + "h" + (minute < 10 ? "0" : "") + num(minute) + "     M   Mapa", 95, 60, 14,
-            lime);
+    const V panel = rgb(0x101723), cream = rgb(0xfff2d9), amber = rgb(0xffb557);
+    int minute = int(g.hour * 60) % 60;
+    string localTime = num(int(g.hour)) + "h" + (minute < 10 ? "0" : "") + num(minute);
+    float ribbon = max(166.f, 76.f + widthOf(district(g.p), 19));
+    ui.box(25, 25, ribbon, 49, panel, .74);
+    ui.box(25, 25, 3, 49, amber);
+    P icon(52, 49);
+    ui.disk(icon, 13, rgb(0xf47862));
+    ui.disk(icon - P(0, 2), 9, amber);
+    for (int k = 0; k < 3; k++)
+        ui.line(icon + P(-14, 2 + 4 * k), icon + P(14, 2 + 4 * k), 1.34f + k * .42f, panel);
+    ui.text(district(g.p), 76, 27, 19, cream);
+    ui.text(localTime + "     M   Mapa", 77, 51, 13, lime);
     if (g.job >= 0) {
         auto task = jobs[g.job];
         auto d = task.route[g.stage] - g.p;
         ui.box(27, 95, 272, 68, dark, .9);
-        ui.text(task.name, 46, 103, 20, gold);
+        ui.text(g.job == ferry ? stops[g.stage] : task.name, 46, 103, 19, g.job == ferry ? lime : gold);
+        if (g.job == ferry) {
+            ui.box(27, 163, 272, 31, dark, .85);
+            ui.text(g.driving >= 0 && length(d) < 13 ? "Desça do veículo" : delivery[g.stage], 46, 165, 15,
+                    cream);
+        }
         ui.text(num(g.stage + 1) + " / " + num(task.route.size()) + "     " + num(length(d)) + " m      " +
                     (g.job == sprint && g.stage == 0 ? "Largada" : num(g.timer, 1) + " s"),
                 46, 131, 16);
         float offset = clamp(wrap(heading(d) - g.yaw) * w * .5f, -m + 335, m - 282);
         ui.disk({m + offset, 87}, 9, gold);
     }
-    float cash = max(146.f, 76.f + widthOf(num(g.money), 26));
-    ui.pill(w - cash - 28, 28, cash, 48, dark, .87);
-    ui.disk({w - cash - 2, 52}, 15, lime);
-    ui.text("$", w - cash - 2, 39, 20, dark, 1);
-    ui.text(num(g.money), w - 50, 35, 26, white, 2);
+    string amount = num(g.money);
+    float cw = widthOf(amount, 23) + 52;
+    ui.box(w - cw - 26, 25, cw, 39, panel, .76);
+    ui.text("$", w - cw - 12, 29, 22, lime);
+    ui.text(amount, w - 39, 29, 23, cream, 2);
     if (g.heat) {
         ui.pill(w - 192, 83, 164, 29, dark, .88);
         ui.text("ALERTA", w - 177, 88, 14, pink);
         for (int i = 0; i < 5; i++)
             ui.disk({w - 111 + 15.f * i, 98}, 5, i < g.heat ? pink : coal);
     }
-    P origin(118, h - 117);
-    ui.disk(origin, 94, dark, .88);
-    mapView(origin, 78, 78, g.p, 1.1f, true);
-    ui.arc(origin, 82, .44f, 2.44f, 6, rgb(0x514561));
-    ui.arc(origin, 82, .44f, 2.44f * sat(g.shield / 100), 6, rgb(0x59bdff));
-    ui.arc(origin, 82, -2.88f, 2.44f, 6, rgb(0x514561));
-    ui.arc(origin, 82, -2.88f, 2.44f * sat(g.hp / 100), 6, g.hp < 30 ? pink : lime);
-    ui.text("N", origin.x, origin.y - 92, 14, white, 1);
+    P origin(102, h - 101);
+    ui.disk(origin, 78, panel, .85);
+    mapView(origin, 68, 68, g.p, .99f, true);
+    ui.arc(origin, 72, .35f, 2.54f, 4.2f, coal);
+    ui.arc(origin, 72, .35f, 2.54f * sat(g.shield / 100), 4.2f, rgb(0x80caff));
+    ui.arc(origin, 72, -2.89f, 2.54f, 4.2f, coal);
+    ui.arc(origin, 72, -2.89f, 2.54f * sat(g.hp / 100), 4.2f, g.hp < 30 ? pink : lime);
+    ui.text("N", origin.x, origin.y - 79, 12, white, 1);
     string info = g.prompt();
     if (!info.empty()) {
         bool key = info.size() > 3 && info[0] == '[';
         string label = key ? info.substr(6) : info;
-        float size = widthOf(label, 19) + 76;
-        float y = h - (g.time < 12 ? 112 : 78);
-        ui.pill(m - size / 2, y, size, 44, dark, .93);
+        float size = widthOf(label, 17) + 60, left = m - size / 2;
+        float y = h - (g.time < 9 ? 93 : 68);
+        ui.box(left, y, size, 36, panel, .89);
         if (key) {
-            ui.disk({m - size / 2 + 23, y + 22}, 16, lime);
-            ui.text(info.substr(1, 1), m - size / 2 + 23, y + 10, 19, dark, 1);
+            ui.box(left + 5, y + 5, 26, 26, amber);
+            ui.text(info.substr(1, 1), left + 18, y + 6, 18, panel, 1);
         }
-        ui.text(label, m - size / 2 + 49, y + 10, 19, white);
+        ui.text(label, left + 41, y + 7, 17, cream);
     }
-    if (g.time < 12) {
-        string keys = g.driving >= 0 ? "WASD   Dirigir      ESPAÇO   Freio      C   Câmera      R   Recuperar"
-                                     : "WASD   Andar      SHIFT   Correr      C   Câmera      H   Ajuda";
-        float width = widthOf(keys, 15) + 51;
-        ui.pill(m - width * .5f, h - 56, width, 33, dark, .82);
-        ui.text(keys, m, h - 49, 15, white, 1);
+    if (g.time < 9) {
+        string keys = g.driving >= 0
+                          ? "WASD    Dirigir        ESPAÇO    Freio        C    Câmera        R    Recuperar"
+                          : "WASD    Andar        SHIFT    Correr        C    Câmera        H    Ajuda";
+        float width = widthOf(keys, 13) + 34;
+        ui.box(m - width * .5f, h - 48, width, 27, panel, .69);
+        ui.text(keys, m, h - 44, 13, cream, 1);
     }
-    ui.pill(w - 243, h - 74, 216, 47, dark, .89);
-    ui.text("Q    " + equipment[g.selected] + "    " +
-                num(g.selected < 2    ? g.cells
-                    : g.selected == 2 ? g.kits
-                                      : g.nitro),
-            w - 219, h - 61, 16);
-    ui.text("G   Usar", w - 47, h - 61, 15, lime, 2);
+    string tool = equipment[g.selected] + "   " +
+                  num(g.selected < 2    ? g.cells
+                      : g.selected == 2 ? g.kits
+                                        : g.nitro);
+    float bw = widthOf(tool, 15) + 119;
+    ui.box(w - bw - 26, h - 59, bw, 35, panel, .79);
+    ui.text("Q", w - bw - 14, h - 52, 15, amber);
+    ui.text(tool, w - bw + 10, h - 52, 15, cream);
+    ui.text("G   Usar", w - 39, h - 52, 14, lime, 2);
     if (g.driving >= 0) {
         auto &c = g.ride();
         ui.pill(w - 241, h - 206, 213, 112, dark, .88);
@@ -504,7 +535,7 @@ void overlay() {
                            "Reiniciar?",
                            "Benchmark",
                            "Controles"};
-        ui.text("VERO CITY     /     " + string(web ? "WEB" : "DESKTOP") + "     1.1", 69, 54, 16, lime);
+        ui.text("VERO CITY     /     " + string(web ? "WEB" : "COMPATÍVEL") + "     1.2", 69, 54, 16, lime);
         ui.text(titles[g.menu], 67, 78, 32);
         auto card = [&](string title, vector<string> lines) {
             ui.box(607, 32, w - 642, 126 + lines.size() * 30, dark, .93);
@@ -533,11 +564,18 @@ void overlay() {
                 ui.text(shops[i].name + "   " + num(length(g.p - P(-13, shops[i].z))) + " m", 601,
                         156 + i * 41, 16, shops[i].neon);
             ui.text("Lojas na avenida da orla", 600, 104, 18);
-            ui.text("Sprint da Ponte", 600, 441, 20, gold);
-            ui.text("Cruze a largada ao volante.", 600, 478, 16);
-            ui.text("Passe pelos 7 arcos em 38 s.", 600, 505, 16);
-            if (g.bridgeRecord > 0)
-                ui.text("Recorde    " + num(g.bridgeRecord, 2) + " s", 600, 541, 17, lime);
+            if (g.cursor == ferry) {
+                ui.text("Última barca", 600, 441, 20, gold);
+                ui.text("Pegue o pedido e o gelo", 600, 478, 16);
+                ui.text("nos quiosques. Vá ao píer.", 600, 505, 16);
+                ui.text("E   Interagir a pé    /    85 s", 600, 541, 16, lime);
+            } else {
+                ui.text("Sprint da Ponte", 600, 441, 20, gold);
+                ui.text("Cruze a largada ao volante.", 600, 478, 16);
+                ui.text("Passe pelos 7 arcos em 38 s.", 600, 505, 16);
+                if (g.bridgeRecord > 0)
+                    ui.text("Recorde    " + num(g.bridgeRecord, 2) + " s", 600, 541, 17, lime);
+            }
         }
         if (g.menu == Shop)
             card("Conta   /   $" + num(g.money),

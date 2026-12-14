@@ -224,5 +224,30 @@ int runTests() {
     }
     check(!walk.parse("VC4 incompleto"), "Recusar save incompleto");
     check(abs(swell(72, 2, .2) - swell(72, 2, 1.2)) > .001, "Onda varia com o tempo");
+    Game deliveryTest;
+    deliveryTest.init();
+    deliveryTest.saving = false;
+    deliveryTest.startJob(ferry);
+    auto balance = deliveryTest.money;
+    deliveryTest.p = jobs[ferry].route[1];
+    deliveryTest.tick(.01f);
+    check(deliveryTest.stage == 0 && !deliveryTest.handoff(), "Pedido fora de ordem não avança");
+    for (P target : jobs[ferry].route) {
+        deliveryTest.p = target;
+        deliveryTest.driving = 0;
+        check(!deliveryTest.handoff(), "Precisa descer do veículo");
+        deliveryTest.driving = -1;
+        deliveryTest.tick(.01f);
+        check(deliveryTest.handoff(), "Entrega a pé na parada");
+        tap['E'] = true;
+        deliveryTest.interaction();
+        tap['E'] = false;
+    }
+    check(deliveryTest.money == balance + 1200 && deliveryTest.completed == 1 && deliveryTest.job < 0,
+          "Pagamento único da barca");
+    deliveryTest.startJob(ferry);
+    deliveryTest.timer = .01f;
+    deliveryTest.tick(.02f);
+    check(deliveryTest.money == balance + 1200 && deliveryTest.job < 0, "Tempo esgotado sem recompensa");
     return errors;
 }

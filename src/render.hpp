@@ -1,12 +1,12 @@
 #pragma once
-extern GLuint panorama;
+extern GLuint panorama, wardrobe, materials;
 #include "shaders.hpp"
 #ifdef _WIN32
 #include "gl.inc"
 #endif
 GLuint shader(int type, string code) {
     string s = string(web ? "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp "
-                            "sampler2D;\n"
+                            "sampler2D;\nprecision highp sampler2DArray;\n"
                           : "#version 330 core\n") +
                code;
     auto id = glCreateShader(type);
@@ -277,6 +277,12 @@ struct Frame {
             bindTex(1, "font", atlas);
             bindTex(2, "mirrorTex", pass || !reflectQ ? noiseMap : mirror.col);
             bindTex(3, "depthTex", shadows ? depthMap.z : noiseMap);
+            glActiveTexture(GL_TEXTURE5);
+            glBindTexture(GL_TEXTURE_2D_ARRAY, wardrobe);
+            set("wardrobe", 5);
+            glActiveTexture(GL_TEXTURE6);
+            glBindTexture(GL_TEXTURE_2D_ARRAY, materials);
+            set("materials", 6);
             draw(pass);
         }
         present();

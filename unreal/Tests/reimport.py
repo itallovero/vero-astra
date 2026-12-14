@@ -6,9 +6,12 @@ from mathutils import Vector
 
 root = Path(__file__).resolve().parents[1]
 data = json.loads((root / "Art/orla.json").read_text())
+added = json.loads((root / "Art/Mare/mare.json").read_text())["meshes"]
+added.update(json.loads((root / "Art/Mare/porto.json").read_text())["meshes"])
+data["meshes"].update(added)
 total = 0
 for name, record in data["meshes"].items():
-    path = root / "Art" / (name + ".fbx")
+    path = root / "Art" / ("Mare" if name in added else "") / (name + ".fbx")
     assert hashlib.sha256(path.read_bytes()).hexdigest() == record["sha256"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=str(path), use_anim=True)

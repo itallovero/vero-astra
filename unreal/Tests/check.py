@@ -74,3 +74,36 @@ for invalid in ([], [-1], [0], [float("nan")]):
         continue
     raise AssertionError("Invalid sample accepted")
 print("OK interval calculations")
+
+extra = art / "Mare"
+bundle = json.loads((extra / "mare.json").read_text())
+assert set(bundle["meshes"]) == {"Morador" + str(i) for i in range(7)}
+for name, entry in bundle["meshes"].items():
+    assert (
+        hashlib.sha256((extra / (name + ".fbx")).read_bytes()).hexdigest()
+        == entry["sha256"]
+    )
+    assert entry["bones"] == 163 and entry["triangles"] > 25000
+    assert all(key + "_D.png" in bundle["textures"] for key in entry["slots"])
+for name, digest in bundle["textures"].items():
+    assert hashlib.sha256((extra / name).read_bytes()).hexdigest() == digest
+assert len(bundle["textures"]) == 41
+print("PASS 7 new FBX, 41 textures")
+
+port = json.loads((extra / "porto.json").read_text())
+assert (
+    set(port["meshes"])
+    == {i[0] for i in port["layout"]}
+    == {"Coco", "Gelo", "Trapiche"}
+)
+for name, entry in port["meshes"].items():
+    assert (
+        hashlib.sha256((extra / (name + ".fbx")).read_bytes()).hexdigest()
+        == entry["sha256"]
+    )
+    assert set(entry["slots"]) <= data["materials"].keys()
+total = len(port["meshes"]) + len(bundle["meshes"]) + len(data["meshes"])
+assert f"ORLA_IMPORT_OK {total}" in (base / "Tools/Build-Win64.ps1").read_text(
+    encoding="utf-8"
+)
+print("PASS pier and two vendors, total", total, "FBX")

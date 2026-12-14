@@ -1,10 +1,11 @@
 VERO CITY   /   ASTRA   /   VERO LABS
-Desktop Edition 1.1.0   •   Windows 10 ou 11 x64, OpenGL 3.3
+Maré Alta • Compatibilidade Windows 1.2.0   •   Windows 10 ou 11 x64, OpenGL 3.3
 Extraia o ZIP e abra VERO-CITY.exe ou execute o instalador por usuário.
 Pacotes sem assinatura digital. Verifique o SHA-256 antes de usar.
 O progresso é local em %LOCALAPPDATA%\VeroCity-v4.sav.
 Para desinstalar, apague a pasta %LOCALAPPDATA%\Programs\VERO CITY e o atalho no menu Iniciar. Isso preserva o progresso. Para apagar, use P > Reiniciar progresso.
 WASD move ou dirige. F entra e sai. E interage. M abre contratos.
+Em M, Última barca dá 85 segundos para usar E a pé nos dois quiosques e no píer.
 Em M, escolha Sprint da Ponte. Passe pelo arco perto da oficina para largar.
 O cronômetro começa no primeiro arco e você tem 38 segundos para cruzar os outros sete.
 Use P para pausar, H para controles, B para benchmark e C para mudar a câmera.

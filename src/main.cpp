@@ -95,7 +95,7 @@ void step() {
         diff = now - before;
     }
     before = now;
-    float dt = min(.25, double(diff));
+    float dt = captureFrame > 0 ? 1.f / 60 : min(.25, double(diff));
     static double elapsed = 0;
     static int ticks = 0;
     elapsed += diff;
@@ -130,7 +130,7 @@ void step() {
     }
 #endif
     if (g.menu == Play) {
-        if (playing && !bench.running) {
+        if (playing && !bench.running && !captureFrame) {
             float turn =
                 float(dx) * .00238f * sensitivity + (down(GLFW_KEY_RIGHT) - down(GLFW_KEY_LEFT)) * dt * 1.92f;
             if (g.driving >= 0) {
@@ -215,7 +215,20 @@ void replay() {
     g.saving = false;
     vector<unsigned char> raw(W * H * 4);
     ofstream out("replay.rgba", ios::binary);
-    for (int k = 0; k < 360; k++) {
+    for (int tick = 0; tick < 432; tick++) {
+        int k = tick - 72;
+        if (tick == 0) {
+            g.p = {10.14, 51.15};
+            g.yaw = -.038f;
+            held['W'] = true;
+        }
+        if (k == 0) {
+            held['W'] = false;
+            g = Game();
+            g.init();
+            g.saving = false;
+            g.wetLock = true;
+        }
         ui.begin();
         float dt = 1.f / 24;
         if (k == 6) {
@@ -358,6 +371,38 @@ int main(int argc, char **argv) {
         }
     } else
         g.saving = false;
+#ifndef __EMSCRIPTEN__
+    if (mode == "--percurso") {
+        // Drive the menu and walk the whole delivery with the production collision geometry.
+        auto press = [](int k) {
+            tap[k] = true;
+            mainKeys();
+            tap[k] = false;
+        };
+        press('M');
+        for (int i = 0; i < ferry; ++i)
+            press('S');
+        press(GLFW_KEY_ENTER);
+        const int initial = g.money;
+        held['W'] = held[GLFW_KEY_LEFT_SHIFT] = true;
+        for (int i = 0; i < 3; i++) {
+            const P target = jobs[ferry].route[i];
+            for (int frameIndex = 0; frameIndex < 3600 && length(target - g.p) > .5f; frameIndex++) {
+                g.yaw = heading(target - g.p);
+                g.tick(1.f / 120);
+            }
+            printf("Stops %d: %.2f, %.2f at %.2fs\n", i + 1, g.p.x, g.p.y, g.time);
+            if (g.job != ferry || i != g.stage || !g.handoff())
+                return 2;
+            press('E');
+        }
+        if (g.job != -1 || g.money != initial + jobs[ferry].prize || g.completed != 1)
+            return 3;
+        printf("OK reward %d\n", g.money - initial);
+        glfwTerminate();
+        return 0;
+    }
+#endif
     if (mode == "--bench" && argc > 2) {
         applyPreset(clamp(atoi(argv[2]), 0, int(levels.size()) - 1));
         autoBench = true;
@@ -366,6 +411,43 @@ int main(int argc, char **argv) {
     if (mode == "--shot") {
         applyPreset(3);
         g.wetLock = true;
+        if (shot == "cast" || shot == "portrait" || shot == "walk") {
+            cleanView = true;
+            g.first = true;
+            g.p = {11.1f, 49.f};
+            g.tilt = -.195f;
+            g.yaw = 0;
+            people = shot == "portrait" ? 1 : 4;
+            for (int i = 0; i < people; i++) {
+                Walker &actor = g.crowd[i];
+                actor.p = actor.route = P(11.1f + (i - 1.5f) * 1.04f, 46.2f);
+                if (shot == "portrait")
+                    actor.p = actor.route = P(11.1f, 47.6f);
+                actor.a = pi;
+                actor.id = i + 1;
+                actor.speed = shot == "walk" ? 1.18f : 0;
+                if (shot != "walk")
+                    actor.stun = 10;
+            }
+        }
+        if (shot == "barca") {
+            g.startJob(ferry);
+            g.stage = 2;
+            g.timer = 42.5f;
+            g.notifyT = 0;
+            g.time = 39.1f;
+            g.p = {38.2, -110.9};
+            g.yaw = g.face = 2.32f;
+            g.tilt = -.144f;
+        }
+        if (shot == "travessia") {
+            g.p = {12.5, 47};
+            g.yaw = -.66;
+            g.tilt = -.13;
+            g.face = -.67;
+            g.hour = 16.91;
+            held['W'] = true;
+        }
         if (shot == "cockpit") {
             g.first = true;
             g.p = g.ride().p;
@@ -464,7 +546,7 @@ int main(int argc, char **argv) {
             g.p = {14.38, -4};
             g.face = -pi / 2;
             g.restOnBench = true;
-            g.yaw = 2.34;
+            g.yaw = 1.86f;
             seated = 1;
         }
         if (shot == "front") {

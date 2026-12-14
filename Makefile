@@ -2,7 +2,7 @@ CXXFLAGS=-std=c++17 -O2 -I$(GLM) -Wall -Wextra
 GLM ?= $(CURDIR)/build/deps/include
 GLFW ?= $(CURDIR)/build/deps/glfw-3.4.bin.WIN64
 MINGW ?= x86_64-w64-mingw32-g++-posix
-SOURCES=src/main.cpp tests/check.hpp $(wildcard src/*.hpp) src/atlas.inc src/gl.inc
+SOURCES=third_party/stb_image.h src/main.cpp tests/check.hpp $(wildcard src/*.hpp) src/atlas.inc src/gl.inc
 .PHONY: web windows linux
 web: build/web/play/city.js
 windows: build/windows/VERO-CITY.exe
