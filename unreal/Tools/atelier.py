@@ -226,7 +226,7 @@ class Part:
             f.use_smooth = sm
         me.validate(verbose=False)
         me.update()
-        if name in ("Loja", "Oficina", "Coco", "Gelo"):
+        if name in ("Loja", "Oficina", "Coco", "Gelo", "HotelSolar"):
             # The outlines of glyphs can introduce collinear triangles.
             bm = bmesh.new()
             bm.from_mesh(me)

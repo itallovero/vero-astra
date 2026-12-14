@@ -10,6 +10,7 @@ DATA = json.loads((ART / "orla.json").read_text())
 MARE = ART / "Mare"
 EXTRA = json.loads((MARE / "mare.json").read_text())
 PORT = json.loads((MARE / "porto.json").read_text())
+SOL = json.loads((ART / "Sol/sol.json").read_text())
 SURFACES = {
     "Asphalt": "Road",
     "Basalt": "Pavers",
@@ -91,7 +92,17 @@ def make_material(name, spec):
             blend_mode=u.BlendMode.BLEND_TRANSLUCENT,
             translucency_lighting_mode=u.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING,
         )
-    if translucent or name in ("Enamel", "Sand", "Frond", "Shoot", "Hair", "Seal"):
+    if translucent or name in (
+        "Enamel",
+        "Sand",
+        "Frond",
+        "Shoot",
+        "Hair",
+        "Seal",
+        "Morro",
+        "Lona",
+        "Nuvem",
+    ):
         setp(m, two_sided=True)
 
     def expr(typ, **properties):
@@ -175,7 +186,7 @@ def make_material(name, spec):
         rough = multiply(rough, mask, "G")
         out(mask, "AMBIENT_OCCLUSION", "B")
         out(normal, "NORMAL", "RGB")
-    if name in ["Asphalt", "Concrete", "Basalt", "Ceramic"]:
+    if name in ["Asphalt", "Concrete", "Basalt", "Ceramic", "Lava", "Calcario"]:
         wet = expr(
             u.MaterialExpressionScalarParameter, parameter_name="Wet", default_value=0.0
         )
@@ -199,7 +210,11 @@ def make_material(name, spec):
 
 def mesh(name, info):
     extra = name in EXTRA["meshes"]
-    file = (MARE if extra or name in PORT["meshes"] else ART) / (name + ".fbx")
+    file = (
+        ART / "Sol"
+        if name in SOL["meshes"]
+        else MARE if extra or name in PORT["meshes"] else ART
+    ) / (name + ".fbx")
     if hashlib.sha256(file.read_bytes()).hexdigest() != info["sha256"]:
         raise RuntimeError(file.name)
     sk = name == "Viajante" or extra
@@ -210,7 +225,6 @@ def mesh(name, info):
         u.FbxImportUI(),
         automated_import_should_detect_type=False,
         mesh_type_to_import=kind,
-        original_import_type=kind,
         import_as_skeletal=sk,
         import_mesh=True,
         import_animations=sk,
@@ -233,7 +247,7 @@ def mesh(name, info):
             fbx,
             combine_meshes=True,
             auto_generate_collision=False,
-            build_nanite=name in ["Banco", "Poste", "Coqueiro"],
+            build_nanite=name in ["Banco", "Poste", "Coqueiro", "Bairro", "Calcada"],
         )
     else:
         setp(
@@ -267,6 +281,7 @@ def mesh(name, info):
         slots = obj.get_editor_property("static_materials")
         if name in [
             "Avenida",
+            "Contorno",
             "Loja",
             "Oficina",
             "Banco",
@@ -277,6 +292,8 @@ def mesh(name, info):
             "Coco",
             "Gelo",
             "Trapiche",
+            "GuardaSol",
+            "HotelSolar",
         ]:
             body = obj.get_editor_property("body_setup")
             setp(
@@ -322,7 +339,7 @@ def landscape():
     if not LEVEL.new_level(WORLD):
         raise RuntimeError("Cannot create Orla map")
     spawn(u.PlayerStart, (-5115, 832, 110))
-    for name, x, y, z, yaw, scale in DATA["layout"] + PORT["layout"]:
+    for name, x, y, z, yaw, scale in DATA["layout"] + PORT["layout"] + SOL["layout"]:
         ob = spawn(u.StaticMeshActor, (x, y, z), yaw)
         ob.set_actor_label(name)
         ob.set_folder_path("Avenida/" + name)
@@ -330,8 +347,17 @@ def landscape():
         sm.set_mobility(u.ComponentMobility.MOVABLE)
         sm.set_static_mesh(meshes[name])
         ob.set_actor_scale3d(u.Vector(scale, scale, scale))
-        sm.set_mobility(u.ComponentMobility.STATIC)
-        if name == "Zebra":
+        if name not in ("Roda", "Cabine"):
+            sm.set_mobility(u.ComponentMobility.STATIC)
+        if name in (
+            "Zebra",
+            "Calcada",
+            "Serra",
+            "Bairro",
+            "Roda",
+            "Cabine",
+            "MiranteBase",
+        ):
             sm.set_collision_enabled(u.CollisionEnabled.NO_COLLISION)
     sun = spawn(u.DirectionalLight, (0, 0, 1540))
     sc = component(sun, u.DirectionalLightComponent)
@@ -361,6 +387,23 @@ def landscape():
         lamp.set_mobility(u.ComponentMobility.MOVABLE)
         lamp.set_intensity(5600.0)
         lamp.set_attenuation_radius(1200.0)
+    # Unshadowed practical lights, faded in after sunset by the pawn.
+    for x, y, z, tint in [
+        (x, 1010, 596, (1.0, 0.58, 0.29)) for x in range(-10500, 4600, 1500)
+    ] + [
+        (-3900, 1840, 301, (1.0, 0.56, 0.22)),
+        (3900, 1840, 301, (0.34, 0.79, 1.0)),
+        (2000, 4310, 295, (1.0, 0.52, 0.22)),
+        (-1840, -1025, 871, (0.32, 0.9, 1.0)),
+    ]:
+        ob = spawn(u.PointLight, (x, y, z))
+        setp(ob, tags=[u.Name("OrlaNight")])
+        lamp = component(ob, u.PointLightComponent)
+        lamp.set_mobility(u.ComponentMobility.MOVABLE)
+        lamp.set_cast_shadows(False)
+        lamp.set_light_color(u.LinearColor(*tint, 1.0))
+        lamp.set_attenuation_radius(1080.0)
+        lamp.set_intensity(1.0)
     # WaterBodyOcean renders outside its closed island spline, east of the waterfront.
     spawn(u.WaterZone, (-3400, 5300, -100))
     sea = spawn(u.WaterBodyOcean, (-3400, -4700, -100))
@@ -380,8 +423,8 @@ def landscape():
 
 
 def run():
-    if not u.SystemLibrary.get_engine_version().startswith("5.5."):
-        raise RuntimeError("Use UE 5.5.x")
+    if not u.SystemLibrary.get_engine_version().startswith("5.9."):
+        raise RuntimeError("Use UE 5.9.x")
     if ASSET.does_directory_exist("/Game/Orla") and ASSET.list_assets(
         "/Game/Orla", recursive=True
     ):
@@ -412,6 +455,10 @@ def run():
     persist(audio)
     for name, spec in DATA["materials"].items():
         make_material(name, spec)
+    for name, spec in SOL["materials"].items():
+        make_material(name, spec)
+    for name, info in SOL["meshes"].items():
+        mesh(name, info)
     for name, info in DATA["meshes"].items():
         mesh(name, info)
     for name, info in EXTRA["meshes"].items():

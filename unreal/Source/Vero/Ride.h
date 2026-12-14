@@ -112,4 +112,47 @@ struct Progress {
 inline double Daylight(double hour) {
     return std::sin((hour - 6.) * .2617993877991494);
 }
+// Nearest point on the stadium-shaped circuit, in centimetres. The two directions
+// use different radii so both remain on their right side even on the back street.
+struct Guide {
+    double dx, dy, error;
+};
+inline Guide LaneGuide(double x, double y, bool outbound) {
+    const double ux = x - std::clamp(x, -12000., 5000.);
+    const double uy = y + 3100.;
+    const double length = std::hypot(ux, uy);
+    const double nx = length > 1. ? ux / length : 0.;
+    const double ny = length > 1. ? uy / length : 1.;
+    const double dir = outbound ? 1. : -1.;
+    const double error = 3100. + 218. * dir - length;
+    const double correction = std::clamp(error / 460., -1., 1.);
+    return {dir * ny + correction * nx, -dir * nx + correction * ny, error};
+}
+inline double WheelRoll(double seconds) {
+    return std::fmod(seconds, 64.) * (360. / 64.);
+}
+inline double StreetLight(double hour, double rain) {
+    const double k = std::clamp((.205 - Daylight(hour)) / .225 + rain * .32, 0., 1.);
+    return k * k * (3. - 2. * k);
+}
+struct WalkerPose {
+    double x, y, yaw;
+};
+// Two continuous circuits with semicircular ends. Both directions have their own lane.
+inline WalkerPose Stroll(int index, double seconds) {
+    constexpr double pi = 3.141592653589793;
+    const bool shore = index % 3 != 0;
+    const double radius = shore ? 63. : 48.;
+    const double axis = shore ? 1066. : -1035.;
+    const double straight = 15300., turn = radius * pi;
+    const double lap = 2. * (straight + turn);
+    const double progress = std::fmod(seconds * (112. + (index % 4) * 9.) + index * 2301. + 790., lap);
+    const bool reverse = progress >= straight + turn;
+    const double along = progress - (reverse ? straight + turn : 0.);
+    const double sign = reverse ? -1. : 1.;
+    const double angle = std::max(0., (along - straight) / radius);
+    const double dx = std::min(along, straight) - straight / 2. + radius * std::sin(angle);
+    return {-3500. + sign * dx, axis - sign * radius * std::cos(angle),
+            (reverse ? 180. : 0.) + angle * 180. / pi};
+}
 } // namespace Orla

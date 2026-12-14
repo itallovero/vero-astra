@@ -8,6 +8,8 @@ jobs:
     if: github.event.repository.private == false
     runs-on: windows-2022
     timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - name: Verificar catálogo, arquivos de arte, descritor e sintaxe PowerShell
@@ -15,6 +17,10 @@ jobs:
         run: |
           python unreal/Tests/check.py
           if ($LASTEXITCODE) { throw 'Invalid assets' }
+          python unreal/Tests/test_launcher.py
+          if ($LASTEXITCODE) { throw 'Invalid launcher' }
+          python -c "import sys; sys.path.insert(0, 'unreal/Tools'); from win64 import check_toolchain; print(check_toolchain())"
+          if ($LASTEXITCODE) { throw 'Visual Studio or Windows SDK was not detected' }
           $parseErrors = $null
           $tokens = $null
           $path = (Resolve-Path 'unreal/Tools/Build-Win64.ps1').Path

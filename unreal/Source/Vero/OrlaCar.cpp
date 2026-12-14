@@ -118,7 +118,7 @@ void AOrlaCar::Tick(float Dt) {
     Super::Tick(Dt);
     Cooldown = FMath::Max(0.f, Cooldown - Dt);
     FVector P = GetActorLocation();
-    if (P.X > 4630 || P.X < -11620 || P.Z < -360 || P.Y > 3250) {
+    if (P.X > 9410 || P.X < -16410 || P.Z < -360 || P.Y > 3250 || P.Y < -8150) {
         Restore();
         return;
     }
@@ -127,11 +127,11 @@ void AOrlaCar::Tick(float Dt) {
         FCollisionQueryParams Query(SCENE_QUERY_STAT(Traffic), false, this);
         bool Blocked = GetWorld()->LineTraceSingleByChannel(Obstacle, P, P + GetActorForwardVector() * 815,
                                                             ECC_Visibility, Query);
-        float Lane = Home.GetLocation().Y;
-        FVector Ahead = Home.GetRotation().GetForwardVector();
-        float Heading = FVector::DotProduct(Ahead, GetActorRightVector());
-        Drive(!Blocked && Speed() < 32 ? .28f : 0.f,
-              FMath::Clamp(float((Lane - P.Y) * .006 * Ahead.X + Heading * 2), -1.f, 1.f), Blocked);
+        const auto Target = Orla::LaneGuide(P.X, P.Y, Home.GetLocation().Y > 0);
+        const FVector Aim(Target.dx, Target.dy, 0);
+        const float Heading =
+            static_cast<float>(FVector::DotProduct(Aim.GetSafeNormal(), GetActorRightVector()));
+        Drive(!Blocked && Speed() < 32 ? .28f : 0.f, FMath::Clamp(Heading * 2.1f, -1.f, 1.f), Blocked);
     } else if (!Occupied)
         Drive(0, 0, true);
     Steer = FMath::FInterpTo(Steer, TurnInput * 32 / (1 + Speed() * .015f), Dt, 9);

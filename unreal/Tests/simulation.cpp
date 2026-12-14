@@ -36,6 +36,33 @@ int main() {
            Region(0, .8, .53) == 3 && Region(0, .5, 1) == 4);
     assert(Severity(200, 0, 830) == 0 && Severity(18000, 20, 830) > .3);
     assert(Daylight(12) > .999 && Daylight(0) < -.999);
+    assert(StreetLight(12., 1.) == 0 && StreetLight(19., 0.) == 1.);
+    assert(StreetLight(17.5, 1.) > StreetLight(17.5, 0.));
+    assert(WheelRoll(0.) == 0. && WheelRoll(16.) == 90. && WheelRoll(64.) == 0.);
+    for (int i = 0; i < 16; i++) {
+        auto last = Stroll(i, 0.);
+        for (int step = 1; step <= 60 * 330; step++) {
+            auto next = Stroll(i, step / 60.);
+            double dist = std::hypot(next.x - last.x, next.y - last.y);
+            assert(dist > 1.8 && dist < 2.34);
+            assert(std::abs(next.x + 3500.) < 7750 && std::abs(next.y) < 1150);
+            last = next;
+        }
+    }
+    // Integrate the guide field in both directions through both turns. No engine physics.
+    for (bool out : {false, true}) {
+        const double r = 3100. + (out ? 218. : -218.);
+        const double distance = 34000. + 2. * 3.141592653589793 * r;
+        double x = -3500., y = r - 3100.;
+        for (int k = 0; k < 12500; k++) {
+            const auto step = LaneGuide(x, y, out);
+            assert(std::abs(step.error) < 1.);
+            x += step.dx * distance / 12500.;
+            y += step.dy * distance / 12500.;
+        }
+        assert(std::hypot(x + 3500., y + 3100. - r) < 5.);
+    }
+    std::puts("OK: two lane circuits, 16 pedestrian routes, wheel cycle and twilight");
     Progress p;
     assert(!p.Buy(0) && !p.Buy(4) && p.Buy(2) && !p.Buy(2) && p.cash == 600);
     assert(!p.Spend(-10) && !p.Spend(700));

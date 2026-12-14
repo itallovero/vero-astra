@@ -61,4 +61,7 @@ def report(folder):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    print(json.dumps(report(folder), indent=2))
+    result = json.dumps(report(folder), indent=2)
+    if "--save" in sys.argv[2:]:
+        (folder / "relatorio.json").write_text(result + "\n", encoding="utf-8")
+    print(result)

@@ -7,6 +7,8 @@
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/PointLight.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -111,16 +113,30 @@ void AViajante::BeginPlay() {
         if (!Mesh || !Mesh->GetStaticMesh())
             continue;
         const FName Id = Mesh->GetStaticMesh()->GetFName();
+        if (Id == TEXT("Roda"))
+            Wheel = Mesh;
+        if (Id == TEXT("Cabine"))
+            Cabins.Add(Mesh);
         if (Id == TEXT("Coqueiro"))
             Palms.Add(Mesh);
-        if (Id != TEXT("Avenida"))
+        if (Id != TEXT("Avenida") && Id != TEXT("Contorno") && Id != TEXT("Calcada"))
             continue;
-        for (FName Name : {FName("Asphalt"), FName("Concrete"), FName("Basalt"), FName("Ceramic")}) {
+        for (FName Name : {FName("Asphalt"), FName("Concrete"), FName("Basalt"), FName("Ceramic"),
+                           FName("Lava"), FName("Calcario")}) {
             int Index = Mesh->GetMaterialIndex(Name);
             if (Index != INDEX_NONE)
                 if (auto *Mid = Mesh->CreateDynamicMaterialInstance(Index))
                     Pavement.Add(Mid);
         }
+    }
+    if (Wheel) {
+        for (const auto &Cabin : Cabins)
+            Pivots.Add(Cabin->GetComponentLocation() - Wheel->GetComponentLocation());
+    }
+    for (TActorIterator<APointLight> It(GetWorld()); It; ++It) {
+        if (It->ActorHasTag(TEXT("OrlaNight")))
+            if (auto *Lamp = It->FindComponentByClass<UPointLightComponent>())
+                NightLights.Add(Lamp);
     }
     for (TActorIterator<AExponentialHeightFog> It(GetWorld()); It; ++It) {
         Fog = It->GetComponent();
@@ -243,18 +259,16 @@ void AViajante::People(float Dt) {
             continue;
         }
         bool Staff = i < 2;
-        float Sign = i % 2 ? 1.f : -1.f;
-        double X = FMath::Fmod(T * (101 + i * 3) + i * 1701, 15400.f);
-        FVector At = Staff ? FVector(i == 0 ? -5200 : -2600, -2480, 12)
-                           : FVector(-3500 + (X - 7700) * Sign, i % 3 == 0 ? -951 : 975 + (i % 3) * 82, 12);
-        Walker->SetWorldLocationAndRotation(At, FRotator(0, Staff ? 90 : Sign > 0 ? 0 : 180, 0));
+        const auto Step = Orla::Stroll(Staff ? 0 : i - 2, T);
+        FVector At = Staff ? FVector(i == 0 ? -5200 : -2600, -2480, 12) : FVector(Step.x, Step.y, 13);
+        Walker->SetWorldLocationAndRotation(At, FRotator(0, Staff ? 90. : Step.yaw, 0));
         Pose(Walker, Staff ? 0 : 1, FMath::Fmod(T * (Staff ? .55f : 1.02f + i * .021f) + i * .4f, 1.f));
     }
     float Speed = GetVelocity().Size2D();
     int Stance = Inside ? 3 : bIsCrouched ? 4 : Speed > 378 ? 2 : Speed > 6 ? 1 : 0;
     Phase = FMath::Fmod(Phase + Dt * (Stance == 2 ? 1.93f : Stance == 1 ? 1.36f : .68f), 1.f);
     Pose(GetMesh(), Stance, Phase);
-    GetMesh()->SetVisibility(!First);
+    GetMesh()->SetVisibility(!First || Lookout);
 }
 void AViajante::Vehicle(float Dt, APlayerController *PC) {
     auto Axis = [PC](FKey A, FKey B) { return float(PC->IsInputKeyDown(A)) - float(PC->IsInputKeyDown(B)); };
@@ -432,14 +446,27 @@ void AViajante::Interaction(APlayerController *PC) {
 void AViajante::Climate(float Dt) {
     Time = FMath::Fmod(Time + Dt / 210.f, 24.f);
     Weather = FMath::FInterpTo(Weather, Raining ? 1.f : 0.f, Dt, .68f);
+    if (Wheel) {
+        // Rotate the suspension points, keeping the floor in each cabin level.
+        const FRotator Roll(0., 0., Orla::WheelRoll(GetWorld()->GetTimeSeconds()));
+        Wheel->SetWorldRotation(Roll);
+        for (int32 i = 0; i < Cabins.Num(); ++i)
+            Cabins[i]->SetWorldLocation(Wheel->GetComponentLocation() + Roll.RotateVector(Pivots[i]));
+    }
+    const float Night = static_cast<float>(Orla::StreetLight(Time, Weather));
+    for (auto &Light : NightLights)
+        Light->SetIntensity(3600.f * Night);
     if (Sun) {
         const float A = (Time - 6) * 15;
-        Sun->SetActorRotation(FRotator(-A, 61, 0));
+        Sun->SetActorRotation(FRotator(-A, 23, 0));
+        const float Warm =
+            FMath::Clamp(1.f - 2.45f * float(Orla::Daylight(Time)), 0.f, 1.f) * (1.f - Weather);
+        Sun->GetLightComponent()->SetLightColor(FLinearColor(1.f, 1.f - .28f * Warm, 1.f - .54f * Warm));
         Sun->GetLightComponent()->SetIntensity(
             95000.f * FMath::Clamp(float(Orla::Daylight(Time)) * 3.f, 0.f, 1.f) * (1 - .71f * Weather));
     }
     if (Moon) {
-        Moon->SetActorRotation(FRotator(180 - (Time - 6) * 15, 61, 0));
+        Moon->SetActorRotation(FRotator(180 - (Time - 6) * 15, 23, 0));
         Moon->GetLightComponent()->SetIntensity(.38f *
                                                 FMath::Clamp(float(-Orla::Daylight(Time)) * 4.f, 0.f, 1.f));
     }
@@ -471,10 +498,26 @@ void AViajante::Tick(float Dt) {
         if (PC->WasInputKeyJustPressed(EKeys::Right))
             Adjust(1);
     } else {
-        Yaw += X * .20f;
-        Pitch = FMath::Clamp(Pitch + Y * .18f, -76.f, 54.f);
-        if (PC->WasInputKeyJustPressed(EKeys::C))
-            First = !First;
+        const bool AtPier = !Car && Wheel && GetCharacterMovement()->IsMovingOnGround() &&
+                            FVector::Dist2D(GetActorLocation(), FVector(2000, 4270, 36)) < 355.;
+        if (PC->WasInputKeyJustPressed(EKeys::V) && (Lookout || AtPier)) {
+            Lookout = !Lookout;
+            LookYaw = -138.f;
+            LookPitch = -18.f;
+            GetCharacterMovement()->StopMovementImmediately();
+        }
+        if (Lookout) {
+            LookYaw += X * .17f;
+            LookPitch = FMath::Clamp(LookPitch + Y * .16f, -80.f, 42.f);
+            Prompt = TEXT("[V]  Voltar ao píer     Mouse   Olhar");
+        } else {
+            Yaw += X * .20f;
+            Pitch = FMath::Clamp(Pitch + Y * .18f, -76.f, 54.f);
+            if (PC->WasInputKeyJustPressed(EKeys::C))
+                First = !First;
+            if (AtPier)
+                Prompt = TEXT("[V]  Vista da roda-gigante");
+        }
         if (PC->WasInputKeyJustPressed(EKeys::B))
             Time = FMath::Fmod(Time + 3, 24.f);
         if (PC->WasInputKeyJustPressed(EKeys::N))
@@ -483,17 +526,19 @@ void AViajante::Tick(float Dt) {
             Save();
             Say(TEXT("Partida local"));
         }
-        Interaction(PC);
+        if (!Lookout)
+            Interaction(PC);
     }
-    Vehicle(Dt, PC);
+    if (!Lookout)
+        Vehicle(Dt, PC);
     People(Dt);
     Climate(Dt);
     const bool Delivering = State.FerryActive();
     State.Update(Dt);
     if (Delivering && !State.job)
         Say(TEXT("A barca já saiu. M para tentar de novo."));
-    if (!Car && (GetActorLocation().Z < -147 || GetActorLocation().X < -11800 ||
-                 GetActorLocation().X > 4800 || GetActorLocation().Y < -4620))
+    if (!Car && (GetActorLocation().Z < -147 || GetActorLocation().X < -16410 ||
+                 GetActorLocation().X > 9410 || GetActorLocation().Y < -8150))
         SetActorLocation(FVector(-5115, 832, 114));
     Autosave += Dt;
     if (Autosave > 35) {
@@ -503,6 +548,12 @@ void AViajante::Tick(float Dt) {
     Capture(Dt);
 }
 void AViajante::CalcCamera(float Dt, FMinimalViewInfo &View) {
+    if (Lookout && Wheel) {
+        View.FOV = 72.f;
+        View.Rotation = FRotator(LookPitch, LookYaw, 0);
+        View.Location = Wheel->GetComponentLocation() + FVector(-235, 0, 1130);
+        return;
+    }
     View.FOV = Quality[12];
     View.Rotation = FRotator(Pitch, Yaw, 0);
     FVector Origin = Inside && Car ? Car->Seat() : GetActorLocation() + FVector(0, 0, bIsCrouched ? 42 : 68);

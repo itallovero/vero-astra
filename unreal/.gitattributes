@@ -3,3 +3,6 @@ Art/*.png binary
 Art/*.wav binary
 Art/*.json text eol=lf
 *.py text eol=lf
+Art/**/*.fbx binary
+Art/**/*.png binary
+Art/**/*.json text eol=lf

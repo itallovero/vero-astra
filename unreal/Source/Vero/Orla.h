@@ -9,6 +9,8 @@
 
 class AOrlaCar;
 class UAnimSequence;
+class UStaticMeshComponent;
+class UPointLightComponent;
 class ADirectionalLight;
 class UExponentialHeightFogComponent;
 class UMaterialInstanceDynamic;
@@ -77,10 +79,16 @@ class AViajante : public ACharacter {
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Pavement;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Palms;
     UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Fog;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Wheel;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Cabins;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> NightLights;
+    TArray<FVector> Pivots;
+    bool Lookout = false;
+    float LookYaw = -138, LookPitch = -18;
     UPROPERTY() TObjectPtr<UOrlaSave> Record;
     float Phase = 0, Yaw = 0, Pitch = -10, DoorTimer = 0, Weather = 0, Autosave = 0, ExposureTime = 0;
     bool Leaving = false, Raining = false;
-    int32 Quality[Count] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 90, 60, 0, 100};
+    int32 Quality[Count] = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 90, 60, 0, 75};
     int32 Stage = 0;
     double PreviousTick = 0;
     bool AwaitPhoto = false;
