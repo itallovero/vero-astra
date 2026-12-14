@@ -33,7 +33,7 @@ int WINAPI WinMain(HINSTANCE module, HINSTANCE, LPSTR args, int) {
         return 2;
     auto dir = fs::path(home) / L"Programs" / L"VERO CITY";
     if (!silent && MessageBoxW(nullptr,
-                               (std::wstring(L"Instalar VERO CITY 1.0.0 em\n") + dir.wstring() +
+                               (std::wstring(L"Instalar VERO CITY 1.1.0 em\n") + dir.wstring() +
                                 L"\ne criar um atalho no menu Iniciar?")
                                    .c_str(),
                                L"VERO CITY   /   Windows x64", MB_YESNO | MB_ICONQUESTION) != IDYES)

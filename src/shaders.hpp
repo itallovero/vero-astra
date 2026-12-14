@@ -20,14 +20,14 @@ uniform float daylight,clockT,wet;
 float rnd(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float noise(vec2 p){return textureLod(grain,p/256.,0.).r;}
 vec3 horizon(){
- return mix(vec3(.22,.18,.33),mix(vec3(1.,.575,.465),vec3(.76,.87,.97),smoothstep(.18,.74,sun.y)),daylight);
+ return mix(vec3(.22,.18,.33),mix(vec3(1.,.545,.383),vec3(.76,.87,.97),smoothstep(.18,.74,sun.y)),daylight);
 }
 vec3 sky(vec3 d) {
  float g=max(0.,dot(sun,d));
  float h=max(0.,d.y);
- vec3 top=mix(vec3(.022,.033,.102),mix(vec3(.19,.215,.47),vec3(.09,.4,.77),smoothstep(.12,.6,sun.y)),daylight);
+ vec3 top=mix(vec3(.022,.033,.102),mix(vec3(.125,.275,.59),vec3(.09,.4,.77),smoothstep(.12,.6,sun.y)),daylight);
  vec3 c=mix(horizon(),top,1.-exp(-h*4.6));
- c+=vec3(.55,.32,.15)*pow(g,9.)*daylight;
+ c+=vec3(.52,.25,.12)*pow(g,10.)*daylight;
  return c;
 }
 )";
@@ -48,7 +48,7 @@ void main(){
  float moon=length(d-normalize(vec3(.39,.38,-1.)));
  col+=(1.-daylight)*vec3(.9,.96,1.)*((1.-smoothstep(.028,.03,moon))+.1*exp(-moon*6.));
  float a=length(d-sun);
- col+=daylight*(1.-clouds*.72)*(vec3(1.,.72,.35)*(.016/(.018+a*a*14.))+vec3(1.,.95,.78)*(1.-smoothstep(.023,.026,a)));
+ col+=daylight*(1.-clouds*.72)*(vec3(1.,.72,.35)*(.016/(.018+a*a*14.))+vec3(1.,.95,.78)*(1.-smoothstep(.035,.038,a)));
  col+=step(.9989,rnd(floor(d.xy*800.)))*(1.-daylight)*smoothstep(.1,.5,d.y);
  frag=vec4(col,1.);
 })";
@@ -76,12 +76,13 @@ void main(){
    P.y+=dot(size,sin(phase))+.06-.11*offshore;
    N=normalize(vec3(-dot(slope,vec3(.62,-.22,1.37)),1.,-dot(slope,vec3(.16,.76,-.32))));
  }
- if(id==11){
+ if((id==11||id==0)&&offset.y>.1&&point.y<15.&&abs(point.x)<8.&&abs(point.z)<8.){
    float seed=dot(offset.xz,vec2(.26,.73));
    float a=sin(seed)*3.;
    mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));
    P.xz=turn*point.xz+offset.xz; N.xz=turn*N.xz;
-   P.x+=(sin(clockT*1.7+P.z*.59)+.4*sin(clockT*3.1+P.x*1.25))*.032*min(point.y,4.);
+   P.y=offset.y+point.y*(1.+.18*sin(seed*1.56));
+   if(id==11)P.x+=(sin(clockT*1.7+P.z*.59)+.4*sin(clockT*3.1+P.x*1.25))*.032*min(point.y,4.);
  }
  gl_Position=vp*vec4(P,1.);
 })";
@@ -182,7 +183,7 @@ void main(){
    vec2 sand=a+ray.xz*depth/max(.2,-ray.y);
    vec3 bottom=vec3(.92,.84,.57)*(.77+.38*noise(sand*3.)+.13*grit);
    vec3 trans=exp(-depth*vec3(1.5,.55,.42));
-   c=mix(mix(vec3(.018,.44,.49),vec3(.026,.145,.255),smoothstep(1.8,8.,depth)),bottom,trans);
+   c=mix(mix(vec3(.035,.69,.67),vec3(.028,.267,.401),smoothstep(1.8,8.,depth)),bottom,trans);
    c*=(.25+.75*daylight)*(.83+.36*grit);
    float breaker=sin(a.x*2.7+t*2.4+noise(a*.82)*2.8)*.5+.5;
    float lace=smoothstep(.73,1.3,breaker+noise(a*3.)*.8+detail*.33);
@@ -215,9 +216,29 @@ void main(){
   vec2 tile=fract(coord*(id==5?.76:1.65));
   float seam=min(min(tile.x,1.-tile.x),min(tile.y,1.-tile.y));
   c*=(.7+.3*smoothstep(.0,.025,seam))*(.9+detail*.3+.1*noise(coord));
+  if(id==5 && P.x>8. && P.x<18. && abs(n.y)>.8) {
+    // Limestone and basalt waves, laid in staggered rows.
+    vec2 q=P.xz*vec2(9.4,10.2);
+    q.x+=.5*mod(floor(q.y),2.);
+    float stone=noise(floor(q));
+    vec2 edge=abs(fract(q)-.5);
+    float line=1.-smoothstep(.39,.49,max(edge.x,edge.y));
+    float phase=(P.x+.82*sin(.88*P.z+.23*P.x)+.025*stone)*2.65;
+    float stripe=smoothstep(-.03,.14,cos(phase));
+    if(P.x<8.51 || P.x>14.94)stripe=0.;
+    if(abs(P.x-8.36)<.073||abs(P.x-15.07)<.08)stripe=1.;
+    vec3 rock=mix(vec3(.93,.85,.71),vec3(.119,.153,.202),stripe);
+    rock*=.85+.3*stone+.18*detail;
+    rock*=mix(.73+.27*line,1.,smoothstep(3.,10.,dis));
+    if(P.x>16.2&&P.x<17.91) {
+      rock=vec3(.76,.254,.186)*(.95+.28*detail);
+      if(abs(P.x-17.05)>.768 || (abs(P.x-17.05)<.042 && mod(P.z,3.)<1.45))rock=vec3(.97,.84,.57);
+    }
+    c=mix(rock,c, smoothstep(24.,64.,dis)*.8);
+  }
   gloss=id==5?.09+wet*.08:.34;
  }else if(id==10)c*=.9+.32*detail+.18*noise(coord*2.);
- else if(id==1)gloss=.36;
+ else if(id==1)gloss=.42;
  else if(id==2)gloss=.61;
  else if(id==3||id==23||id==17)gloss=.72;
  else if(id==11)c*=.85+.35*noise(coord*4.);
@@ -225,7 +246,7 @@ void main(){
  else if(id==19){ c=mix(c,vec3(.25,.07,.36),tex.y);lit=.96;}
  else c*=.94+.13*detail;
  float sunVis=shadow(n);
- vec3 base=mix(vec3(.31,.34,.55),vec3(.69,.71,.83),daylight)*(.79+.21*n.y);
+ vec3 base=mix(vec3(.31,.34,.55),vec3(.80,.783,.856),daylight)*(.79+.21*n.y);
  float direct=max(0.,dot(n,sun))*sunVis*daylight;
  vec3 sunColor=mix(vec3(1.,.52,.24),vec3(1.,.94,.8),smoothstep(.06,.65,sun.y));
  vec3 col=c*(base+sunColor*direct*.65);
@@ -261,6 +282,14 @@ void main(){
    col+=c*vec3(.35,.36,.41)*(.65+stripe);
  }
  if(id==14)col+=c*.21;
+ if(P.x>-13. && P.x<1. && P.y<7. && abs(P.z)<67.) {
+    float k=abs(P.z);
+    float d=length(vec2(P.x+10.5, max(0.,abs(k-(k<39.?26.:52.))-7.)));
+    vec3 lamp=P.z>0.?(k<39.?vec3(.07,.86,1.):vec3(1.,.57,.065)):(k<39.?vec3(.32,.32,1.):vec3(1.,.09,.46));
+    col+=lamp*exp(-.35*d)*(.12+.21*(1.-daylight)+.05*wet)*smoothstep(12.,19.,k)*(1.-smoothstep(60.,66.,k));
+ }
+ if(id==15||id==16||id==1) col+=sunColor*.24*daylight*pow(1.-max(dot(n,V),0.),3.)*max(0.,dot(-V,sun));
+
  if(id==5||id==4){
   vec2 u=mod(P.xz+vec2(40.,0.),vec2(80.,20.));
   float d=length(vec2(abs(u.x-40.)-8.6,u.y-10.));
@@ -331,4 +360,4 @@ void main(){gl_Position=vec4(point/size*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);c=color
 const char *uiFS = R"(
 in vec2 uv; in vec4 c; out vec4 frag;
 uniform sampler2D font;
-void main(){frag=vec4(c.rgb,c.a*(uv.x<0.?1.:texture(font,uv).r));})";
+void main(){if(uv.x < -2. && length(uv+vec2(5.,0.))>1.)discard;frag=vec4(c.rgb,c.a*(uv.x<0.?1.:texture(font,uv).r));})";

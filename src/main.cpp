@@ -18,19 +18,22 @@ void audio() {
     float tone = 48 + abs(g.ride().speed()) * 2, volume = (mute || g.menu != Play) ? 0.f
                                                           : g.driving < 0          ? .0f
                                                                                    : .062f;
-    float effect = mute ? 0 : g.sound;
+    bool quiet = mute || g.menu != Play;
+    float effect = quiet ? 0 : g.sound;
+    float surf = quiet ? 0 : sat((g.p.x + 12) / 44.f) * (.031f + .013f * sinf(g.time * 1.21f));
+    float rain = quiet ? 0 : .023f * g.rain;
 #ifdef __EMSCRIPTEN__
     EM_ASM(
         {
             if (window.citySound)
-                window.citySound($0, $1, $2)
+                window.citySound($0, $1, $2, $3, $4)
         },
-        tone, volume, effect);
+        tone, volume, effect, surf, rain);
 #elif defined(_WIN32)
     static HWAVEOUT device = nullptr;
     static WAVEHDR waves[5]{};
     static short samples[5][1536];
-    static float phase = 0;
+    static float phase = 0, wash = 0;
     static Rand rand{7852};
     static bool failed = false;
     if (failed)
@@ -53,8 +56,10 @@ void audio() {
         }
         for (auto &sample : samples[j]) {
             phase = fmodf(phase + tone * tau / 24000, tau);
-            sample = short(31000 *
-                           (volume * (sinf(phase) + .4f * sinf(2 * phase)) + .073f * effect * rand.f(-1, 1)));
+            float noise = rand.f(-1, 1);
+            wash += .138f * (noise - wash);
+            sample = short(31000 * (volume * (sinf(phase) + .4f * sinf(2 * phase) + .18f * sinf(3 * phase)) +
+                                    (.073f * effect + rain) * noise + surf * wash));
         }
         waveOutWrite(device, &h, sizeof(h));
     }
@@ -62,6 +67,8 @@ void audio() {
     (void)tone;
     (void)volume;
     (void)effect;
+    (void)surf;
+    (void)rain;
 #endif
 }
 void step() {
@@ -340,8 +347,15 @@ int main(int argc, char **argv) {
     g.init();
     if (mode.empty()) {
         g.load();
-        if (!web)
+        if (!web) {
+            if (recommend >= 3 &&
+                ((screenW == 1920 && screenH == 1080) || (screenW > 1920 && screenH > 1080))) {
+                displaySize = 2;
+                windowMode = screenW == 1920 ? 2 : 0;
+                windowSettings();
+            }
             glfwSwapInterval(vsync ? 1 : 0);
+        }
     } else
         g.saving = false;
     if (mode == "--bench" && argc > 2) {
@@ -357,6 +371,13 @@ int main(int argc, char **argv) {
             g.p = g.ride().p;
             g.driving = 0;
             g.tilt = -.24;
+        }
+        if (shot == "sprint") {
+            g.driving = g.last = 0;
+            g.p = g.cars[0].p = {5.67, 49.2};
+            g.cars[0].v = {0, -6};
+            g.startJob(sprint);
+            g.notifyT = 0;
         }
         if (shot == "drive") {
             g.p = g.cars[1].p = {5.7, 39};

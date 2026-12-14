@@ -92,6 +92,79 @@ int runTests() {
         t.tick(.01f);
     }
     check(t.money == 1450 && t.completed == 1 && t.job == -1, "Contrato e prêmio");
+    {
+        Game race;
+        race.init();
+        race.saving = false;
+        race.trafficStep(.1f);
+        check(race.trafficCars[5].kind == 8 && race.trafficCars[5].color == race.trafficCars[5].fleetPaint,
+              "Modelo e cor persistem no tráfego");
+        race.startJob(sprint);
+        race.p = jobs[sprint].route.front();
+        race.tick(.1f);
+        check(race.stage == 0 && race.timer == 38, "Sprint aguarda o veículo");
+        race.driving = 0;
+        race.ride().p = race.p;
+        race.ride().p.x = 0;
+        race.tick(.01f);
+        check(race.stage == 0, "Sprint exige passagem dentro do arco");
+
+        for (auto dest : jobs[sprint].route) {
+            race.p = race.ride().p = dest;
+            race.ride().v = P(0);
+            race.tick(.02f);
+        }
+        check(race.job == -1 && race.completed == 1 && race.money == 4100 && race.bridgeRecord > 0,
+              "Sprint e recompensa");
+        Game reload;
+        reload.init();
+        auto record = race.data();
+        check(reload.parse(record) && abs(reload.bridgeRecord - race.bridgeRecord) < .001f,
+              "Recorde persistente");
+        check(reload.parse(record.substr(0, record.rfind(' '))) && reload.bridgeRecord == 0,
+              "Compatibilidade VC4 anterior");
+        race.startJob(sprint);
+        race.stage = 1;
+        race.timer = .001f;
+        race.tick(.02f);
+        check(race.job == -1 && race.money == 4100, "Expiração sem prêmio");
+        race.driving = -1;
+        race.p = {17.6f, 39};
+        race.hp = 80;
+        tap['E'] = true;
+        race.interaction();
+        check(race.hp == 100 && race.money == 4080, "Lanche do quiosque");
+        race.interaction();
+        check(race.money == 4080, "Quiosque sem cobrança indevida");
+        tap['E'] = false;
+    }
+    {
+        // Drive the whole course from the original save-free spawn. On the isolated
+        // track we use only steering and throttle inputs, without setting positions.
+        Game pilot;
+        pilot.init();
+        pilot.saving = false;
+        int originalTraffic = traffic;
+        traffic = 0;
+        pilot.startJob(sprint);
+        tap['F'] = true;
+        pilot.interaction();
+        tap['F'] = false;
+        for (int frame = 0; frame < 4800 && pilot.job == sprint; frame++) {
+            float dx = jobs[sprint].route[pilot.stage].x - pilot.p.x;
+            float aim = clamp(dx * .061f, -.22f, .22f);
+            auto &car = pilot.ride();
+            float error = aim - car.a - .154f * car.steer;
+            held['W'] = car.kmh() < 95;
+            held['A'] = error < -.009f;
+            held['D'] = error > .009f;
+            pilot.tick(1.f / 120);
+        }
+        held['W'] = held['A'] = held['D'] = false;
+        traffic = originalTraffic;
+        check(pilot.completed == 1 && pilot.bridgeRecord > 0 && pilot.money == 4100,
+              "Sprint contínuo com direção e acelerador");
+    }
     t.useGear();
     check(t.cells == 15 && t.heat == 1, "Pulso e alerta");
     for (int i = 0; i < 6; i++) {

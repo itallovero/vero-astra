@@ -4,7 +4,7 @@ struct Walker {
     P p, route;
     float a, phase, speed, panic = 0, stun = 0;
     int id;
-    float fall = 0, angular = 0;
+    float fall = 0, angular = 0, gait = .52f;
 };
 struct Particle {
     V p, v, c;
@@ -19,7 +19,12 @@ struct Job {
 const Job jobs[] = {
     {"Entrega expressa", 850, 100, {{6, -114}, {-80, -158}, {-158, -80}, {-7, 52}}},
     {"Circuito da Lua", 1600, 68, {{2, -310}, {-158, -320}, {-160, 0}, {-240, 78}, {-80, 160}, {2, 80}}},
-    {"Ronda do porto", 1150, 90, {{-80, 198}, {-236, 240}, {-240, 400}, {-8, 320}, {-9, 108}}}};
+    {"Ronda do porto", 1150, 90, {{-80, 198}, {-236, 240}, {-240, 400}, {-8, 320}, {-9, 108}}},
+    {"Sprint da Ponte",
+     1300,
+     38,
+     {{3, 23}, {3, -61}, {-3, -147}, {3, -216}, {-3, -316}, {3, -425}, {3, -502}, {3, -570}}}};
+constexpr int sprint = 3;
 const vector<string> equipment = {"Pulso", "Escudo", "Kit médico", "Turbo"};
 struct Game {
     P p{8.32, 51.15}, start = p;
@@ -31,6 +36,7 @@ struct Game {
     bool restOnBench = false, call = false, wear = false;
     float examine = 0, recoil = 0;
     bool first = false, wetLock = false, saving = true;
+    float bridgeRecord = 0;
     float timer = 0, notifyT = 0, transT = 0, orbit = 0, autoCam = 0, saveT = 0, sound = 0;
     string toast;
     vector<Car> cars, trafficCars;
@@ -74,12 +80,26 @@ struct Game {
             if (i > 3 && i % 3)
                 c.color = mix(ink, c.color, rng.f(.08, .88));
             c.home = c.p;
+            c.fleetKind = c.kind;
+            c.fleetPaint = c.color;
             c.automatic = true;
             trafficCars.push_back(c);
         }
         for (int i = 0; i < 90; i++) {
             float x = i % 2 ? 9.68f + i % 3 * .64f : -9.15f - i % 3 * .61f;
             float z = i < 10 ? 45 - i * 5 : rng.f(-177, 145);
+            if (i % 9 == 3)
+                x = 13.39f;
+            if (i % 11 == 7) {
+                x = 24.9f;
+                z = 36 - 7.f * i;
+            }
+            if (i % 7 == 4)
+                x = 16.7f;
+            if (i == 3)
+                z = 30;
+            if (i == 19)
+                z = 17;
             P loc{x, z};
             crowd.push_back({loc, loc, i % 4 < 2 ? 0 : pi, float(i), rng.f(.67, 1.62), 0, 0, i + 1});
         }
@@ -107,10 +127,20 @@ struct Game {
                 return i;
         return -1;
     }
+    bool besideKiosk() const {
+        if (driving >= 0 || p.x < 15.6f || p.x > 19.f)
+            return false;
+        for (float z : kiosks)
+            if (abs(p.y - z) < 3.5f)
+                return true;
+        return false;
+    }
     string prompt() {
         int i = nearby(), c = nearCar();
         if (transition)
             return "";
+        if (besideKiosk())
+            return hp < 100 ? "[E]   Lanche   $20   +25 de vida" : "[E]   Quiosque";
         if (i >= 0)
             return "[E]   " + shops[i].name;
         if (driving >= 0)
@@ -201,7 +231,8 @@ struct Game {
         stage = 0;
         timer = jobs[i].time;
         panel(Play);
-        say(jobs[i].name + "   /   siga os arcos amarelos");
+        say(i == sprint ? "Passe pelo primeiro arco de carro ou moto para largar"
+                        : jobs[i].name + "   /   siga os arcos amarelos");
     }
     vector<pair<string, int>> goods() {
         switch (shop) {
@@ -318,6 +349,7 @@ struct Game {
             for (auto &d : c.dents)
                 s << d.pt.x << ' ' << d.pt.y << ' ' << d.pt.z << ' ' << d.energy << ' ';
         }
+        s << bridgeRecord;
         return s.str();
     }
     bool parse(string text) {
@@ -371,7 +403,10 @@ struct Game {
         showFPS = show;
         vsync = sync;
         fpsCap = cap;
-        return bool(s);
+        // Optional suffix keeps pre-sprint VC4 saves readable.
+        float best;
+        bridgeRecord = (s >> best) && best > 0 && best <= jobs[sprint].time ? best : 0;
+        return true;
     }
     static string path() {
 #ifdef _WIN32
@@ -469,7 +504,19 @@ struct Game {
         }
         if (hit('E')) {
             shop = nearby();
-            if (shop >= 0) {
+            if (besideKiosk()) {
+                if (hp >= 100)
+                    say("Você já está com a vida cheia.");
+                else if (money < 20)
+                    say("Você precisa de $20 para o lanche.");
+                else {
+                    hp = min(100.f, hp + 25);
+                    money -= 20;
+                    action = .44f;
+                    say("Lanche na praia   /   Vida " + to_string(int(hp)) + "%");
+                    save();
+                }
+            } else if (shop >= 0) {
                 panel(Shop);
                 action = .44;
             } else if (pedestrian() >= 0) {
@@ -595,7 +642,7 @@ struct Game {
         for (int i = 0; i < traffic; i++) {
             Car &c = trafficCars[i];
             c.police = i < heat;
-            c.kind = c.police ? 6 : (i < 4 ? i + 1 : i % 6 ? 4 : 5);
+            c.kind = c.police ? 6 : c.fleetKind;
             float target = 8 + i % 6;
             if (c.police) {
                 if (length(c.p - p) > 126) {
@@ -639,7 +686,7 @@ struct Game {
                             target = 0;
                     }
             }
-            c.color = c.spec().color;
+            c.color = c.police ? c.spec().color : c.fleetPaint;
             c.motor = max(0.f, c.motor - dt * .25f);
             c.v = mix(c.v, dir(c.a) * (target * (1 - c.motor)), min(1.f, dt * 2.7f));
             c.p += c.v * dt;
@@ -682,7 +729,16 @@ struct Game {
             }
             if (abs(w.p.y) > 623)
                 w.a = w.p.y > 0 ? 0 : pi;
-            float speed = w.panic > 0 ? 4.4f : w.speed;
+            bool jogger = i % 7 == 4;
+            bool pause = !jogger && fmodf(time + i * 7.63f, 23.f) < 4.3f;
+            float speed = w.panic > 0 ? 4.4f : pause ? 0.f : jogger ? 2.93f : w.speed;
+            if (w.panic <= 0 && d < 1.84f && driving < 0 && dot(dir(w.a), p - w.p) > 0) {
+                speed *= .48f;
+                w.p.x += copysignf(.94f, w.p.x - p.x) * dt;
+            }
+            w.gait = stepTo(w.gait, min(1.f, speed * .397f), dt * 3.4f);
+            if (pause && w.panic <= 0)
+                w.a += .53f * sinf(time * 1.31f + i);
             w.p += dir(w.a) * (speed * dt);
             w.phase += speed * dt * 4.1f;
             constrain(w.p, .24);
@@ -820,18 +876,34 @@ struct Game {
             }
         trafficStep(dt);
         if (job >= 0) {
-            timer -= dt;
+            if (job != sprint || stage > 0)
+                timer -= dt;
             auto &task = jobs[job];
             if (timer < 0) {
                 job = -1;
                 say("Tempo esgotado. Use M para tentar de novo.");
-            } else if (length(p - task.route[stage]) < 7) {
+            } else if (job == sprint ? (driving >= 0 && abs(p.x - task.route[stage].x) < 2.94f &&
+                                        abs(p.y - task.route[stage].y) < 2.25f)
+                                     : length(p - task.route[stage]) < 7) {
+                if (job == sprint && stage == 0)
+                    say("Valendo! Alterne as faixas até a ponte.", 1.7);
                 spark(pos(p, 1), 38, gold);
                 if (++stage == int(task.route.size())) {
                     money += task.prize;
                     completed++;
+                    string result = "Concluído";
+                    if (job == sprint) {
+                        float elapsed = task.time - timer;
+                        bool record = bridgeRecord <= 0 || elapsed < bridgeRecord;
+                        if (record)
+                            bridgeRecord = elapsed;
+                        ostringstream msg;
+                        msg << (record ? "Novo recorde" : "Sprint") << "   " << fixed << setprecision(2)
+                            << elapsed << " s";
+                        result = msg.str();
+                    }
                     job = -1;
-                    say("Concluído   /   +$" + to_string(task.prize));
+                    say(result + "   /   +$" + to_string(task.prize));
                     save();
                 }
             }

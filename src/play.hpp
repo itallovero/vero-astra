@@ -21,14 +21,14 @@ void camera() {
         if (car && c.kind == 12) {
             frame.eye = pos(c.p, surface(c.p) + 1.48f);
         } else if (car) {
-            frame.eye = V(c.body() * Q(-c.spec().w * .47f, c.spec().h * .78f, .235f, 1));
+            frame.eye = V(c.body() * Q(-c.spec().w * .47f, c.spec().h * .78f, .17f, 1));
             f = pos(dir(g.yaw) * cosf(g.tilt * .84f), sinf(g.tilt * .84f));
         } else
             frame.eye = anchor + Y * (.282f + .041f * g.stride * sinf(g.phase));
     } else {
-        V desired = anchor - f * (car ? 6.31f : 3.39f) + Y * (car ? .49f : .165f);
+        V desired = anchor - f * (car ? 5.62f : 3.12f) + Y * (car ? .48f : .135f);
         if (!car)
-            desired += pos(rightOf(g.yaw) * .32f);
+            desired += pos(rightOf(g.yaw) * .42f);
         float t = 1;
         for (const auto &w : walls) {
             if (w.shore)
@@ -122,24 +122,43 @@ void drawGame() {
         float d = length(w.p - g.p);
         if (d > 73 || !visible(w.p, 2) || blocked(w.p, .75f))
             continue;
+        b.plane(pos(w.p, surface(w.p) + .025f), X * .44f, -Z * .39f, ink, 21);
         person(b, w.p, w.a, w.phase,
                w.stun > 0    ? 0
                : w.panic > 0 ? 1
-                             : .52f,
+                             : w.gait,
                w.id, 0, 0, w.stun > 0 ? 1 : 0, d < 13, w.fall);
     }
     for (int i = 0; i < 6; i++)
         if (length(g.p - P(-26, shops[i].z)) < 40)
             person(b, {-26, shops[i].z}, pi / 2, 0, 0, i + 5);
+    for (int i = 0; i < 3; i++) {
+        P p(19.92f, kiosks[i]);
+        if (length(g.p - p) < 37 && visible(p, 2))
+            person(b, p, -pi / 2, g.time, 0, 11 + i, 0, 0, .32f + .12f * sinf(g.time));
+    }
     for (auto &a : g.particles)
         b.rod(a.p, a.p + a.v * .044f, .018, a.c, LIT, 4);
     if (g.job >= 0) {
         V p = pos(jobs[g.job].route[g.stage]);
-        for (float j : {-1.f, 1.f}) {
-            b.rod(p + X * j * 4.f, p + X * j * 4.f + Y * 4.f, .094, gold, LIT);
-            b.rod(p + Y * (4.5f + .21f * sinf(g.time * 5)), p + X * j * 1.42f + Y * 5.84f, .136, gold, LIT);
+        float span = g.job == sprint ? 3.05f : 4.f;
+        if (g.job == sprint) {
+            const char *sign = g.stage == 0                   ? "LARGADA"
+                               : g.stage == 7                 ? "CHEGADA"
+                               : g.stage == 1 || g.stage == 3 ? "<   ESQUERDA"
+                               : g.stage == 2 || g.stage == 4 ? "DIREITA   >"
+                                                              : "PONTE";
+            b.box(p + Y * 4.63f, {span * 2, 1.17, .14}, ink);
+            b.label(sign, p + Y * 4.64f + Z * .085f, .74, aqua);
+            b.box(p + Y * .033f, {span * 2, .032, .32}, gold, LIT);
         }
-        b.rod(p - X * 4.f + Y * 4.f, p + X * 4.f + Y * 4.f, .09, gold, LIT);
+        for (float j : {-1.f, 1.f}) {
+            b.rod(p + X * j * span, p + X * j * span + Y * 4.f, .094, gold, LIT);
+            if (g.job != sprint)
+                b.rod(p + Y * (4.5f + .21f * sinf(g.time * 5)), p + X * j * 1.42f + Y * 5.84f, .136, gold,
+                      LIT);
+        }
+        b.rod(p - X * span + Y * 4.f, p + X * span + Y * 4.f, .09, gold, LIT);
     }
     actors.upload(b, true);
     frame.paint([](int pass) {
@@ -339,6 +358,9 @@ void hardware() {
     bool soft = gpu.find("llvmpipe") != string::npos || gpu.find("SwiftShader") != string::npos ||
                 gpu.find("Basic Render") != string::npos;
     recommend = soft ? 0 : web ? (threads >= 8 ? 2 : 1) : vram >= 10500 ? 4 : vram >= 5800 ? 2 : 1;
+    // Conservative 1080p target with adaptive resolution on a discrete 8 GiB card.
+    if (!web && !soft && vram >= 7500 && ram >= 14200 && gpu.find("RTX 4060") != string::npos)
+        recommend = 3;
     applyPreset(-1);
 }
 void windowSettings() {

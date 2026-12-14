@@ -27,7 +27,7 @@ struct Stream {
         p += n;
         left -= n;
     }
-    void shape(Shape &s) {
+    void shape(Shape &s, int parts) {
         uint32_t nv, ni;
         read(&nv, 4);
         read(&ni, 4);
@@ -48,7 +48,7 @@ struct Stream {
                  c[1],
                  c[2],
                  float(c[3]) / 255};
-            if (v.a >= 15 || v.b >= 15 || v.part >= 13)
+            if (v.a >= 15 || v.b >= 15 || v.part >= parts)
                 throw runtime_error("Atributo inválido");
         }
         read(s.triangles.data(), ni * 4);
@@ -57,7 +57,7 @@ struct Stream {
                 throw runtime_error("Índice inválido");
     }
 };
-Shape human[3], gt[2];
+Shape human[3], gt[2], hatch[4], viajante;
 V rest[15];
 GLuint panorama;
 void loadArt() {
@@ -85,13 +85,16 @@ void loadArt() {
     Stream r{data.data(), data.size()};
     char header[4];
     r.read(header, 4);
-    if (memcmp(header, "VC05", 4))
+    if (memcmp(header, "VC06", 4))
         throw runtime_error("Pacote incompatível");
     r.read(rest, sizeof rest);
     for (auto &shape : human)
-        r.shape(shape);
+        r.shape(shape, 7);
     for (auto &shape : gt)
-        r.shape(shape);
+        r.shape(shape, 13);
+    for (auto &shape : hatch)
+        r.shape(shape, 16);
+    r.shape(viajante, 11);
     int w = web ? 512 : 1024;
     if (r.left != size_t(w * w * 2))
         throw runtime_error("HDR inválido");

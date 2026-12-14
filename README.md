@@ -1,16 +1,16 @@
 # VERO CITY · ASTRA
 
-**Jogo disponível — V2, release 1.0.0.** O site e os pacotes Windows continuam na versão validada.
+**Orla Tropical 1.1.0** · Web e Windows compartilham a versão jogável. [O que mudou e como testar](docs/tropical/README.md)
 
 **Reconstrução Desktop — V3 em desenvolvimento.** [Projeto Unreal Engine 5.5](unreal/README.md) · [Relatório e testes](docs/v3/README.md) · [Inspeções de geometria no Blender](docs/v3/VISUAL.md) · [Créditos](docs/v3/ATIVOS.md). Ainda não há build jogável da V3.
 
-## V2 · Orla do Sol
+## V2 · Orla Tropical
 
-Uma cidade costeira brasileira para explorar a pé, a nado, de moto ou de carro. Você começa na Orla do Sol, ao lado do Uno branco com a escada vermelha. Entre com **F**, siga a avenida, experimente o cockpit com **C** e abra **M** para escolher uma das três rotas remuneradas.
+Uma cidade costeira brasileira para explorar a pé, a nado, de moto ou de carro. Você começa na Orla do Sol, ao lado do Uno branco com a escada vermelha. Entre com **F**, siga a avenida, experimente o cockpit com **C** e abra **M** para escolher uma das quatro rotas remuneradas. O Sprint da Ponte começa no arco próximo à Astra Motors. Passe por ele ao volante para iniciar a contagem de 38 segundos.
 
 ![Orla do Sol renderizada pelo jogo](site/hero.webp)
 
-[Jogar agora](https://itallovero.github.io/vero-astra/play/) · [Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.0.0/VERO-CITY-Web.zip) · [Versão 1.0.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/ARTE.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
+[Jogar agora](https://itallovero.github.io/vero-astra/play/) · [Instalador Windows](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Windows-x64-Setup.exe) · [Portátil](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Windows-x64-Portable.zip) · [Web ZIP](https://github.com/itallovero/vero-astra/releases/download/v1.1.0/VERO-CITY-Web.zip) · [Versão 1.1.0 e hashes](https://github.com/itallovero/vero-astra/releases/tag/v1.1.0) · [Demonstração de 15 s](site/demo.mp4) · [Antes e depois](docs/tropical/README.md) · [Teste de aceite](docs/ACEITE.md) · [Licenças](licenses/ART.txt)
 
 Projeto experimental do VERO LABS. A primeira etapa seguiu a instrução inicial. A reconstrução gráfica foi solicitada em uma segunda intervenção e está identificada no histórico. O cenário é estilizado. O clipe percorre o jogo com entradas programadas e renderização quadro a quadro, sem áudio. Não serve de medição de desempenho.
 
@@ -26,7 +26,7 @@ Projeto experimental do VERO LABS. A primeira etapa seguiu a instrução inicial
 | WASD, mouse ou setas | Mover ou dirigir, olhar ao redor |
 | Shift, Alt esquerdo, espaço | Correr, andar devagar, saltar ou usar freio de mão |
 | F, C, R | Entrar ou sair, alternar câmera, recuperar ou chamar o veículo próprio |
-| E, M | Interagir na loja ou com pedestre, abrir mapa e contratos |
+| E, M | Interagir na loja, em quiosques ou com pedestres, abrir mapa e contratos |
 | Q, 1 a 4, G ou clique | Selecionar e ativar equipamento virtual |
 | I, X, J | Inspecionar, guardar, mostrar ou recolher celular |
 | Z ou Ctrl esquerdo, V | Agachar, sentar ou levantar perto de um banco. Nade entrando no mar |
@@ -98,7 +98,7 @@ O benchmark também abre com **B**. `VERO-CITY.exe --test` verifica a simulaçã
 
 ## Publicação
 
-A [release v1.0.0](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) corresponde ao código `0596f2c`. Os commits posteriores registram os testes externos e corrigem a automação da branch de publicação. O Pages está configurado para `gh-pages`. O script `bash tools/pages.sh` confere a árvore de um ZIP já validado. A automação usa a opção `--publish` apenas no passo de distribuição. O fluxo de verificação pública é independente do build. [Resultado da navegação e dos downloads](https://github.com/itallovero/vero-astra/actions/runs/49156151396).
+A versão anterior [v1.0.0](https://github.com/itallovero/vero-astra/releases/tag/v1.0.0) corresponde ao código `0596f2c`. Os commits posteriores registram os testes externos e corrigem a automação da branch de publicação. O Pages está configurado para `gh-pages`. O script `bash tools/pages.sh` confere a árvore de um ZIP já validado. A automação usa a opção `--publish` apenas no passo de distribuição. O fluxo de verificação pública é independente do build. [Resultado do teste da versão 1.0.0](https://github.com/itallovero/vero-astra/actions/runs/49156151396).
 
 ## Experimento
 

@@ -47,7 +47,9 @@ string district(P p) {
         return "Jardins";
     return "Centro";
 }
+#include "promenade.hpp"
 void storeMesh(Mesh &b, int i) {
+    hotel(b, i);
     auto s = shops[i];
     float z = s.z;
     V color = s.neon;
@@ -467,7 +469,7 @@ void treesAndLights() {
     b.clear();
     b.tube(V(0), Y * 6.7f, .102, .057, coal, METAL);
     b.rod(Y * 6.65f, {0, 7, -1.4}, .067, coal, METAL);
-    b.box({0, 7, -1.55}, {.41, .12, 1}, coal);
+    b.box({0, 7, -1.55}, {.41, .12, 1}, coal, METAL);
     b.box({0, 6.92, -1.55}, {.38, .055, .94}, white, LIT);
     b.rod(V(0), Y * .52f, .18, coal, METAL);
     streetlamp.upload(b);
@@ -538,11 +540,14 @@ void buildWorld() {
         for (float z : {-116.f, -102.f})
             b.rod({x, -4, z}, {x, 1, z}, .23, coal);
     for (int z = -620; z < 641; z += 23) {
-        V a(22, .04, z);
-        b.rod(a, a + Y * 2.15f, .03, white);
-        b.tube(a + Y * 2.f, a + Y * 2.52f, 1.54, .07, z % 2 ? pink : gold, STONE, 12);
-        b.box(a + V(1, .12, .7), {.8, .21, 2}, aqua);
+        if (abs(z + 109) < 11 || abs(z - 39) < 8 || abs(z + 39) < 8 || abs(z - 127) < 8)
+            continue;
+        parasol(b, V(23, .04, z), z % 2 ? pink : gold);
+        if (abs(z) < 235)
+            parasol(b, V(27, .04, z + 6), z % 2 ? aqua : red);
     }
+    for (int i = 0; i < 3; i++)
+        barraca(b, kiosks[i], i);
     // Pontoon, cleats and mooring posts.
     b.box({31.4, .22, -80.5}, {2.8, .54, 43}, rgb(0x916044));
     for (int j = 0; j < 3; j++) {
@@ -614,7 +619,7 @@ void buildWorld() {
         b.ball({660 * sinf(a) - 102, -30, -811 * cosf(a)}, {r.f(82, 201), r.f(68, 173), r.f(96, 168)},
                rgb(0x51475d), 20, 13, 8);
     }
-    b.label("V E R O   C I T Y", {-92, 118, -507}, 14, white);
+
     for (int k : {-1, 1})
         b.rod({76.f + k * 12, 0, -109}, {76, 24, -109}, .38, white);
     backdrop.upload(b);
@@ -685,14 +690,13 @@ void streamWorld() {
         chunk(*pick, true);
     vector<V> pts, distantTrees;
     int i = 0;
-    for (auto &p : palms)
-        if (++i % (trees == 0   ? 3
-                   : trees == 1 ? 2
-                                : 1) ==
-                0 &&
-            length(xz(p - frame.eye)) < 85 + trees * 45 && visible(xz(p), 11) && !blocked(xz(p), 4))
+    for (auto &p : palms) {
+        ++i;
+        if ((p.x > 0 || i % max(1, 3 - trees) == 0) && length(xz(p - frame.eye)) < 85 + trees * 45 &&
+            visible(xz(p), 11) && !blocked(xz(p), 4))
             ((web || quality < 3) && length(xz(p - frame.eye)) > 29 + quality * 9 ? distantTrees : pts)
                 .push_back(p);
+    }
     palmMesh.instances(pts);
     palmFar.instances(distantTrees);
     pts.clear();

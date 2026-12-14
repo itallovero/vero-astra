@@ -28,7 +28,8 @@ struct Car {
     float a = 0, steer = 0, roll = 0, pitch = 0, spin = 0, flip = 0, omega = 0, bounce = 0;
     float motor = 0, alignment = 0, fuel = 100, glass = 0, axleDamage = 0;
     V color;
-    int kind = 0;
+    int kind = 0, fleetKind = 0;
+    V fleetPaint{0};
     bool owned = false, stored = false, automatic = false, police = false;
     vector<Dent> dents;
     const Spec &spec() const { return catalog[kind]; }
@@ -244,6 +245,48 @@ void sportsBody(Mesh &b, const Car &car, bool close, float open) {
         b.v.push_back({p, V(mat[v.a] * Q(v.n / scale, 0)), colors[v.part], float(materials[v.part]), P(0)});
     }
 }
+// Body and hinge-local parts authored for the Unreal project, converted to X right, Y up.
+void touringHatch(Mesh &b, const Car &car, float door, bool inside) {
+    const V colors[] = {car.color,     ink,           rgb(0x20212a), rgb(0x414351), silver, rgb(0x82858d),
+                        rgb(0xfa2927), rgb(0xfd2328), rgb(0xffe6b4), rgb(0x26354a), white,  gold,
+                        coal,          white,         ink,           rgb(0xce966c)};
+    const int surfaces[] = {PAINT, TIRE, TIRE,  METAL, METAL, METAL, PAINT, LIT, LIT, inside ? 17 : 23,
+                            GLASS, LIT,  JEANS, STONE, JEANS, METAL};
+    auto part = [&](int k, M model) {
+        const auto &mesh = hatch[k];
+        mesh.indices(b);
+        for (const auto &v : mesh.verts)
+            b.v.push_back(
+                {V(model * Q(v.p, 1)), V(model * Q(v.n, 0)), colors[v.part], float(surfaces[v.part]), P(0)});
+    };
+    M base = b.m;
+    for (float s : {-1.f, 1.f}) {
+        for (float axle : {-1.f, 1.f})
+            part(3, base * tr({s * .701f, .292f - car.bounce, axle * 1.16f}) *
+                        ry(axle < 0 ? -.50f * car.steer : 0.f) * rz(car.alignment * .18f) * rx(car.spin) *
+                        ry(s > 0 ? pi : 0.f));
+        part(s < 0 ? 1 : 2, base * tr({.757f * s, .82, -.747}) * ry(s > 0 ? door : 0.f));
+    }
+    if (!inside) {
+        b.box({-.355f, .85, -.31}, {.314, .055, .057}, coal);
+        for (int i = 0; i < 28; i++) {
+            float a = tau * i / 28, t = tau * (i + 1) / 28;
+            b.rod({-.355f + .17f * cosf(a), .85f + .17f * sinf(a), -.31},
+                  {-.355f + .17f * cosf(t), .85f + .17f * sinf(t), -.31}, .018, ink, TIRE, 6);
+        }
+    }
+    part(0, base);
+    b.box({0, .798, 1.792}, {.855, .053, .028}, ink);
+    b.label("UNO", {-.41, .756, 1.806}, .082, silver, INK);
+    b.label("1.5 R", {.414, .756, 1.806}, .057, silver, INK);
+    b.rod({.23, .958, 1.768}, {-.14, 1.045, 1.736}, .012, ink);
+    for (float s : {-1.f, 1.f}) {
+        b.box({s * .592f, .224, 1.84}, {.174, .039, .017}, red, PAINT);
+        b.box({s * .49f, .723, -1.826}, {.274, .034, .008}, white, LIT);
+    }
+    b.rod({-.487, .152, 1.57}, {-.487, .152, 1.92}, .043, silver, METAL, 16);
+    b.rod({-.487, .152, 1.92}, {-.487, .152, 1.922}, .034, ink, TIRE, 16);
+}
 void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float door = 0) {
     auto s = car.spec();
     float w = s.w, l = s.l, h = s.h;
@@ -300,8 +343,11 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float doo
         roofFront = kind >= 10 ? -l + .43f : -.75f;
         baseFront = kind >= 10 ? -l + .18f : -1.48f;
     }
-    bool imported = race && !inside;
-    if (imported)
+    bool upgraded = uno && (close || inside);
+    bool imported = upgraded || (race && !inside);
+    if (upgraded)
+        touringHatch(b, car, door, inside);
+    else if (imported)
         sportsBody(b, car, close, door);
     else {
         const int cuts = close ? 72 : 20;
@@ -466,7 +512,7 @@ void carMesh(Mesh &b, const Car &car, bool close, bool inside = false, float doo
             b.rod({k, .59, l - .29f}, {k, ht, l - .16f}, .035, ink);
         b.box({0, ht, l - .16f}, {1.84, .06, .23}, ink, METAL);
     }
-    if (uno) {
+    if (uno && !upgraded) {
         b.label("UNO", {-.48f, .798f, l * 1.005f}, .095, white, INK);
         b.label("UNO", {0, .581f, -l * 1.026f}, .084, white, INK, -X);
         for (float z : {-.21f, 1.12f}) {

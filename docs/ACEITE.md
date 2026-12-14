@@ -1,4 +1,6 @@
-# VERO CITY · Relatório de aceite
+# VERO CITY · Relatório de aceite da versão 1.0.0
+
+Para a edição 1.1.0, consulte [Orla Tropical](tropical/README.md).
 
 **Escopo** · VERO LABS, experimento ASTRA, 13 de dezembro de 2026. A etapa inicial corresponde ao [pedido original](experimento/INSTRUCAO.txt) e ao [briefing](experimento/PROMPT_MESTRE.md) até `c4e8b09`. A segunda instrução criativa, [Graphics Overhaul](experimento/FASE2.txt), iniciou uma etapa distinta. Os resultados a seguir incluem essa intervenção. O registro da base está em `0ae7888`, a primeira reconstrução em `a4b1f6f`, a expansão em `6a41cdd` e a otimização e as imagens em `1655513`. O orçamento adicional foi zero.
 
