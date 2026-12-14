@@ -26,9 +26,15 @@ jobs:
           $path = (Resolve-Path 'unreal/Tools/Build-Win64.ps1').Path
           [System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$parseErrors) | Out-Null
           if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+      - name: Conferir MSVC e Windows SDK com o assistente
+        shell: cmd
+        run: call CONFIGURAR-CPP.cmd --verificar
       - name: Compilar e executar as regras isoladas em MSVC x64
         shell: cmd
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           cl /utf-8 /EHsc /std:c++20 /W4 /WX /Fe:rules.exe unreal\Tests\simulation.cpp || exit /b 1
           rules.exe
+      - name: Validar assinatura do instalador oficial sem executá-lo
+        shell: cmd
+        run: call CONFIGURAR-CPP.cmd --validar-download

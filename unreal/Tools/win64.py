@@ -44,7 +44,7 @@ def check_toolchain():
     )
     require(
         vswhere,
-        "Instale o Visual Studio com Desenvolvimento de jogos em C++ e MSVC x64.",
+        "Não encontrei vswhere.exe. Execute CONFIGURAR-CPP.cmd para conferir o Visual Studio e o SDK do Windows.",
     )
     result = subprocess.run(
         [

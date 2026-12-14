@@ -28,6 +28,12 @@ Em 16 GB de RAM, feche programas pesados antes da primeira compilação.
 
 Atalhos
 
+CONFIGURAR-CPP.cmd        Confere MSVC e SDK separadamente. Se faltar algum,
+                          oferece abrir o instalador existente ou baixar o
+                          Visual Studio Community da Microsoft. Revise a licença
+                          e confirme os componentes no instalador. Não há
+                          instalação automática. O comando --verificar limita
+                          o assistente à consulta local.
 VERIFICAR-PC.cmd          Verifica a instalação, o compilador, o SDK e a arte.
 ABRIR-EDITOR.cmd          Abre a cópia da cidade para edição depois da importação.
 MEDIR-DESEMPENHO.cmd      Solicita oito cenas e o arquivo frames.csv. A geração

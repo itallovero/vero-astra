@@ -75,7 +75,7 @@ if not exist "%PS%" (
   "  if(!$plugin){throw 'Nao encontrei PythonScriptPlugin.uplugin em Engine\Plugins. Verifique a instalacao da engine no Epic Games Launcher.'};" ^
   "  Write-Host ('Plugin do Editor: '+$plugin.FullName);" ^
   "  $vswhere=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe';" ^
-  "  if(!(Test-Path -LiteralPath $vswhere)){throw 'Instale Visual Studio com Desenvolvimento de jogos em C++ e SDK do Windows.'};" ^
+  "  if(!(Test-Path -LiteralPath $vswhere)){throw 'Nao encontrei vswhere.exe. Use CONFIGURAR-CPP.cmd para verificar o Visual Studio e o SDK do Windows.'};" ^
   "  $vs= & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath;" ^
   "  if(!$vs -or !(Test-Path (Join-Path $vs 'VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe'))){throw 'Adicione MSVC x64 em Desenvolvimento de jogos em C++ no Visual Studio Installer.'};" ^
   "  $sdk=(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots' -ErrorAction SilentlyContinue).KitsRoot10;" ^
