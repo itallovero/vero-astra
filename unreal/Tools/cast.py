@@ -214,6 +214,7 @@ def bind_motion(o, weights, defs, pivot, label):
         ).to_quaternion()
         bone.keyframe_insert("rotation_quaternion", frame=f)
 
+    fitted = label.startswith("Morador")
     for f in range(151):
         cycle = f * tau / 30
         mode = min(4, (max(0, f - 1)) // 30)
@@ -223,12 +224,22 @@ def bind_motion(o, weights, defs, pivot, label):
         for s in [-1, 1]:
             side = ".L" if s > 0 else ".R"
             step = gait * s * sin(cycle)
+            lateral = 0.59 + 0.033 * sin(cycle) * s if fitted else 0.56
+            sweep = (step * 0.73 + 0.205 - 0.08 * gait) if fitted else step + 0.27
             pose(
                 "upperarm01" + side,
-                -s * (0.56 if not drive else 0.48),
-                step + (-0.72 if drive else 0.27),
+                -s * (lateral if not drive else 0.48),
+                -0.72 if drive else sweep,
             )
             pose("lowerarm01" + side, 0, -0.42 if drive else -0.14 - 0.47 * gait)
+            if fitted:
+                pose("wrist" + side, 0.08 * s, 0.051, s * 0.155)
+                for digit in range(2, 6):
+                    for joint in (1, 2, 3):
+                        name = f"finger{digit}-{joint}" + side
+                        if name in defs:
+                            pose(name, s * 0.136, -0.137, 0)
+
             pose(
                 "upperleg01" + side,
                 -s * 0.124,
@@ -256,6 +267,30 @@ def bind_motion(o, weights, defs, pivot, label):
             (0, 0, (-32 if squat else -40 if drive else 2 + gait * cos(cycle * 2) * 3))
         )
         bone.keyframe_insert("location", frame=f)
+    if fitted:
+        # Find the support height using the fully deformed footwear, in centimetres.
+        import numpy as np
+
+        floor_offsets = []
+        for f in range(151):
+            if 90 < f <= 120:
+                continue  # seated, no planted foot
+            scene.frame_set(f)
+            mesh = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            positions = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+            mesh.vertices.foreach_get("co", positions)
+            lift = 0.0
+            if 60 < f <= 90:
+                lift = 3.6 * max(0.0, cos(f * tau / 15)) ** 2
+            offset = 0.25 + lift - float(positions[2::3].min())
+            floor_offsets.append((f, offset))
+        bone = rig.pose.bones["root"]
+        inv = bone.bone.matrix_local.to_3x3().inverted()
+        # Key every sample so walk contacts are not reconstructed by the FBX interpolator.
+        for f, offset in floor_offsets:
+            scene.frame_set(f)
+            bone.location += inv @ V((0, 0, offset))
+            bone.keyframe_insert("location", frame=f)
     scene.frame_set(0)
     export(o, label, rig, True)
     meshes[label]["bones"] = len(data.bones)

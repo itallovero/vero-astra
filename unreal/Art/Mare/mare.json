@@ -13,11 +13,11 @@
     "L25"
    ],
    "bounds_cm": [
-    37.2,
-    63.55,
+    40.1,
+    65.95,
     178.8
    ],
-   "sha256": "2cb1c70ca75d97c245f3b751114617eaad229041a13d86a23609b2d0a4d5724c",
+   "sha256": "f91374440b0b64db7c08385d141dcacea95d380c9622792d17beca116b217679",
    "bones": 163
   },
   "Morador1": {
@@ -32,11 +32,11 @@
     "L22"
    ],
    "bounds_cm": [
-    40.48,
-    64.74,
+    43.48,
+    66.27,
     179.34
    ],
-   "sha256": "accbae6dd45302ffbf9c4febaba623d24f782a870bcff3d11f44f19ffc59605f",
+   "sha256": "1c683b39e44f9b86a6b6a9ee27fdb63ddbe79217dca025f212e0b6f5589a0bfe",
    "bones": 163
   },
   "Morador2": {
@@ -51,11 +51,11 @@
     "L20"
    ],
    "bounds_cm": [
-    37.1,
-    56.33,
+    37.23,
+    57.44,
     177.72
    ],
-   "sha256": "f03f9b1c41a99519497227e7c70550c79e3d9a28542a8d1b8f9586f11c9a409e",
+   "sha256": "2a874547b961b6dde4ef7d0a1f1319664b020f5556420e301c7e739c6574c0c2",
    "bones": 163
   },
   "Morador3": {
@@ -71,11 +71,11 @@
     "L23"
    ],
    "bounds_cm": [
-    39.26,
-    63.93,
+    42.17,
+    65.95,
     179.04
    ],
-   "sha256": "e2b6f23c55a1bb3a3715953f77d9a9911717e13f91ee9a85196bb7595169fb6b",
+   "sha256": "958fd9791e883402e4fc6b61ad9010cf9dda21109f109a0c9cea42962212e6ac",
    "bones": 163
   },
   "Morador4": {
@@ -90,11 +90,11 @@
     "L20"
    ],
    "bounds_cm": [
-    34.42,
-    56.56,
+    34.81,
+    57.73,
     180.35
    ],
-   "sha256": "95c5af487b080d169d001b9ee83c619c0ce0070cba80ca0bde6c7797a23ed97f",
+   "sha256": "c2104808f30dc3aff7b9691ed22dffe88171853a833a66cb112d5e72d1d43d56",
    "bones": 163
   },
   "Morador5": {
@@ -109,11 +109,11 @@
     "L24"
    ],
    "bounds_cm": [
-    37.95,
-    63.93,
+    40.87,
+    66.34,
     177.77
    ],
-   "sha256": "59282d63cdd8ac6b2fe51d3eece00027ffc8823c6377d60f23b00b6d97d0037d",
+   "sha256": "c773847b90455020c70a9449109a2b7d48a1575fc546a97d7ec0efdadeb1e2f6",
    "bones": 163
   },
   "Morador6": {
@@ -128,11 +128,11 @@
     "L19"
    ],
    "bounds_cm": [
-    33.59,
-    56.59,
+    34.6,
+    57.79,
     177.14
    ],
-   "sha256": "23f946cce6e2d57eaa0c47bd7acfa17fe9d347aaebedb71541ae8230c0d4f3c8",
+   "sha256": "44fd778573aad09b0fbad71f1ebfd801dc63ae171afbe656dd78508e46a6f3af",
    "bones": 163
   }
  },

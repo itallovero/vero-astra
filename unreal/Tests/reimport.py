@@ -1,6 +1,7 @@
 """Independent round trip. Run with Blender, without importing the authoring modules."""
 
 import bpy, json, math, hashlib
+import numpy as np
 from pathlib import Path
 from mathutils import Vector
 
@@ -50,6 +51,23 @@ for name, record in data["meshes"].items():
                 tuple(round(v, 4) for b in rig.pose.bones for v in b.matrix.translation)
             )
         assert len(set(mats)) == 5
+        if name.startswith("Morador"):
+            contacts = []
+            for step in range(31, 61):
+                bpy.context.scene.frame_set(int(action.frame_range[0]) + step)
+                posed = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                vertices = np.empty(len(posed.data.vertices) * 3, dtype=np.float32)
+                posed.data.vertices.foreach_get("co", vertices)
+                m = np.array(posed.matrix_world)[2]
+                contacts.append(float((vertices.reshape(-1, 3) @ m[:3]).min() + m[3]))
+            print(
+                "SOLE",
+                name,
+                "walk min/max mm",
+                round(min(contacts) * 1000, 2),
+                round(max(contacts) * 1000, 2),
+            )
+            assert min(contacts) > -0.002 and max(contacts) < 0.009, name
         print(
             "CHECK rig",
             len(rig.data.bones),

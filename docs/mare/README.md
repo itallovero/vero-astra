@@ -49,6 +49,20 @@ O [gerador da cena](../../unreal/Content/Python/build_orla.py) importa sete malh
 
 A reimportação independente dos 31 FBX no Blender 4.3.2 confirmou 746.601 triângulos, coordenadas UV, normais, pesos, ossos e movimento. O projeto contém também o primeiro personagem, preservado para compatibilidade. As regras da missão e da física foram compiladas separadamente. Este ambiente não tem Unreal Editor 5.5, UnrealBuildTool nem o SDK do Windows para a Unreal. Faltam importação dentro da engine, compilação, empacotamento e verificação do resultado e do desempenho no Windows. O download de compatibilidade usa OpenGL e não contém Unreal.
 
+### Contato dos pés na revisão do projeto UE5
+
+Após publicar a 1.2.0, ajustamos a animação nos sete FBX em desenvolvimento na branch principal. No primeiro teste o apoio dos pés ficava acima do solo na passada. O exportador agora mede a menor altura dos vértices do calçado deformado a cada quadro. Aplica a compensação na raiz do esqueleto e preserva as fases aéreas da corrida e a pose de motorista. Na [verificação do arquivo reimportado](reimport.txt), as 210 amostras de caminhada (30 por integrante) ficaram a 2,5 mm do piso de referência. Esse teste mede a altura em piso plano. Deslizamento lateral e adaptação a degraus dentro da Unreal ainda precisam de avaliação na engine.
+
+![Inspeção de malha, roupa e contato com o piso no Blender](elenco-blender.jpg)
+
+Imagem de diagnóstico feita com Blender Cycles, iluminação de estúdio e o mesmo instante de caminhada nos sete FBX. Para repetir use `blender -b -t 4 --python-exit-code 1 -P unreal/Tools/inspect_cast.py`. O resultado é salvo em `build/inspecao.jpg`. Essa revisão do projeto UE5 não altera os downloads da linha de compatibilidade.
+
+## Publicação e desempenho
+
+A [compilação de distribuição](https://github.com/itallovero/vero-astra/actions/runs/49192298481) verificou os arquivos, a Web, o instalador e os testes no Windows Server 2022. A página foi [implantada no Pages](https://github.com/itallovero/vero-astra/actions/runs/49192649807). A [verificação independente do projeto UE5](https://github.com/itallovero/vero-astra/actions/runs/49192302297) compila as regras em MSVC e confere o script de automação. O teste `tests/mare.py` carrega o HTML extraído do ZIP Web em um perfil Chromium offline, inicia o quinto contrato e confere a gravação. O acesso direto por `file://` é bloqueado pelo administrador no ambiente de teste, então o navegador recebeu os bytes do arquivo em uma rota local interceptada.
+
+Em [duas séries de oito cenas no navegador](benchmark-web.txt), a renderização por CPU com SwiftShader nesta sessão ficou entre 2,0 e 3,3 FPS em 537 × 302 e entre 0,2 e 0,5 FPS em 960 × 540 no perfil mais pesado. É impraticável jogar nesse modo sem aceleração gráfica. Houve de quatro a onze quadros por cena. A amostra não permite estimar percentis com precisão. A linha de cada cena informa FPS médio, 1% e 0,1% mais lentos, tempo médio em ms, número de quadros e resolução interna. O executável Windows sob Wine também completou o percurso da missão e gerou uma captura da avenida.
+
 ## Fontes de arte
 
 Os arquivos preparados estão no repositório. Para regenerá-los, use Python com NumPy, Pillow e meshoptimizer 0.2.30a0, curl, e Blender 4.3.2 com NumPy. A partir da raiz, execute
